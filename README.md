@@ -1,6 +1,6 @@
 # Ronin Skill Library
 
-Ronin's reusable build skills are free to browse and download. No Scripture Armor subscription or checkout is required. This repository is a skill collection, not an installer, a hosted CRM, or a service that runs the skills for you.
+Ronin's reusable build skills are proprietary software of Ronin Inc. All rights reserved. Access or possession of this repository does not grant a license: browsing or downloading these files does not permit use, copying, modification, or distribution, which require a separate written license agreement with Ronin Inc. This repository is a skill collection, not an installer, a hosted CRM, or a service that runs the skills for you.
 
 ## What's in this repository
 
@@ -11,6 +11,6 @@ Ronin's reusable build skills are free to browse and download. No Scripture Armo
 
 ## Fleet Learning and reuse
 
-Fleet Learning is a separate runtime, not part of this repository. Its library feed is intended to use reviewed, versioned public skills. A file being present in the repository does not by itself mean it has passed that review or is available through Fleet Learning.
+Fleet Learning is a separate runtime, not part of this repository. Its library feed is intended to use reviewed, versioned skills. A file being present in the repository does not by itself mean it has passed that review or is available through Fleet Learning.
 
-Free access is not a blanket software license. Follow any license and attribution terms that accompany a skill or its dependencies. Do not add credentials, customer data, private workspaces, or fleet records to this repository.
+No license is granted by access to this repository. Third-party components retain any license and attribution terms that accompany them; everything else here is Ronin Inc. proprietary material. Do not add credentials, customer data, private workspaces, or fleet records to this repository.
