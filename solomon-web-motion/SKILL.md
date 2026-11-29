@@ -216,7 +216,10 @@ const walk = (d) => !fs.existsSync(d) ? [] : fs.readdirSync(d, { withFileTypes: 
   e.isDirectory() ? (e.name === 'node_modules' || e.name.startsWith('.') ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
 
 // 1. Toolchain facts, read from the installed packages.
-const { default: gsap } = await import('gsap');
+const has = (n) => fs.existsSync(path.join(root, 'node_modules', n, 'package.json'));
+const gsap = has('gsap') ? (await import('gsap')).default : null;   // each engine is checked only if the project has it
+if (!gsap) defer('GSAP checks', 'gsap is not installed in this project');
+else {
 const [maj, min] = pkg('gsap').version.split('.').map(Number);
 add('gsap is 3.13 or newer (every plugin ships in the public package)', maj > 3 || (maj === 3 && min >= 13), { version: pkg('gsap').version });
 for (const p of ['SplitText', 'MorphSVGPlugin', 'DrawSVGPlugin', 'ScrollSmoother', 'InertiaPlugin', 'CustomEase', 'Flip', 'ScrollTrigger', 'MotionPathPlugin'])
@@ -238,8 +241,9 @@ add('an unpositioned tween goes to the timeline end; ">" goes to the end of the 
 add('timeline defaults reach child tweens', t1.duration() === 1 && t3.duration() === 1);
 add('gsap.utils.mapRange / clamp / snap behave as documented', gsap.utils.mapRange(0, 100, 0, 1, 50) === 0.5 && gsap.utils.clamp(0, 10, 12) === 10 && gsap.utils.snap(5, 13) === 15);
 add('gsap.matchMedia, gsap.context and gsap.quickTo exist', [gsap.matchMedia, gsap.context, gsap.quickTo].every((f) => typeof f === 'function'));
+}
 
-const motionPkg = fs.existsSync(path.join(root, 'node_modules', 'motion')) ? pkg('motion') : null;
+const motionPkg = has('motion') ? pkg('motion') : null;
 if (!motionPkg) defer('Motion checks', 'motion is not installed in this project');
 else {
   const m = await import('motion');
@@ -265,11 +269,12 @@ else {
 const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
 const puppeteer = await import('puppeteer-core').then((m) => m.default, () => null);
 if (!chrome || !puppeteer) defer('browser behaviour checks', !chrome ? 'Chrome not found (set CHROME)' : 'puppeteer-core not installed');
+else if (!gsap && !motionPkg) defer('browser behaviour checks', 'neither gsap nor motion is installed');
 else {
   const lib = (f) => pathToFileURL(path.join(root, 'node_modules', f)).href;
   const html = `<!doctype html><body style="margin:0"><div id="box" style="width:50px;height:50px"></div><h1 id="t">Solomon proves claims</h1><div style="height:1200px"></div>
 <section id="h" style="height:100vh;overflow:hidden"><div id="track" style="display:flex;width:400vw;height:100%"></div></section><div id="tail" style="height:1200px"></div>
-<script src="${lib('motion/dist/motion.js')}"></script><script src="${lib('gsap/dist/gsap.min.js')}"></script><script src="${lib('gsap/dist/ScrollTrigger.min.js')}"></script><script src="${lib('gsap/dist/SplitText.min.js')}"></script>
+${motionPkg ? `<script src="${lib('motion/dist/motion.js')}"></script>` : ''}${!gsap ? '' : `<script src="${lib('gsap/dist/gsap.min.js')}"></script><script src="${lib('gsap/dist/ScrollTrigger.min.js')}"></script><script src="${lib('gsap/dist/SplitText.min.js')}"></script>
 <script>gsap.registerPlugin(ScrollTrigger, SplitText);
 window.tw = gsap.to("#box", { x: 400, ease: "none", scrollTrigger: { trigger: document.body, start: 0, end: "max", scrub: true } });
 window.order = [];
@@ -280,7 +285,7 @@ window.horiz = gsap.to("#track", { x: () => -dist(), ease: "none", scrollTrigger
 window.split = SplitText.create("#t", { type: "words" });
 window.mm = gsap.matchMedia(); window.reducedRan = false; window.fullRan = false;
 mm.add({ reduce: "(prefers-reduced-motion: reduce)", ok: "(prefers-reduced-motion: no-preference)" }, (c) => { if (c.conditions.reduce) window.reducedRan = true; else window.fullRan = true; });
-window.ctx = gsap.context(() => { gsap.set("#t", { opacity: 0.5 }); });</script>`;
+window.ctx = gsap.context(() => { gsap.set("#t", { opacity: 0.5 }); });</script>`}`;
   fs.mkdirSync(proofDir, { recursive: true });
   const page_ = path.join(proofDir, 'web-motion-proof.html');
   fs.writeFileSync(page_, html);
@@ -290,7 +295,9 @@ window.ctx = gsap.context(() => { gsap.set("#t", { opacity: 0.5 }); });</script>
     await page.setViewport({ width: 1000, height: 800 });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.goto(pathToFileURL(page_).href);
-    const r = await page.evaluate(async () => {
+    const r = await page.evaluate(async (hasGsap, hasMotion) => {
+      const out = {};
+      if (hasGsap) {
       const max = ScrollTrigger.maxScroll(window);
       window.scrollTo(0, max / 2); ScrollTrigger.update(); await new Promise((f) => setTimeout(f, 300));
       const mid = tw.progress();
@@ -299,18 +306,24 @@ window.ctx = gsap.context(() => { gsap.set("#t", { opacity: 0.5 }); });</script>
       order.length = 0; ScrollTrigger.refresh(); await new Promise((f) => setTimeout(f, 300)); const refreshOrder = [...order];
       const st = horiz.scrollTrigger; window.scrollTo(0, st.start + (st.end - st.start) / 2); ScrollTrigger.update(); await new Promise((f) => setTimeout(f, 300));
       const hx = gsap.getProperty('#track', 'x'), hWant = -dist() / 2;
+      Object.assign(out, { mid, words, label, before, after, reducedRan, fullRan, refreshOrder, hx, hWant });
+      }
+      if (hasMotion) {
       const anim = Motion.animate('#box', { opacity: 0 }, { duration: 1, ease: 'linear' }); anim.pause(); anim.time = 0.5;
       await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
-      const motionMid = Number(getComputedStyle(document.querySelector('#box')).opacity);
-      return { mid, words, label, before, after, reducedRan, fullRan, motionMid, refreshOrder, hx, hWant };
-    });
+      out.motionMid = Number(getComputedStyle(document.querySelector('#box')).opacity);
+      }
+      return out;
+    }, !!gsap, !!motionPkg);
+    if (gsap) {
     add('ScrollTrigger scrub ties tween progress to scroll position', Math.abs(r.mid - 0.5) < 0.05, { progressAtHalfScroll: r.mid });
     add('SplitText splits words and keeps the sentence readable to screen readers', r.words === 3 && r.label === 'Solomon proves claims', { words: r.words, ariaLabel: r.label });
     add('gsap.context().revert() removes the inline styles it set', r.before === '0.5' && r.after === '');
     add('higher refreshPriority refreshes first', r.refreshOrder.join() === '1,-1', { refreshOrder: r.refreshOrder });
     add('pinned horizontal scroll: half the scroll range moves the track half its distance', Math.abs(r.hx - r.hWant) < 2, { x: r.hx, expected: r.hWant });
-    add('a paused Motion animation can be seeked with .time', Math.abs(r.motionMid - 0.5) < 0.05, { opacityAtHalf: r.motionMid });
     add('matchMedia runs the reduced-motion branch and not the full-motion branch', r.reducedRan === true && r.fullRan === false);
+    }
+    if (motionPkg) add('a paused Motion animation can be seeked with .time', Math.abs(r.motionMid - 0.5) < 0.05, { opacityAtHalf: r.motionMid });
   } finally { await browser.close(); }
 }
 
@@ -329,7 +342,9 @@ A claim in a status report cites a check name from this proof, or it is `UNVERIF
 
 Run 2026-11-29, cloud Linux sandbox, Node 22.23.5, Chrome for Testing 153 headless.
 
-- Clean project: `WEB_MOTION_PASS`, 33 PASS, 0 FAIL.
+- Clean project with both engines: `WEB_MOTION_PASS`, 33 PASS, 0 FAIL.
+- Motion-only project: `WEB_MOTION_PASS`, 4 PASS, GSAP checks `DEFERRED`. GSAP-only project: `WEB_MOTION_PASS`, 24 PASS, Motion checks `DEFERRED`.
+- Revised 2026-11-29 after code review: the first version crashed with no report when only one engine was installed. Fixed, and the three runs above are from this revision.
 - Negative control (a file importing `framer-motion`, shipping `markers: true`, unregistered ScrollTrigger, no reduced-motion path): `WEB_MOTION_FAILED`, 4 FAIL, as designed.
 
 On any other machine every line is `UNVERIFIED` until the proof runs there.

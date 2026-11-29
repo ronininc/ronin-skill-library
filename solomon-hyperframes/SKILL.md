@@ -211,8 +211,10 @@ const rootTag = (all.match(/<[^>]*\bid="root"[^>]*>/s) || [''])[0];
 const attr = (n) => (rootTag.match(new RegExp(`${n}="([^"]+)"`)) || [])[1];
 const want = { duration: Number(attr('data-duration')), width: Number(attr('data-width')), height: Number(attr('data-height')) };
 add('the root declares data-composition-id, data-duration, data-width, data-height', !!attr('data-composition-id') && want.duration > 0 && want.width > 0 && want.height > 0, want);
-const ids = [...all.matchAll(/data-composition-id="([^"]+)"/g)].map((m) => m[1]);
-add('every composition id registers a timeline or is marked data-no-timeline', ids.length > 0 && [...new Set(ids)].every((id) => all.includes(`__timelines["${id}"]`) || all.includes(`__timelines['${id}']`) || /data-no-timeline/.test(all)), { ids: [...new Set(ids)] });
+const compTags = [...all.matchAll(/<[^>]*\bdata-composition-id="([^"]+)"[^>]*>/g)].map((m) => ({ id: m[1], noTimeline: /\bdata-no-timeline\b/.test(m[0]) }));
+const ids = [...new Set(compTags.map((c) => c.id))];
+const unregistered = ids.filter((id) => !all.includes(`__timelines["${id}"]`) && !all.includes(`__timelines['${id}']`) && !compTags.some((c) => c.id === id && c.noTimeline));
+add('every composition id registers a timeline or is itself marked data-no-timeline', ids.length > 0 && unregistered.length === 0, { ids, unregistered });
 const idSelectors = [...all.matchAll(/\.(?:to|from|fromTo|set)\(\s*["']#([\w-]+)["']/g)].map((m) => m[1]);
 add('every #id a tween targets exists in the markup (a selector that matches nothing only warns upstream)', idSelectors.every((id) => all.includes(`id="${id}"`)), { missing: idSelectors.filter((id) => !all.includes(`id="${id}"`)) });
 add('every <audio> has an id', [...all.matchAll(/<audio\b[^>]*>/g)].every((m) => /\bid="/.test(m[0])));
@@ -242,8 +244,9 @@ else {
   const check = json(hf('check', '--json'));
   add('vendor gate `check` passes', check?.ok === true, { ok: check?.ok });
   const t = Math.min(1, want.duration / 2 || 1);
-  const shot = (n) => { const d = path.join(proofDir, `hf-snap-${n}`); hf('snapshot', '--at', String(t), '--no-end', '--keep', '-o', d);
-    const f = fs.existsSync(d) ? fs.readdirSync(d).filter((x) => x.endsWith('.png')).map((x) => path.join(d, x))[0] : null;
+  const shot = (n) => { const d = path.join(proofDir, `hf-snap-${n}`); fs.rmSync(d, { recursive: true, force: true });   // never hash a file left by an earlier run
+    const r = hf('snapshot', '--at', String(t), '--no-end', '--keep', '-o', d);
+    const f = r.status === 0 && fs.existsSync(d) ? fs.readdirSync(d).filter((x) => x.endsWith('.png')).map((x) => path.join(d, x))[0] : null;
     return f ? crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') : null; };
   const a = shot('a'), b = shot('b');
   add(`a snapshot at ${t}s renders`, !!a);
@@ -251,10 +254,11 @@ else {
   if (process.env.SOLOMON_PROOF_RENDER !== '1') hold('full render matches the declared duration and size', 'DEFERRED', 'render not requested: set SOLOMON_PROOF_RENDER=1');
   else {
     const out = path.join(proofDir, 'hf-proof.mp4');
-    hf('render', '--quality', 'draft', '-o', out);
+    fs.rmSync(out, { force: true });
+    const rendered = hf('render', '--quality', 'draft', '-o', out).status === 0 && fs.existsSync(out);
     const p = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'json', out]);
     const meta = (() => { try { const j = JSON.parse(p.stdout); return { width: j.streams[0].width, height: j.streams[0].height, duration: Number(j.format.duration) }; } catch { return null; } })();
-    add('full render matches the declared duration and size', !!meta && meta.width === want.width && meta.height === want.height && Math.abs(meta.duration - want.duration) < 0.1, { meta });
+    add('full render matches the declared duration and size', rendered && !!meta && meta.width === want.width && meta.height === want.height && Math.abs(meta.duration - want.duration) < 0.1, { meta });
   }
 }
 
@@ -273,8 +277,9 @@ A claim in a status report cites a check name from this proof, or it is `UNVERIF
 
 Run 2026-11-29, cloud Linux sandbox, Node 22.23.5, FFmpeg 6.1.1, Chrome for Testing 153, software GL.
 
-- Two-scene project (4 s, 1920x1080, scenes mounted from `compositions/`), final script, full render: `HYPERFRAMES_PASS`, 22 PASS, 0 FAIL. Render probed at 1920x1080, 4.0 s, 120 frames. Frames from both scenes viewed.
-- Single-file composition (3 s, 1920x1080), full render, on the script revision before one check was narrowed from `play()`/`pause()` to `play()`: `HYPERFRAMES_PASS`, 22 PASS, 0 FAIL.
+- Revised 2026-11-29 after code review. Two defects in the first version are fixed: a `data-no-timeline` mark anywhere exempted every composition, and a failed snapshot or render could be hidden by files left from an earlier run. Both cases now fail as designed.
+- Two-scene project (4 s, 1920x1080, scenes mounted from `compositions/`), this revision, full render: `HYPERFRAMES_PASS`, 22 PASS, 0 FAIL. Render probed at 1920x1080, 4.0 s, 120 frames. Frames from both scenes viewed.
+- Single-file composition (3 s, 1920x1080), full render, on an earlier revision of the script: `HYPERFRAMES_PASS`, 22 PASS, 0 FAIL.
 - Negative control (clock read, `Math.random()`, timer, `repeat: -1`, `play()`, CDN script, unregistered timeline, telemetry undecided): `HYPERFRAMES_FAILED`, 9 FAIL, 1 `CONFIG-HOLD`, 1 `DEFERRED`, as designed. The determinism check failed on its own, with no help from the source scan.
 - Render speed: one 3 s render took about 4 minutes there on software GL. Speed on any other machine: `UNVERIFIED`.
 

@@ -6,6 +6,6 @@ source: Clean-room remake, under `app-remake-belt`, of the vendor skill pack in 
 date_added: 2026-11-29
 category: solomon-capability
 ```
-SKILL.md copied unchanged from the Claude account copy on 2026-11-29. Edit both copies together.
+SKILL.md copied from the Claude account copy on 2026-11-29, then revised the same day after code review on pull request #11: the `data-no-timeline` exemption now applies only to the composition that carries it, and snapshots and the render are accepted only when freshly produced by a command that succeeded. The same edits were proposed for the account copy; until they are saved there, this copy is ahead of it. Edit both copies together.
 
 Proof evidence in the file is from a cloud Linux sandbox on 2026-11-29 (22 PASS, 0 FAIL with a full render of a two-scene project; negative control failed as designed). UNVERIFIED on any other machine. HyperFrames usage telemetry is on by default; the proof holds until the operator turns it off or accepts it.

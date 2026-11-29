@@ -211,7 +211,7 @@ for (const [name, re] of [
   ['no raw <video>, <audio> or <img> tags', /<(video|audio|img)\b/],
 ]) add(name, !re.test(all));
 add('useVideoConfig() is destructured, never assigned whole to fps (2 * fps would be NaN)', !/\b(const|let)\s+fps\s*=\s*useVideoConfig\(\)\s*[;\n]/.test(all));
-const calls = [...all.matchAll(/\binterpolate\(/g)].map((m) => { let d = 0, i = m.index + 11; for (d = 1; d && i < all.length; i++) d += all[i] === '(' ? 1 : all[i] === ')' ? -1 : 0; return all.slice(m.index, i); });
+const calls = [...all.matchAll(/\binterpolate\(/g)].map((m) => { let d = 1, i = m.index + 12; for (; d && i < all.length; i++) d += all[i] === '(' ? 1 : all[i] === ')' ? -1 : 0; return all.slice(m.index, i); });
 add('every interpolate() clamps its right edge or says unclamped-ok', calls.every((c) => /extrapolateRight/.test(c) || /unclamped-ok/.test(c)), { calls: calls.length });
 
 // 3. Authority: the license tier is the operator's statement, not an inference.
@@ -259,6 +259,7 @@ Run 2026-11-29, cloud Linux sandbox, Node 22.23.5.
 - Full render of a 3 s 1280x720 30 fps composition with a props override: PASS, probed at 90 frames, H.264, frames viewed.
 - Media and transition render (trimmed `Video`, `CanvasImage`, `Audio` with a volume ramp, one `fade()` in a `TransitionSeries`, packages added with `npx remotion add`): PASS. Probed at 105 frames for 60 + 60 - 15, crossfade seen at frame 52, AAC audio present at a mean of -28.9 dB. Sound measured, not heard.
 - Negative control (a file with `framer-motion`, a CSS transition, `Math.random()`, `Date.now()`, a raw `img`, a Tailwind `animate-` class): `REMOTION_FAILED`, 6 FAIL, as designed.
+- Revised 2026-11-29 after code review: the first version read past the end of each `interpolate()` call, so an unclamped call passed when a clamped one followed it. Fixed. That case now fails as designed, and the clean project re-ran at 19 PASS, 0 FAIL.
 - Rendering with Remotion's own bundled browser: `UNVERIFIED`.
 
 On any other machine every line is `UNVERIFIED` until the proof runs there.
