@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/skill-library-header.jpg" alt="Ronin Skill Library" width="640"></p>
+
 # Ronin Skill Library
 
 Ronin's reusable build skills are licensed under the PolyForm Noncommercial License 1.0.0: noncommercial use is permitted under that license, and commercial use requires a separate written agreement with Ronin Inc. See [LICENSE](LICENSE). This repository is a skill collection, not an installer, a hosted CRM, or a service that runs the skills for you.
