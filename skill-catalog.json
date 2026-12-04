@@ -1,10 +1,10 @@
 {
   "schema": "ronin-skill-catalog-v1",
-  "generated": "2026-11-29T18:56:58.421Z",
+  "generated": "2026-10-13T04:35:27.392Z",
   "source": "github.com/ronininc/ronin-skill-library",
-  "skillCount": 196,
+  "skillCount": 189,
   "recipeCount": 6,
-  "packCount": 31,
+  "packCount": 30,
   "foundation": [
     "cf-identity",
     "cf-abuse-guard",
@@ -390,17 +390,6 @@
       ]
     },
     {
-      "name": "Code video, motion & 3D",
-      "skills": [
-        "code-video-studio",
-        "solomon-hyperframes",
-        "solomon-remotion",
-        "solomon-web-motion",
-        "web-3d-studio",
-        "ai-clip-studio"
-      ]
-    },
-    {
       "name": "Geo & mapping",
       "skills": [
         "overpass-query-hardening",
@@ -511,13 +500,6 @@
       "name": "agnostic-import-parser",
       "description": "Client-side \"upload your existing list\" intake for any CRM/portal/list-builder — auto-detects and parses CSV / TSV / semicolon / JSON in the browser (BOM-stripped, delimiter sniffed by header counts, quote-aware), shows a header + preview table, then POSTs the rows to a server ingest that case-insensitively auto-matches columns (name/email/phone/company…) and de-dupes by email. Use WHENEVER a build needs \"import my existing customers/investors/leads\", \"upload a spreadsheet\", \"bring in my list\", \"onboard from a CSV/Excel export\", \"paste in JSON\", or a bulk \"add records from a file\" step. EXTENDS crm-build-standard (the record store it feeds) and pairs with cf-forms; the parser is pure/portable — only the final POST target and the server's record kinds are app-specific. Guardrails: 4 MB client guard + a server row cap (structured import only — binary/ unstructured files degrade honestly to \"store it as a file feed\", see chunked-uploader / data-feed-intake); de-dupe by email, never overwrite; imported accounts get an UNUSABLE password until separately invited (never a real login on import).",
       "path": "agnostic-import-parser/SKILL.md"
-    },
-    {
-      "slug": "ai-clip-studio",
-      "dir": "ai-clip-studio",
-      "name": "ai-clip-studio",
-      "description": "House method for generating video clips with open AI models - ComfyUI workflows, Wan 2.1 and 2.2, HunyuanVideo, LTX-Video and LTX-2.5. Checks the machine first, picks the model, writes the shot prompt, checks the license, and conforms clips into a finished MP4. Use for any text-to-video, image-to-video, b-roll, animate-this-photo or AI video request, even when no model is named.",
-      "path": "ai-clip-studio/SKILL.md"
     },
     {
       "slug": "ai-search-ranking",
@@ -679,13 +661,6 @@
       "name": "clover-connector",
       "description": "The turnkey Worker+D1 CLOVER CONNECTOR class — one isolated `CloverService` that is the ONLY place a build talks to Clover, so everything else stays processor-agnostic. It bundles the four things a Clover integration actually needs and gets wrong: (1) a DUAL-TOKEN split — the REST/OAuth token (inventory/orders/customers sync) and the Ecommerce PRIVATE token (Hosted Checkout) are separate secrets on separate hosts that fail independently; (2) PER_UNIT-vs-FIXED item modeling where `unitQty` is in THOUSANDTHS (1.5 cases → unitQty 1500, one line item; FIXED splits into repeated ≤100-per-request line items); (3) APPLICATION-SIDE idempotency because the v3 Orders API has no idempotency-key header (an order with a `clover_order_id` is never re-pushed); (4) DUAL ingestion — a signed webhook (constant-time X-Clover-Auth, verification-code echo handshake, dedup via a `webhook_events` table, INGEST-ONLY so it never calls back out = no sync loops) AND a `modifiedTime>=` poll bridge (ASC backfill, DESC go-forward). Use WHENEVER a build must \"connect Clover\", \"sync Clover inventory/orders/customers\", \"push an order to Clover\", \"wire the Clover webhook\", \"poll Clover for recent orders\", \"Clover Hosted Checkout / online card payment\", or \"the Clover connector\". This is the CONCRETE connector implementation that COMPLEMENTS commerce-spine (the DB-is-source-of-truth doctrine + agnostic-tender seam — Clover is one driver behind it; do NOT re-document that here) and clover-operations-command / cloudflare-ordering-worker (operator surface + ordering UI — this is the low-level API client beneath them). Guardrails: Clover OWNS prices/inventory — the connector READS them to mirror, NEVER writes an item price back; Clover requires a User-Agent header; Hosted Checkout is capability-gated (needs the ecommerce token AND Clover Ecommerce enabled) and degrades honestly to atomic-order + invoice when off.",
       "path": "clover-connector/SKILL.md"
-    },
-    {
-      "slug": "code-video-studio",
-      "dir": "code-video-studio",
-      "name": "code-video-studio",
-      "description": "House method for making a video in code and rendering a real MP4 - motion graphics, promos, explainers, title cards, kinetic type, captions, social clips. Picks the animation library (GSAP, Motion, anime.js, Theatre.js) and the renderer (HyperFrames, Remotion, Motion Canvas, FFmpeg). Use whenever a video, animation, reel or motion graphic is to be built from code or HTML, even if no library is named.",
-      "path": "code-video-studio/SKILL.md"
     },
     {
       "slug": "cold-email-stack",
@@ -1122,13 +1097,6 @@
       "path": "local-first-inference-ladder/SKILL.md"
     },
     {
-      "slug": "local-media-generation-stack",
-      "dir": "local-media-generation-stack",
-      "name": "local-media-generation-stack",
-      "description": "Stand up and run FREE, commercially-licensed image and video generation on a client's OWN hardware (an Apple-silicon Mac for images via stable-diffusion.cpp Metal, an NVIDIA box such as a DGX Spark for video via ComfyUI CUDA). No cloud credits, no per-image cost, nothing leaves the building. Use WHENEVER a build or client asks to \"generate images locally\", \"stop paying for image gen\", \"run Qwen/FLUX/Z-Image/Wan on the Mac/Spark\", \"pick an open model we can sell output from\", \"set up video generation on the NVIDIA box\", or \"why is the local image/video lane down\". It gives you a licence-verified model lineup, the hash-pinning rule, the per-machine install shape, the \"run light\" reliability contract, and a troubleshooting table. COMPLEMENTS media-generation-dispatch (that skill is the router and the cloud-engine seam; THIS is the local engine behind it on real hardware), local-first-inference-ladder (text LLMs; this is pixels), and worker-media-headers (serve the output). Guardrails: verify the LICENCE OF THE EXACT WEIGHT FILE before it loads, because new releases often change licence (Qwen-Image-2.1 is research-only; FLUX.2-klein-9B is non-commercial). \"Uncensored\" repacks are not a feature: check what the file actually is first.",
-      "path": "local-media-generation-stack/SKILL.md"
-    },
-    {
       "slug": "local-media-transcription-pipeline",
       "dir": "local-media-transcription-pipeline",
       "name": "local-media-transcription-pipeline",
@@ -1160,7 +1128,7 @@
       "slug": "logical-backup-ndjson-r2",
       "dir": "logical-backup-ndjson-r2",
       "name": "logical-backup-ndjson-r2",
-      "description": "The recovery story a single-D1 app otherwise never gets: dump EVERY business table to newline-delimited JSON ({\"_t\":table,\"r\":row} per line), gzip it in the Worker runtime (~8-12x on repetitive rows), and write it to a PRIVATE R2 prefix (backups/<ISO-timestamp>.ndjson.gz) that no public route serves — plus a daily cron that runs it unattended (at most once/24h), tunable keep-N retention that prunes the oldest so R2 stays bounded, a viewer-readable run log, an admin-only on-demand run + streamed download, and a DOCUMENTED MANUAL restore (never a one-click endpoint). The dump is SCHEMA-AGNOSTIC — it enumerates tables from sqlite_master and SELECTs *, so it keeps capturing whatever columns/tables were added later with zero backup-code changes. Use WHENEVER a build needs: \"back up the CRM / the database\", \"give this a recovery story / disaster recovery\", \"export the whole DB\", \"how do we restore this / restore from backup\", \"keep only the last N backups\", \"prune old backups so R2 stays bounded\", or when they add their own tables/fields and the backup must keep working untouched. (For a pure storage-cap \"refuse uploads past the limit\" / usage-readout intent, or an archive-then-delete-attachments purge, reach for r2-upload-budget-guard / export-before-delete-reclaim instead — this skill is the DB dump + restore lifecycle.) Backend pattern on a Cloudflare Worker + D1 + R2. COMPLEMENTS d1-migration-recipes (restore = re-apply the migration chain, THEN reload rows; the schema ships as one additive Mode-A migration), append-only-audit-log (the backup_runs table is that same provable-log discipline, specialized to backup outcomes), and d1-proof-harness (prove a dump→gzip→restore round-trip end to end). Draws a hard boundary with r2-upload-budget-guard: THAT skill owns the account-wide R2 budget guard (refuse uploads past the cap), the usage readout, and the export-before-delete reclaim — it only gestures at backups; THIS skill owns the backup/restore lifecycle in full (dump format, run log, cron, export, manual restore, round-trip proof). The shared seam is the keep-N retention prune. And custom-fields-engine is what LETS users add their own fields; this skill's schema-agnostic dump merely captures them for free. Guardrails: R2 put + retention prune are BEST-EFFORT (never fail the backup, and never throw into the cron); the run is ALWAYS logged, even on failure (ok=0 + error); restore is a DELIBERATE manual procedure into a FRESH db, never a blind overwrite of live data; skip sqlite_/\\_cf_/d1_ internal tables and the migration ledger; column is run_trigger, NOT trigger (reserved SQLite keyword); backups contain PII so the bucket stays private and the download endpoint admin-only; credentials never leave the DB (key/OAuth/session/invite tables skipped, credential columns dumped NULL, a schema-scan proof).",
+      "description": "The recovery story a single-D1 app otherwise never gets: dump EVERY business table to newline-delimited JSON ({\"_t\":table,\"r\":row} per line), gzip it in the Worker runtime (~8-12x on repetitive rows), and write it to a PRIVATE R2 prefix (backups/<ISO-timestamp>.ndjson.gz) that no public route serves — plus a daily cron that runs it unattended (at most once/24h), tunable keep-N retention that prunes the oldest so R2 stays bounded, a viewer-readable run log, an admin-only on-demand run + streamed download, and a DOCUMENTED MANUAL restore (never a one-click endpoint). The dump is SCHEMA-AGNOSTIC — it enumerates tables from sqlite_master and SELECTs *, so it keeps capturing whatever columns/tables were added later with zero backup-code changes. Use WHENEVER a build needs: \"back up the CRM / the database\", \"give this a recovery story / disaster recovery\", \"export the whole DB\", \"how do we restore this / restore from backup\", \"keep only the last N backups\", \"prune old backups so R2 stays bounded\", or when they add their own tables/fields and the backup must keep working untouched. (For a pure storage-cap \"refuse uploads past the limit\" / usage-readout intent, or an archive-then-delete-attachments purge, reach for r2-upload-budget-guard / export-before-delete-reclaim instead — this skill is the DB dump + restore lifecycle.) Backend pattern on a Cloudflare Worker + D1 + R2. COMPLEMENTS d1-migration-recipes (restore = re-apply the migration chain, THEN reload rows; the schema ships as one additive Mode-A migration), append-only-audit-log (the backup_runs table is that same provable-log discipline, specialized to backup outcomes), and d1-proof-harness (prove a dump→gzip→restore round-trip end to end). Draws a hard boundary with r2-upload-budget-guard: THAT skill owns the account-wide R2 budget guard (refuse uploads past the cap), the usage readout, and the export-before-delete reclaim — it only gestures at backups; THIS skill owns the backup/restore lifecycle in full (dump format, run log, cron, export, manual restore, round-trip proof). The shared seam is the keep-N retention prune. And custom-fields-engine is what LETS users add their own fields; this skill's schema-agnostic dump merely captures them for free. Guardrails: R2 put + retention prune are BEST-EFFORT (never fail the backup, and never throw into the cron); the run is ALWAYS logged, even on failure (ok=0 + error); restore is a DELIBERATE manual procedure into a FRESH db, never a blind overwrite of live data; skip sqlite_/\\_cf_/d1_ internal tables and the migration ledger; column is run_trigger, NOT trigger (reserved SQLite keyword); backups contain PII so the bucket stays private and the download endpoint admin-only.",
       "path": "logical-backup-ndjson-r2/SKILL.md"
     },
     {
@@ -1591,27 +1559,6 @@
       "path": "social-dm-inbox/SKILL.md"
     },
     {
-      "slug": "solomon-hyperframes",
-      "dir": "solomon-hyperframes",
-      "name": "solomon-hyperframes",
-      "description": "Solomon-disciplined house version of the official HyperFrames skill pack - HTML rendered to deterministic MP4 with the HyperFrames CLI (composition contract, GSAP timelines, scenes, media, captions, registry blocks, check, snapshot, render), each rule backed by a runnable proof, with telemetry, sign-in and spend held for the operator. Use for any HyperFrames project, HTML-to-video job, promo, explainer, captioned clip or motion graphic rendered from a web page.",
-      "path": "solomon-hyperframes/SKILL.md"
-    },
-    {
-      "slug": "solomon-remotion",
-      "dir": "solomon-remotion",
-      "name": "solomon-remotion",
-      "description": "Solomon-disciplined house version of the official Remotion skill pack - React video with Remotion (compositions, frame-driven animation, timing props, media, transitions, captions, fonts, parameters, rendering, licensing), each rule backed by a runnable proof and an operator-declared license tier. Use for any Remotion project, React-based or data-driven video, batch render, or review of Remotion code.",
-      "path": "solomon-remotion/SKILL.md"
-    },
-    {
-      "slug": "solomon-web-motion",
-      "dir": "solomon-web-motion",
-      "name": "solomon-web-motion",
-      "description": "Solomon-disciplined house version of the official GSAP and Motion skill packs - animation on live sites and apps with GSAP (tweens, timelines, ScrollTrigger, plugins, React and Vue cleanup) and Motion (springs, layout, exit, gestures), each rule backed by a runnable proof. Use for any site or app animation, scroll effect, page transition, hover or gesture motion, or when reviewing animation code, even if no library is named.",
-      "path": "solomon-web-motion/SKILL.md"
-    },
-    {
       "slug": "sovereign-edge-scorer",
       "dir": "sovereign-edge-scorer",
       "name": "sovereign-edge-scorer",
@@ -1785,13 +1732,6 @@
       "name": "video-walkthrough",
       "description": "Generate a polished VIDEO / GIF WALKTHROUGH of any web app, site, CRM, or portal by driving it in a real browser through its key flows — logging in, clicking each screen, capturing every state — then assembling a captioned walkthrough asset (animated GIF, MP4 slideshow, or storyboard). This is the house \"here's your new system in 90 seconds\" deliverable: a sales demo, a client-onboarding tour, or a portfolio piece for every Ronin build. Use WHENEVER the ask is a \"walkthrough\", \"demo video\", \"screen recording\", \"product tour\", \"record the flow\", \"make a GIF of the app\", \"show the client how it works\", or a visual proof-of-flow of something built or reachable by URL. Works on a local dev server (wrangler dev / vite) or a live URL; logs in with supplied or seeded demo credentials; NEVER uses real client data — seed a throwaway demo account. Trigger on a finished build the client hasn't seen, an investor/stakeholder demo, an onboarding handoff, or \"i need a walkthrough of [app]\". Pairs with cf-deploy (walk a preview before go-live) and any build skill (deliver the walkthrough alongside the site/CRM).",
       "path": "video-walkthrough/SKILL.md"
-    },
-    {
-      "slug": "web-3d-studio",
-      "dir": "web-3d-studio",
-      "name": "web-3d-studio",
-      "description": "House method for 3D on the web and in Blender - picks Three.js, React Three Fiber, Babylon.js or Blender MCP, then builds, lights, loads models and films the scene to MP4. Use for any 3D scene, product spin, 3D hero section, configurator, WebGL or WebGPU effect, browser game or Blender scene, even when no engine is named.",
-      "path": "web-3d-studio/SKILL.md"
     },
     {
       "slug": "web-effects-catalog",
