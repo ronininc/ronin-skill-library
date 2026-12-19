@@ -1,6 +1,6 @@
 ---
 name: Email-Code Onboarding Flow
-description: Use this when building, auditing, or wiring a self-service email-verification-code, password-setup, and illustrated welcome-tutorial email onboarding flow for an app.
+description: Use this when building, auditing, or wiring a self-service email-verification-code, password-setup, and illustrated welcome-tutorial email onboarding flow for an app, with post-quantum cryptography (PQC) enabled by default.
 ---
 
 # Email-Code Onboarding & Illustrated Welcome Tutorial Flow
@@ -23,6 +23,13 @@ Use this recipe to implement or verify a self-service app onboarding flow: **ema
    - Persist the account, invalidate the `setupToken`, create an authenticated session (`HttpOnly`, `SameSite=Lax` cookie or signed session token), and log the user in immediately.
 4. **Status endpoint (`GET /api/onboarding/status`)**
    - Return whether setup is complete and whether the current session is authenticated.
+
+5. **PQC by default (required, not optional)**
+   - All onboarding endpoints are served over TLS 1.3 with hybrid key exchange (X25519 + ML-KEM-768) wherever the platform supports it. The active algorithm suite is versioned, and the status endpoint reports it (`pqc_mode: required | hybrid | migration`). No silent downgrade: when PQC mode is `required` and a PQC suite is unavailable, the flow fails closed.
+   - Codes and `setupToken`s are still stored only as salted hashes — PQC never replaces hashing. Any recoverable onboarding state at rest is envelope-encrypted: AES-256-GCM data keys wrapped with ML-KEM-768 (hybrid KEM), with wrapping keys held in a KMS/HSM, never in the app bundle or repo.
+   - Server-side session/assertion tokens are signed with ML-DSA-65 where supported. A classical signature (Ed25519) is permitted only as an explicit, time-boxed migration mode reported by the status endpoint — never as a silent fallback.
+   - Password hashing is unchanged (Argon2id or `crypto.scrypt` with a per-account salt): PQC protects transport, key wrapping, and signatures; it does not replace password hashing.
+   - The welcome email carries no codes, tokens, or password-setting links, so email transport is never part of the trust boundary. Provider connections (Resend/SMTP) use TLS, negotiating PQC-hybrid groups when the provider supports them; never describe the email itself as PQC-encrypted unless an explicit PQC S/MIME or OpenPGP profile is configured.
 
 ## 2. Pluggable Mailer
 - Support live transactional delivery via environment variables (never hardcoded):
@@ -51,4 +58,6 @@ Send immediately upon successful password creation:
   - Code generation, hashing, expiration, and lockout after 5 wrong attempts.
   - Valid code → `setupToken` → password hashing → authenticated session.
   - Welcome email output contains the thank-you copy, tutorial sections, diagrams, and screenshot attachments.
+- PQC is on by default: status endpoint reports the active suite, a forced downgrade attempt fails closed and is logged, and the ML-KEM wrap/unwrap round-trip passes against the configured KMS/HSM.
+  - Code and token stores contain hashes only — no plaintext code, token, or recoverable onboarding secret at rest outside the PQC envelope encryption.
 - Verify the full 3-step flow inside the actual app window (not CLI-only) before signing or notarizing a release.
