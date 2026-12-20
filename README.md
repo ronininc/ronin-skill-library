@@ -4,6 +4,8 @@
 
 Ronin's reusable build skills are licensed under the PolyForm Noncommercial License 1.0.0: noncommercial use is permitted under that license, and commercial use requires a separate written agreement with Ronin Inc. See [LICENSE](LICENSE). This repository is a skill collection, not an installer, a hosted CRM, or a service that runs the skills for you.
 
+AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md.
+
 ## What's in this repository
 
 - `<name>/SKILL.md`: skill instructions and, in some directories, supporting references, templates, or helpers.
