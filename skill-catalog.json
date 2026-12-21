@@ -1,8 +1,8 @@
 {
   "schema": "ronin-skill-catalog-v1",
-  "generated": "2026-11-29T18:56:58.421Z",
+  "generated": "2026-12-21T04:52:42.000Z",
   "source": "github.com/ronininc/ronin-skill-library",
-  "skillCount": 196,
+  "skillCount": 197,
   "recipeCount": 6,
   "packCount": 31,
   "foundation": [
@@ -903,6 +903,13 @@
       "name": "ebay-marketplace-connector",
       "description": "The turnkey eBay SELL-side connector for a Worker+D1 commerce build — list a CRM product on eBay, reprice it, handle best offers, ship and refund orders — the LIST/OUTBOUND sibling of the inbound shopify-order-bridge and the clover-connector. Three isolated pieces: (1) OAuth (authorization-code grant) mirroring a Google connector — the operator connects their OWN seller account through eBay's consent screen, the encrypted refresh token lives in the shared `integrations` table, a short-lived access token is minted per call, and a sandbox/production switch lives in settings; it ships INERT until the client id/secret/RuName secrets are set and an agent never sees the credentials. (2) PURE pricing math (no I/O, no env, deterministic so proofs pin exact outputs): list price for a target margin, a FLOOR = cost + fees + minimum margin that a reprice may never cross, a stale-listing step-down repricer, a best-offer accept/counter/decline policy, and a flip estimate from the MEDIAN of owner-supplied sold comps (no comps → no estimate, never invented). (3) a GATED executor — the list side NEVER calls eBay directly; it only ENQUEUES an action row whose stored payload is the EXACT request body, and a separate executor sends it only after a human Approve, re-checking a hard per-action money ceiling at approve time; the only auto path is a best-offer AUTO-ACCEPT at/above both the threshold and the floor when the owner opted in AND the engine is ON. Use WHENEVER a build must \"list on eBay\", \"connect my eBay seller account\", \"reprice eBay listings\", \"auto-handle best offers within my floor\", \"ship/refund eBay orders from my CRM\", or \"source flip candidates with real comps\". It COMPLEMENTS shopify-order-bridge (inbound webhook: sales INTO the CRM) and clover-connector (POS) as the OUTBOUND marketplace leg, commerce-spine (the sovereign catalog it lists from), and governed-mcp-tool-actuator / station-engine-floor (the propose → human-approve → execute cage). Guardrail: nothing reaches eBay without a human Approve; publishing is a SECOND approval and needs the engine ON; \"buy inventory\" is never an automated spend (approval only acknowledges the decision); never list or reprice below the floor; a money ceiling is re-checked at approve time.",
       "path": "ebay-marketplace-connector/SKILL.md"
+    },
+    {
+      "slug": "email-code-onboarding",
+      "dir": "email-code-onboarding",
+      "name": "email-code-onboarding",
+      "description": "Use this when building, auditing, or wiring a self-service email-verification-code, password-setup, and illustrated welcome-tutorial email onboarding flow for an app, with post-quantum cryptography (PQC) enabled by default.",
+      "path": "email-code-onboarding/SKILL.md"
     },
     {
       "slug": "email-provider-honest-degrade",
