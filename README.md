@@ -2,7 +2,7 @@
 
 # Ronin Skill Library
 
-Ronin's reusable build skills are licensed under the PolyForm Noncommercial License 1.0.0: noncommercial use is permitted under that license, and commercial use requires a separate written agreement with Ronin Inc. See [LICENSE](LICENSE). This repository is a skill collection, not an installer, a hosted CRM, or a service that runs the skills for you.
+Independent creators can use Ronin’s reusable build skills for free and sell their own products or services made with them. Companies using the skills in their business need a paid written licence from Ronin Inc. Selling the Skill Library or its skill files also requires a separate written licence. See [LICENSE](LICENSE). This repository is a collection of skills, not an installer or a hosted service.
 
 AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md.
 
@@ -257,4 +257,4 @@ AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md
 
 Fleet Learning is a separate runtime, not part of this repository. Its library feed is intended to use reviewed, versioned skills. A file being present in the repository does not by itself mean it has passed that review or is available through Fleet Learning.
 
-This repository is licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE). Third-party components retain any license and attribution terms that accompany them. Do not add credentials, customer data, private workspaces, or fleet records to this repository.
+See [LICENSE](LICENSE) for the PolyForm Noncommercial License 1.0.0 and Ronin Inc.’s additional permission for independent creators. Third-party components retain any license and attribution terms that accompany them. Do not add credentials, customer data, private workspaces, or fleet records to this repository.
