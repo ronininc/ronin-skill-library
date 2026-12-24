@@ -5,7 +5,7 @@ description: "Track store shipments through the managed AfterShip connector - de
 
 # AfterShip Package Tracking
 
-Track shipments through Hatch's managed AfterShip connector. Package tracking for store orders and fulfillment.
+Track shipments through a managed AfterShip connector. Package tracking for store orders and fulfillment.
 
 ## When to use
 Tracking a package, checking delivery status, registering new tracking numbers for store orders. Ties into the auto-fulfillment flow — every shipped order gets tracked here.

@@ -97,12 +97,10 @@ ships. So the classification proof below is not optional.
   this skill dumps DB rows to a single NDJSON. Route "clean up old attachments
   but keep the records" there; route "back up / restore the database" here.
 
-## Reference implementation — exact source file:line
-Proven + shipped in the ronininc-crm baseline (app-forge worktree), except the
-credential exclusion, which is **pending ronininc-crm#321** (open, not yet on
-`main`). Genericise every name below (binding, bucket, tables) when you lift it —
-patterns only. `worker/backup.ts` is cited by symbol because its line numbers move
-with every edit; the other files keep baseline line refs.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Rename every binding, bucket and table to fit your app.
 - `worker/backup.ts` `gzip()` — WHATWG Compression Streams in the Workers
   runtime (`new CompressionStream('gzip')`), no library. NDJSON is highly
   repetitive → ~8-12x smaller stored footprint.
@@ -111,11 +109,10 @@ with every edit; the other files keep baseline line refs.
   (`sqlite_`/`_cf_`/`d1_` prefixes + `SECRET_TABLES`), `SELECT *` per table with the
   name quoted and the LIMIT capped at `MAX_ROWS_PER_TABLE = 50000`, blanks
   `SECRET_COLUMNS`, emits `{_t, r}` one row per line.
-- `worker/backup.ts` `SECRET_TABLES` / `SECRET_COLUMNS` (pending #321) — the
-  credential exclusion. The baseline shipped without it and leaked live session
-  tokens (the login cookie itself), plaintext OAuth tokens and the LLM-judge keys
-  to anyone who could pull the export. `worker/lib/_proof/backup.test.mjs` (pending
-  #321) — the schema scan + seeded-secret proof (export AND the stored R2 object).
+- `worker/backup.ts` `SECRET_TABLES` / `SECRET_COLUMNS` — the
+  credential exclusion. Without it, an export can expose live session
+  tokens (the login cookie itself), plaintext OAuth tokens and API keys
+  to anyone who can pull it. `worker/lib/_proof/backup.test.mjs` — the schema scan + seeded-secret proof (export AND the stored R2 object).
 - `worker/backup.ts` `runBackup()` — dump → gzip → `R2.put` under a timestamped
   key → keep-N retention prune → log `backup_runs` + stamp
   `backup_settings.last_run_at`; a no-R2 fallback reports the raw size, and the
@@ -125,18 +122,18 @@ with every edit; the other files keep baseline line refs.
 - `worker/backup.ts` admin handlers — `listBackups` (viewer read),
   `runBackupRequest`, `backupExport` (streamed NDJSON download, no R2 needed),
   `saveBackupSettings` (toggle).
-- `migrations/0065_backups.sql:7-26` — the additive Mode-A schema:
-  `backup_settings` (singleton) + seed (**:13**), `backup_runs` + index. Note
-  **:23** — the column is `run_trigger`, NOT `trigger` (reserved SQLite keyword).
-- `worker/index.ts:315-319` — cron wiring: `maybeBackup(env)` inside the
+- `migrations/0065_backups.sql` — the additive Mode-A schema:
+  `backup_settings` (singleton) + seed, `backup_runs` + index. Note that
+  the column is `run_trigger`, NOT `trigger` (reserved SQLite keyword).
+- `worker/index.ts` — cron wiring: `maybeBackup(env)` inside the
   `scheduled()` `Promise.all`, each task `.catch()`-guarded so one failure can't
-  abort the others. `wrangler.jsonc:94-95` — `"crons": ["*/5 * * * *"]` (the
+  abort the others. `wrangler.jsonc` — `"crons": ["*/5 * * * *"]` (the
   24h throttle lives in code, not the cron expression).
-- `worker/admin.ts:536-539` — route table: `GET backup`, `GET backup/export`
-  (admin-only gate at **:537**), `POST backup/run`, `POST backup/settings`.
-- `public/admin/admin.js:591-613` — the Backups tab UI (auto-toggle checkbox,
-  "Back up now", "Download full backup" link, run-log table); **:341** loads it.
-- `worker/types.ts:12,16-18` — env contract: `R2Bucket` binding + `BACKUP_KEEP`
+- `worker/admin.ts` — route table: `GET backup`, `GET backup/export`
+  (admin-only gate), `POST backup/run`, `POST backup/settings`.
+- `public/admin/admin.js` — the Backups tab UI (auto-toggle checkbox,
+  "Back up now", "Download full backup" link, run-log table); loads it.
+- `worker/types.ts` — env contract: `R2Bucket` binding + `BACKUP_KEEP`
   (default 14) + an R2-budget note. `BACKUP_RESTORE.md` — the shipped manual
   restore doc (the source of the "How to reapply → Restore" section below).
 

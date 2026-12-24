@@ -26,20 +26,22 @@ while a Web-Bluetooth GATT link is live; a protected endpoint calls `presenceOk(
 returns 403 unless a fresh heartbeat from a device the user registered exists. Use for any
 "my phone must be here" possession factor, anti-walkaway lock, or physical second factor.
 
-## Reference implementation (extracted from — open before lifting)
-Wavelygth build (`~/Projects/clients/wavelygth`), a Cloudflare Worker + D1 + single-file SPA:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+An investor-portal build, a Cloudflare Worker + D1 + single-file SPA:
 - **Backend** `worker/index.js`
-  - L2577-2642 — the whole gate: `PRESENCE_TTL_MS = 60000`, `MAX_PHONES = 2`,
+  - the whole gate: `PRESENCE_TTL_MS = 60000`, `MAX_PHONES = 2`,
     `dialerRequiresPresence()` (reads a setting, default ON), `userPhones()`,
     `handleDialerPhones()` (GET/POST/DELETE, caps at MAX_PHONES, upserts the BT binding with
     `COALESCE`), `handleDialerPresence()` (heartbeat — only counts for a registered
     `bt_device_id`, writes `presence_device`+`presence_at` onto the session row),
     `presenceOk(env, me, sessionId)` (the gate predicate), `handleDialerRequirePresence()`
     (admin toggle → `app_settings`).
-  - L2451-2455 — the gate applied at the top of the protected handler:
+  - the gate applied at the top of the protected handler:
     `if (!(await presenceOk(env, me, url.searchParams.get('session')))) return json({…, reason:'presence_required'}, 403);`
-  - L3147-3157 — route wiring for `/api/dialer/{phones,presence,require-presence}`.
-- **UI** `portal/index.html` L1510-1598 — `BT_OK = !!navigator.bluetooth`, `pairBluetooth()`
+  - route wiring for `/api/dialer/{phones,presence,require-presence}`.
+- **UI** `portal/index.html` — `BT_OK = !!navigator.bluetooth`, `pairBluetooth()`
   (`requestDevice({acceptAllDevices:true})` → `gatt.connect()` → store `device.id`),
   `startHeartbeat()` (25s loop, reconnects gatt if dropped), `onBtDisconnect`,
   `presencePresent()`, `updatePresenceRow()`, `gateStart()` (disables Start until present),

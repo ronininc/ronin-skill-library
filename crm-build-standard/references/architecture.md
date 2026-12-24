@@ -68,7 +68,7 @@ always last and always optional; the CRM is fully functional without them.
 
 ## Proven in the field
 
-The sharding + intelligence guts were rolled out across five real client CRMs (pineapple, slik,
-wavelygth, oro-talent, case-plug) — each additive, each with local proof, each respecting its
-guardrail (wavelygth non-advisory; oro-talent metadata-only for minors). That rollout is the
-reference for how these layers drop onto an existing node without rewriting it.
+The sharding + intelligence layers have been added to several live CRMs of different types (wholesale store,
+crew portal, investor portal, talent roster, lead marketplace). Each was additive, had local proof, and kept its
+guardrail: no investment advice in the investor portal, metadata-only for minors in the talent roster. They drop
+onto an existing node without rewriting it.

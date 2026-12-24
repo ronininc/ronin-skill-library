@@ -39,24 +39,26 @@ provides; in an iframe it `postMessage`s the parent CRM, else it falls back to a
 POST). The versioned template seam means additional templates register alongside `editorial` without
 touching callers.
 
-## Reference implementation — EXACT source
-`ronininc-site/worker/forge-site.ts` (the first reusable website renderer behind the App Forge):
-- The data contract — `worker/forge-site.ts:2-6` (`CompanyProfile`, `EditorialSite` with `template`/
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/forge-site.ts` (the first reusable website renderer behind the App Forge):
+- The data contract — `worker/forge-site.ts` (`CompanyProfile`, `EditorialSite` with `template`/
   `version`/`company`/`missing`).
-- HTML-escape helper applied to EVERY field — `worker/forge-site.ts:7` (`esc`).
-- **`parseSite` — the validator/normalizer**: `worker/forge-site.ts:8-23` — rejects a non-`editorial`
-  style (`:9`), requires an object (`:10`), length-caps + trims each field via a `field(key,max,required)`
-  closure (`:12-17`), enforces **1–8 services ≤240 chars** (`:18`), validates the email shape (`:20`),
-  constrains the logo to an existing `/assets/…(png|jpg|jpeg|webp|svg)` path (`:21`), and returns the list
-  of MISSING optional fields (`:22`).
-- **`renderEditorial` — the single-file document**: `worker/forge-site.ts:24-34` — inlined `:root` CSS
-  tokens + responsive/reduced-motion media queries (`:27`), nav/hero/services/about/contact sections built
-  by escaping `company` fields (`:28`), and the embedded inquiry form + its script (`:28-33`).
-- The embedded form's submit path — `worker/forge-site.ts:29-32`: iframe → `parent.postMessage({type:
+- HTML-escape helper applied to EVERY field — `worker/forge-site.ts` (`esc`).
+- **`parseSite` — the validator/normalizer**: `worker/forge-site.ts` — rejects a non-`editorial`
+  style, requires an object, length-caps + trims each field via a `field(key,max,required)`
+  closure, enforces **1–8 services ≤240 chars**, validates the email shape,
+  constrains the logo to an existing `/assets/…(png|jpg|jpeg|webp|svg)` path, and returns the list
+  of MISSING optional fields.
+- **`renderEditorial` — the single-file document**: `worker/forge-site.ts` — inlined `:root` CSS
+  tokens + responsive/reduced-motion media queries, nav/hero/services/about/contact sections built
+  by escaping `company` fields, and the embedded inquiry form + its script.
+- The embedded form's submit path — `worker/forge-site.ts`: iframe → `parent.postMessage({type:
   'forge:inquiry',…})` with a 20s timeout awaiting `forge:inquiry-result`; standalone → same-origin
-  `fetch('/api/booking', …)`. A honeypot field (`website_hp`, `:28`) and `aria-live` status round it out.
-- Wiring: consumed by the forge orchestrator — `worker/forge.ts:16` (import), `:127` (`renderEditorial`),
-  `:230,245` (`parseSite` in the plan/build endpoints).
+  `fetch('/api/booking', …)`. A honeypot field (`website_hp`) and `aria-live` status round it out.
+- Wiring: consumed by the forge orchestrator — `worker/forge.ts` (import), (`renderEditorial`),
+ (`parseSite` in the plan/build endpoints).
 
 ## How to reapply — the schema + THE INVARIANT
 1. Define the profile contract and a `parseSite(input, style)` that throws on any invalid field, caps every
@@ -76,13 +78,13 @@ touching callers.
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **Escape everything, every time.** A profile is operator/recon input; `renderEditorial` wraps each field
-  in `esc()` (`worker/forge-site.ts:28`). One un-escaped field is stored XSS in a page you then deploy.
+  in `esc()` (`worker/forge-site.ts`). One un-escaped field is stored XSS in a page you then deploy.
 - **Constrain the logo, don't trust a URL.** `parseSite` only accepts an existing `/assets/…` image path
-  (`:21`) — never a remote/arbitrary URL — so the generated site can't be pointed at an off-site asset.
-- **Fail loudly on an unimplemented template.** `parseSite` throws for any style ≠ `editorial` (`:9`)
+ — never a remote/arbitrary URL — so the generated site can't be pointed at an off-site asset.
+- **Fail loudly on an unimplemented template.** `parseSite` throws for any style ≠ `editorial`
   instead of emitting a half-rendered page; add the `render*` before you accept the style.
 - **The framed vs standalone form must degrade.** In the CRM iframe the form waits for a
-  `forge:inquiry-result` ack with a 20s timeout (`:29-32`); standalone it POSTs `/api/booking` directly —
+  `forge:inquiry-result` ack with a 20s timeout; standalone it POSTs `/api/booking` directly —
   test BOTH, or a previewed site's form silently hangs. Validated by rendering a fixture profile and
   confirming the document parses, the `missing` list is right, and a submitted inquiry reaches the CRM.
 - **`renderEditorial` is a pure `string`→`string`.** It touches no DB and no network, so it's trivially

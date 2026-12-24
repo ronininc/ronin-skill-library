@@ -19,7 +19,7 @@ deepened by a background read-through and will be folded in verbatim.
 ## Motion & interaction — `web-effects-catalog`
 _Sovereign, accessible, reduced-motion-safe animation library (this skill)._
 - **reveal-on-scroll** — slide/fade/zoom blocks in on viewport entry, visible-by-default. `deps: none` · `reused-by: every site`
-- **exploded-view (`xv`)** — hover/tap an item; parts blow apart, float, coalesce; per-part labels. `deps: tilt (shared helper)` · `reused-by: menus, product/portfolio, furniture, gadgets, the Solomon engine map`
+- **exploded-view (`xv`)** — hover/tap an item; parts blow apart, float, coalesce; per-part labels. `deps: tilt (shared helper)` · `reused-by: menus, product/portfolio, furniture, gadgets, engine map`
 - **tilt** — pointer-driven 3D card/media tilt. `deps: none` · `reused-by: xv, product cards, hero media`
 - **parallax** _(roadmap)_ — scroll-linked layer depth. `deps: none` · `reused-by: heroes, section dividers`
 - **marquee/ticker** _(roadmap)_ — infinite scrolling strip. `deps: none` · `reused-by: news, menu specials, logo walls`
@@ -54,7 +54,7 @@ _The base every client/team site is built on._ (manifest-derived; deepen on read
   - **regional-voice** — country/region-specific colloquial ES (Cuban/Colombian/Sinaloa/etc.). `deps: none` · `reused-by: any bilingual site, menus, ads`
 - **`immersive-evidence-workspace`** — _AR product/evidence room; select to enter, evidence per item._
   - **holo-table** — ring-pedestal product table; select to zoom/enter. `deps: immersive-centerpiece` · `reused-by: portfolio/product/data-room sites`
-  - **evidence-panel** — per-item sourced evidence + media view. `deps: none` · `reused-by: Solomon evidence surfaces`
+  - **evidence-panel** — per-item sourced evidence + media view. `deps: none` · `reused-by: evidence surfaces`
   - **manifest-driven-render** — one manifest drives the whole workspace; builder-editable→locked. `deps: builder-edit-media` · `reused-by: service-business-website`
   - **guided-upload-boot** — boot-prompt for client media into fixed slots. `deps: client-upload-flag` · `reused-by: builder-edit-media`
 - **`service-business-website`** — _service-vertical site preset._ (manifest-derived; deepen on read)
@@ -200,11 +200,11 @@ _Clones a client-OWNED leads + intake + marketing-ROI CRM into the client's own 
 - **`clover-operations-command`** — Clover POS operations command surface.
 - **`cloudflare-ordering-worker`** — ordering Worker for menu/checkout.
 
-## Solomon / verification family — anthropic-skills + solomon-verification-standard
+## The assistant / verification family — anthropic-skills + solomon-verification-standard
 _Governance, proof, engine-verification, release, voice._ Decompose these into atoms
 (proof-runner, no-fake-PASS gate, engine-verifier, live-evidence-verifier, cloudflare-release,
 readme-sync, repo-hygiene, doc-author, native-internet, voice-runtime/verification) in a later pass —
-they compose the Solomon governed loop rather than client sites.
+they compose a governed loop rather than client sites.
 
 ---
 

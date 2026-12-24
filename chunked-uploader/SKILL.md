@@ -24,33 +24,35 @@ bounded base64 chunks (one HTTP request each), threads a server-assigned id thro
 assembles the chunks across D1 rows, and streams them back on download. Reach for it on any
 Cloudflare-hosted app that needs to accept files larger than a request body when R2 isn't in play.
 
-## Reference implementation (Wavelygth — lift from here)
-- **Client** — `~/Projects/clients/wavelygth/portal/index.html`
-  - `FEED_RAW_CHUNK = 512 * 1024` L1968 — 512 KB raw ⇒ ~683 KB base64 body (well under caps).
-  - `bufToB64(bytes)` L1976-1980 — base64-encodes a `Uint8Array` in **0x8000-byte windows** via
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Client** — `portal/index.html`
+  - `FEED_RAW_CHUNK = 512 * 1024` — 512 KB raw ⇒ ~683 KB base64 body (well under caps).
+  - `bufToB64(bytes)` — base64-encodes a `Uint8Array` in **0x8000-byte windows** via
     `String.fromCharCode.apply` (a single `apply` over a big array throws "too many arguments").
-  - `uploadFile(file)` L2013-2044 — the chunk loop: `Math.ceil(size / FEED_RAW_CHUNK)` chunks,
+  - `uploadFile(file)` — the chunk loop: `Math.ceil(size / FEED_RAW_CHUNK)` chunks,
     `file.slice(...).arrayBuffer()` per chunk, POST `?seq=N&last=0|1` (+ `name` on seq 0), body
     `{ b64, content_type? , feed_id? }`; **seq 0 returns the server-assigned `feed_id`** which is
     threaded into every subsequent chunk; per-file progress bar; on error, `catch` marks the row
     failed and fires a **best-effort DELETE** of the partial upload.
-  - `ingestFiles` + dropzone/drag wiring L2045-2055.
-- **Server** — `~/Projects/clients/wavelygth/worker/index.js`
-  - `FEED_CHUNK_B64_MAX = 900000` L2890, `FEED_UPLOAD_BODY_MAX = 1400000` L2927.
-  - `handleFeedUpload(req, env, me, url)` L2928-2968 — reads `seq`/`last` from the query; **seq 0
+  - `ingestFiles` + dropzone/drag wiring.
+- **Server** — `worker/index.js`
+  - `FEED_CHUNK_B64_MAX = 900000`, `FEED_UPLOAD_BODY_MAX = 1400000`.
+  - `handleFeedUpload(req, env, me, url)` — reads `seq`/`last` from the query; **seq 0
     creates the feeds row** (status `uploading`) and mints the id; later chunks validate the id
     exists; `INSERT OR REPLACE INTO feed_chunks (feed_id, seq, bytes, bytes_b64)`; then it
     **recomputes** `chunk_count`/`size_bytes` from `SELECT COUNT(*)/SUM(bytes)` (NOT additively —
     a replayed/out-of-order seq can't inflate the total); `last=1` flips status to `stored`.
-  - `handleFeedDownload(env, id)` L2994-3022 — refuses unless `status='stored'`, then a
+  - `handleFeedDownload(env, id)` — refuses unless `status='stored'`, then a
     `ReadableStream` whose `pull()` fetches ONE chunk row, `atob`-decodes to bytes, enqueues — flat
     isolate memory regardless of file size (a buffered reassembly OOMs the ~128 MB isolate).
-  - `handleFeedDelete` L3025-3036 (batch: chunks + row drop together) and `reapStaleFeeds(env)`
-    L3041-3053 (cron reaps feeds stuck `uploading` > 1h).
-- **Schema** — `~/Projects/clients/wavelygth/worker/migrations/0004_feeds.sql`: `feeds`
+  - `handleFeedDelete` (batch: chunks + row drop together) and `reapStaleFeeds(env)`
+ (cron reaps feeds stuck `uploading` > 1h).
+- **Schema** — `worker/migrations/0004_feeds.sql`: `feeds`
   (id, kind, name, content_type, size_bytes, chunk_count, status, …) + `feed_chunks`
   (feed_id, seq, bytes, bytes_b64, PRIMARY KEY (feed_id, seq)).
-- **Routes** — L3252 upload, L3253-3257 get/download, L3258-3260 delete; admin gate L3172.
+- **Routes** upload, get/download, delete; admin gate.
 
 ## How to reapply it
 1. **Migration:** add a parent table with `status` + `size_bytes` + `chunk_count`, and a

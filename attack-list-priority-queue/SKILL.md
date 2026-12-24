@@ -32,26 +32,27 @@ each row atomically with THAT — ranking decides order, the claim decides owner
 just orders them); `pipeline-autopilot` / `reply-intent-triage` (they generate the appointments and
 replies this queue reads). It owns none of those — it is a pure derived view.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
-Cloudflare Worker + D1, `worker/priorities.ts` L1-192 — one read handler, no migration:
-- **Tunables** L24-26 — `DEFAULT_GAIN_CENTS` (baseline estimate when nothing else is known) and
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Cloudflare Worker + D1, `worker/priorities.ts` — one read handler, no migration:
+- **Tunables** — `DEFAULT_GAIN_CENTS` (baseline estimate when nothing else is known) and
   `URGENCY_WINDOW_DAYS` (14 — appointments beyond it decay to 0 urgency).
-- **Inputs (4 parallel reads)** L60-103 — open/pending appointments joined to contacts (L60-66); best
-  booked deal value per contact (`MAX(value_cents)`, L69-73); a lead-gen capacity/need signal + the
-  run's target deal size per contact (L76-88); latest reply per contact with unread count + snippet
-  (L91-103).
-- **Free-text appointment parsing** `parseApptAt` L32-45 — parses the scheduler's own emitted format
+- **Inputs (4 parallel reads)** — open/pending appointments joined to contacts; best
+  booked deal value per contact (`MAX(value_cents)`); a lead-gen capacity/need signal + the
+  run's target deal size per contact; latest reply per contact with unread count + snippet.
+- **Free-text appointment parsing** `parseApptAt` — parses the scheduler's own emitted format
   ("Tue, Sep 15, 2026 · 9:00 AM (America/Phoenix)"), strips tz/separators, `Date.parse`; returns
-  null for freeform ("Weekday mornings") → those become `anytime`. `slotFor` L48-52 buckets am/pm.
-- **Gain ladder** `gainFor` L114-123 — booked deal (`estimated:false`) → `capacity × target`
+  null for freeform ("Weekday mornings") → those become `anytime`. `slotFor` buckets am/pm.
+- **Gain ladder** `gainFor` — booked deal (`estimated:false`) → `capacity × target`
   (`estimated:true`) → `DEFAULT_GAIN_CENTS` (`estimated:true`).
-- **Row assembly + dedupe** `ensure` L125-141 + L143-170 — one row per contact, keep the soonest
+- **Row assembly + dedupe** `ensure` — one row per contact, keep the soonest
   future appointment; also fold in reply-only contacts (replied but no appointment).
-- **Scoring** L172-189 — urgency: overdue-but-open = 1, else `clamp01(1 − (appt − now)/window)`,
+- **Scoring** — urgency: overdue-but-open = 1, else `clamp01(1 − (appt − now)/window)`,
   reply-only base (0.72 unread / 0.45 read / 0.25 none); gain normalized against the max in the set;
-  `priority = 0.55·urgency + 0.45·gain`; sort desc, return top 60 (L191).
-- **Route** `worker/admin.ts` L282 — `GET attack-list` behind the admin gate.
-- **UI** `public/admin/admin.js` L749-794 — buckets the rows (overdue/am = "First thing", pm = "Last
+  `priority = 0.55·urgency + 0.45·gain`; sort desc, return top 60.
+- **Route** `worker/admin.ts` — `GET attack-list` behind the admin gate.
+- **UI** `public/admin/admin.js` — buckets the rows (overdue/am = "First thing", pm = "Last
   thing", anytime = "Follow-ups"), draws a `.ax-pri-fill` bar at `priority × 100%`, tags overdue /
   unread-reply, click-through to the contact.
 

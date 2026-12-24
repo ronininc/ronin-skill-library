@@ -30,16 +30,18 @@ order/payment bridge (e.g. a Shopify `orders/create` ingest). **cf-functions** r
 **append-only-audit-log** can record each accepted event. It does not replace **outbound-compliance-gate**
 (opt-outs / send caps) — that is the outbound side.
 
-## Reference implementation (ronininc — read these)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Two provider styles, same four primitives:
 
-- **Meta / Instagram webhook** — `worker/social-messaging.ts:191-212` (`handleMetaWebhook`), with helpers
-  `hmacHex` (`:37-40`), `secureEqual` (`:28-35`), and `readBoundedResponse` (`:42-58`). Constants
-  `MAX_WEBHOOK_BYTES = 1MB` (`:5`). It also does the GET verification handshake (`hub.mode=subscribe` +
-  timing-safe `hub.verify_token` → echo `hub.challenge`) at `:192-197`.
-- **Shopify order webhook** — `worker/shopify-ingest.ts:22-32` (`verifyHmac`) and the handler
-  `:34-50` (secret check → read raw → verify → idempotency dedupe).
-- Field-encryption helpers if the verified body is then stored: `worker/http.ts:195-214`
+- **Meta / Instagram webhook** — `worker/social-messaging.ts` (`handleMetaWebhook`), with helpers
+  `hmacHex`, `secureEqual`, and `readBoundedResponse`. Constants
+  `MAX_WEBHOOK_BYTES = 1MB`. It also does the GET verification handshake (`hub.mode=subscribe` +
+  timing-safe `hub.verify_token` → echo `hub.challenge`).
+- **Shopify order webhook** — `worker/shopify-ingest.ts` (`verifyHmac`) and the handler
+ (secret check → read raw → verify → idempotency dedupe).
+- Field-encryption helpers if the verified body is then stored: `worker/http.ts`
   (`encField`/`decField`, AES-GCM at rest).
 
 ## The four primitives

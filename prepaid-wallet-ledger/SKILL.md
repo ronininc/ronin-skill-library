@@ -29,19 +29,21 @@ atomic in D1/SQLite, so it doubles as the guard. Reuse it any time you bill agai
   (per-order finance — this is per-unit), `commerce-spine` (the agnostic-tender idea, applied to the reload
   charge), `append-only-audit-log`, and `money-feed-health-monitor` (can aggregate the ledger).
 
-## Reference implementation (exact source)
-- Billing engine: `/Users/robbiebrown/Projects/case-plug/src/billing.js` (`settleMatchCharge`, 80 lines).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Billing engine: `src/billing.js` (`settleMatchCharge`, 80 lines).
   - **Atomic conditional debit as the lock** (`UPDATE ... WHERE balance_cents >= ? RETURNING balance_cents`,
-    `.first()` returns post-debit balance or null): `billing.js:43-50`.
-  - One auto-reload → credit → re-attempt debit: `billing.js:51-75`.
-  - Modes (prepaid/metered/manual): `billing.js:32-41,77-79`.
-  - Signed ledger write helper: `billing.js:15-20`.
+    `.first()` returns post-debit balance or null): `billing.js`.
+  - One auto-reload → credit → re-attempt debit: `billing.js`.
+  - Modes (prepaid/metered/manual): `billing.js`.
+  - Signed ledger write helper: `billing.js`.
 - Processor-agnostic charge adapters (interface `charge({amountCents,customerRef,description,idempotencyKey})
   -> {ok,txnRef}`; manual/mock/stripe/clover; `getProcessor`; each **fails closed** without keys):
-  `/Users/robbiebrown/Projects/case-plug/src/processors.js` (whole file).
+  `src/processors.js` (whole file).
 - Schema: `wallet_ledger` (signed `amount_cents`, `balance_after_cents`, `type` CHECK, `processor_txn_ref`)
-  `schema.sql:150-163`; wallet columns on the account row (`balance_cents`, `auto_reload_threshold_cents`,
-  `auto_reload_amount_cents`, `processor`, `processor_ref`, `billing_mode` CHECK) `schema.sql:45-53`.
+  `schema.sql`; wallet columns on the account row (`balance_cents`, `auto_reload_threshold_cents`,
+  `auto_reload_amount_cents`, `processor`, `processor_ref`, `billing_mode` CHECK) `schema.sql`.
 
 ## How to reapply
 1. **Schema**: on the billable account add `balance_cents`, `billing_mode CHECK IN ('prepaid','metered','manual')`,
@@ -61,7 +63,7 @@ atomic in D1/SQLite, so it doubles as the guard. Reuse it any time you bill agai
 
 ## Gotchas (from the code)
 - **The conditional UPDATE is the concurrency control.** A read-modify-write (`SELECT` then `UPDATE balance =
-  :computed`) races: two matches read the same balance and both debit past zero. `billing.js:46-48` avoids it
+  :computed`) races: two matches read the same balance and both debit past zero. `billing.js` avoids it
   entirely — the DB decides atomically whether there's enough.
 - **Reload exactly once per settle attempt.** Loop-reloading on repeated shortfalls can drain a card; the
   reference reloads once then gives up with `insufficient_balance`.

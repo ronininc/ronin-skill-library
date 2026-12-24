@@ -29,15 +29,17 @@ degrade gracefully to the global mean. It is the numeric-target sibling of **sov
 explainable, model-is-data-you-own doctrine — filling the "estimate a number" gap those two don't. The
 records it estimates over are **crm-build-standard**'s.
 
-## Reference implementation — exact source
-`worker/lib/crm-intelligence/features.mjs:109-198`:
-- `HIERARCHY` (`:120`) — segment levels finest→coarsest, e.g. `[['job_type','size_bucket'], ['job_type']]`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/lib/crm-intelligence/features.mjs`:
+- `HIERARCHY` — segment levels finest→coarsest, e.g. `[['job_type','size_bucket'], ['job_type']]`
   (global mean is the implicit coarsest).
-- `trainEstimator(samples, {priorWeight})` (`:132`) — accumulates `{sum,count}` per segment per level.
-- `SegmentEstimator.predict(features)` (`:160`) — walks COARSE→FINE, `shrink()`-ing each present segment
+- `trainEstimator(samples, {priorWeight})` — accumulates `{sum,count}` per segment per level.
+- `SegmentEstimator.predict(features)` — walks COARSE→FINE, `shrink()`-ing each present segment
   toward the running parent estimate.
-- `shrink(sum, count, parentEstimate, priorWeight)` (`:149`) = `(sum + priorWeight*parentEstimate) / (count + priorWeight)`.
-- `estimatorMAE` (`:182`) and `naiveBaselineMAE` (`:192`) — the "must beat the flat average" evaluators.
+- `shrink(sum, count, parentEstimate, priorWeight)` = `(sum + priorWeight*parentEstimate) / (count + priorWeight)`.
+- `estimatorMAE` and `naiveBaselineMAE` — the "must beat the flat average" evaluators.
 Proof: `worker/lib/crm-intelligence/_proof/estimator.test.mjs`.
 
 ## How to reapply
@@ -49,7 +51,7 @@ Proof: `worker/lib/crm-intelligence/_proof/estimator.test.mjs`.
   samples before it trusts its own mean more than its parent's). Serialize the fitted `{levels, globalMean,
   priorWeight, hierarchy}` as JSON — it is small and it is data the operator owns.
 - **The app layer (schema-aware — stays in your app, NOT the skill):** write pure feature extractors that
-  bucket a row into categorical segments (in this repo `jobType`/`seasonOf`/`sizeBucket`, `features.mjs:35-64`)
+  bucket a row into categorical segments (in this repo `jobType`/`seasonOf`/`sizeBucket`, `features.mjs`)
   and define the `HIERARCHY` for your domain. Train offline on exported historical rows whose target is
   the realized value (`total_cents`, `duration_hours`, …), ship the JSON, and at request time build the
   feature vector for the NEW row (target absent) and call `predict`.

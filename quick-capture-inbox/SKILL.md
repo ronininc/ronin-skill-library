@@ -38,14 +38,16 @@ time an operator app wants a low-friction "capture now" affordance backed by a d
 - **field-encryption-at-rest** — the reference stores the body in the clear; if captures can hold PII (a
   `lead`'s name/number), wrap `body` with `encField`/`decField`.
 
-## Reference implementation (ronininc — read these; patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **Handlers** — `worker/captures.ts`:
-  - `createCapture` `:9-21` — `kind` validated against `KINDS = {note,task,lead,content}` (falls back to
+  - `createCapture` — `kind` validated against `KINDS = {note,task,lead,content}` (falls back to
     `note`); requires a body OR media; **caps inline media**: keep `media_dataurl` only if it starts with
     `data:` and is `<= 400000` chars (~400 KB), else store `null`. Insert `(id,kind,body,media_dataurl,created_at)`.
-  - `listCaptures` `:23-28` — `status='open'` newest-first `LIMIT 40`.
-  - `captureDone` `:30-37` — flip one row to `status='done'`.
-  - `queueContent` `:43-66` — promote: validate a title + a platform whitelist
+  - `listCaptures` — `status='open'` newest-first `LIMIT 40`.
+  - `captureDone` — flip one row to `status='done'`.
+  - `queueContent` — promote: validate a title + a platform whitelist
     (`{instagram,facebook,x,linkedin,youtube,tiktok}`), default `scheduled_for` to tomorrow, mint a
     `public_token`, pull LIGHT media metadata from the capture (`media_provider='phone_capture'`,
     `media_key=captureId`, bytes sync to Drive later), insert a `content_items` row with `explicit_consent=1`,
@@ -53,14 +55,14 @@ time an operator app wants a low-friction "capture now" affordance backed by a d
 - **Schema** — `migrations/0052_captures.sql`: `captures(id, kind DEFAULT 'note' CHECK IN (...), body
   DEFAULT '', media_dataurl, status DEFAULT 'open' CHECK IN ('open','done'), created_at)` +
   `idx_captures_status(status, created_at DESC)`.
-- **Routes** — `worker/admin.ts:334-337` — `GET capture` / `POST capture` / `POST capture/done` /
+- **Routes** — `worker/admin.ts` — `GET capture` / `POST capture` / `POST capture/done` /
   `POST content/queue`, all behind the admin/staff gate.
 - **Client (the downscale half)** — `public/companion/companion.js`:
-  - `downscale(file, max, cb)` `:161-165` — loads the picked/taken image, draws it onto a `<canvas>` scaled
+  - `downscale(file, max, cb)` — loads the picked/taken image, draws it onto a `<canvas>` scaled
     so its longest edge ≤ `max`, and returns `canvas.toDataURL('image/jpeg', 0.6)`. This is what keeps the
     inline preview under the server cap; the client, not the server, does the shrinking.
-  - `postCapture` `:160`, `loadCaps` `:151-159` (thumbnails from `media_dataurl`, non-`content` items as a
-    done-able list), and the content editor `:167-187` that calls `postCapture({kind:'content'})` then
+  - `postCapture`, `loadCaps` (thumbnails from `media_dataurl`, non-`content` items as a
+    done-able list), and the content editor that calls `postCapture({kind:'content'})` then
     `content/queue`.
 
 ## How to reapply it

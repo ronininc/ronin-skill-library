@@ -35,27 +35,29 @@ anomaly quarantine, not evaluation.
   actually a sanitized, in-schema report, or a weaponized one?
 - **`append-only-audit-log`** records each staged ability, threat-intel row, and quarantine reason.
 
-## Reference implementation — exact source
-`~/Projects/Kingmaker/contracts/federation-report.ts`:
-- **Report shapes (metadata only):** `FederationSkillReport` / `FederationInventoryReport` — `:12-26`. Note
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`contracts/federation-report.ts`:
+- **Report shapes (metadata only):** `FederationSkillReport` / `FederationInventoryReport`. Note
   each carries `sanitized: true` and NO source/code/data field.
-- **Forbidden-key list + deep scan:** `FORBIDDEN_KEYS` — `:55` (sourcetext/source/code/script/sql/payload/
-  exec/command/cmd/bytes/blob/__proto__/constructor/prototype); `hasForbiddenKey(value, depth)` — `:62-69`
+- **Forbidden-key list + deep scan:** `FORBIDDEN_KEYS` (sourcetext/source/code/script/sql/payload/
+  exec/command/cmd/bytes/blob/__proto__/constructor/prototype); `hasForbiddenKey(value, depth)`
   recurses to depth 6 and quarantines on any hit.
-- **The sandbox:** `sandboxIncomingReport(raw)` — `:75-103`. Order matters: reject non-object → deep
-  forbidden-key scan → require `sanitized === true` → per-`kind` field validation (`idRe` `:59`,
-  `MAX_STRING`/`MAX_SKILLS` `:56-57`, verdict enum, bounded categories array, per-skill field checks) → typed
+- **The sandbox:** `sandboxIncomingReport(raw)`. Order matters: reject non-object → deep
+  forbidden-key scan → require `sanitized === true` → per-`kind` field validation (`idRe`,
+  `MAX_STRING`/`MAX_SKILLS`, verdict enum, bounded categories array, per-skill field checks) → typed
   report or `{ok:false, reason}`.
 
-`~/Projects/Kingmaker/runtime/solomon-federation-collector.ts`:
-- **The pull loop:** `collectFromSolomonOutbox(outboxPath, {state, at})` — `:32-69`. Missing/unreadable source
+`runtime/federation-collector.ts`:
+- **The pull loop:** `collectFromOutbox(outboxPath, {state, at})`. Missing/unreadable source
   ⇒ empty result (never fabricate). Split into lines, `JSON.parse` each (parse failure → quarantine), sandbox,
   then: `federation` reports STAGE each skill as `status:'STAGED_UNDER_REVIEW'`, `origin:'…_FEDERATED'`,
-  `customerDataIncluded:false` (`:52-58`); a `BLOCKED` skill report becomes a `ThreatIntelRecord` (`:59-64`);
-  an `ALLOWED` skill report adds no ability and is ignored (`:65`).
-- **Idempotent dedup:** `CollectorState { seen:Set }` — `:22-23`; keys `installationId␟skillId` and
-  `blocked␟skillId` skip anything already accumulated (`:54-56`, `:60-62`). Persist `state` between pulls.
-- **Proof:** `~/Projects/Kingmaker/test/federation-collector.test.ts` — a payload-key line, a malformed-JSON
+  `customerDataIncluded:false`; a `BLOCKED` skill report becomes a `ThreatIntelRecord`;
+  an `ALLOWED` skill report adds no ability and is ignored.
+- **Idempotent dedup:** `CollectorState { seen:Set }`; keys `installationId␟skillId` and
+  `blocked␟skillId` skip anything already accumulated. Persist `state` between pulls.
+- **Proof:** `test/federation-collector.test.ts` — a payload-key line, a malformed-JSON
   line, and an un-`sanitized` line are ALL quarantined; only the clean graduated ability is staged (under
   review); the blocked skill becomes threat intel; a re-pull stages nothing new.
 
@@ -69,7 +71,7 @@ anomaly quarantine, not evaluation.
 
 ## Unwired — bindings you must add
 The reference is a pure sandbox + a **file-based** collector (`readFileSync` of a local append-only outbox,
-`solomon-federation-collector.ts:37`). To productionize:
+`federation-collector.ts`). To productionize:
 - **Transport:** replace the file read with your real pull (an authenticated fetch of the node's read-only
   outbox endpoint, or a scheduled drain of a queue) — put `signed-webhook-intake`-style auth in front.
 - **Persistence:** write `staged` abilities and `threats` to D1 tables; keep the `seen` set in KV/D1.
@@ -77,11 +79,10 @@ The reference is a pure sandbox + a **file-based** collector (`readFileSync` of 
 
 ## Gotchas (from the code)
 - **Scan for forbidden keys FIRST and DEEP.** The check runs before schema validation and recurses, so a
-  payload hidden in a nested object still quarantines (`federation-report.ts:77`, `:62-69`). Include the
+  payload hidden in a nested object still quarantines (`federation-report.ts`). Include the
   prototype-pollution keys, not just "source".
-- **`sanitized:true` is mandatory.** A report that simply omits the flag is refused — absence is not consent
-  (`:79`).
+- **`sanitized:true` is mandatory.** A report that simply omits the flag is refused — absence is not consent.
 - **A missing source is empty, not an error.** Never fabricate an ability you didn't read
-  (`solomon-federation-collector.ts:37`).
+  (`federation-collector.ts`).
 - **Metadata only — do not "run" a report.** There is no execution path here; the security property is that
   abilities are inert descriptions. Keep it that way.

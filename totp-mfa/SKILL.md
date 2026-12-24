@@ -28,8 +28,9 @@ especially the admin/owner account.
 request once enabled) and adds two columns to its `users` table. Pairs with `cf-abuse-guard`: a wrong code is
 recorded as a login failure, so the lockout ledger also throttles code-guessing. Build cf-identity first.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **The library (lift the whole file unchanged):** `worker/lib/totp.mjs` — `base32Encode`/`base32Decode`
   (RFC 4648, tolerant decode), `counterToBytes` (8-byte BE, safe past 2^32), `hmacSha1` via
   `crypto.subtle`, `hotp` (RFC 4226 dynamic truncation), and the public API: `generateSecret(bytes=20)`,
@@ -37,19 +38,19 @@ All paths under `~/Projects/clients/wavelygth/`:
   `verifyTotp(secret,code,{t,step,digits,window=1})` (loops the window, `timingSafeEqualStr`, no early break).
 - **Server flow:** `worker/index.js`
   - `handleMfaSetup(env, me)` — generates a secret, stores it with `mfa_enabled=0`, returns the base32 secret
-    + an `otpauth://` URL (for a QR) — **L342–348**
-  - `handleMfaEnable(req, env, me)` — requires ONE correct code to flip `mfa_enabled=1` — **L349–358**
-  - `handleMfaDisable(req, env, me)` — requires a current code to clear the secret + flag — **L359–368**
-  - **Login-time gate:** **L312–324** inside `handleLogin` — only after the password succeeds; a missing code
+    + an `otpauth://` URL (for a QR)
+  - `handleMfaEnable(req, env, me)` — requires ONE correct code to flip `mfa_enabled=1`
+  - `handleMfaDisable(req, env, me)` — requires a current code to clear the secret + flag
+  - **Login-time gate:** inside `handleLogin` — only after the password succeeds; a missing code
     returns `{mfa_required:true} 401`; a wrong code ALSO calls `recordLoginFailure(...)` (lockout) before the
     401.
-  - Import + `publicUser` exposing `mfa_enabled`: L36, L136.
-  - Routes: L3117–3119 (`/api/mfa/setup|enable|disable`).
+  - Import + `publicUser` exposing `mfa_enabled`.
+  - Routes: (`/api/mfa/setup|enable|disable`).
 - **Migration:** `worker/migrations/0005_hardening.sql` — `ALTER TABLE users ADD COLUMN mfa_secret TEXT` and
   `ADD COLUMN mfa_enabled INTEGER NOT NULL DEFAULT 0`.
-- **UI:** `portal/index.html` — setup card (paste-the-key + confirm-code, disable-with-code) L629–641; the JS
-  (`renderMfa`, start/enable/disable) L1850–1883; the login card reveals a code field on a
-  `{mfa_required:true}` 401 and re-submits (L764–775).
+- **UI:** `portal/index.html` — setup card (paste-the-key + confirm-code, disable-with-code); the JS
+  (`renderMfa`, start/enable/disable); the login card reveals a code field on a
+  `{mfa_required:true}` 401 and re-submits.
 - **Proof:** `worker/lib/_proof/totp.test.mjs` — asserts `currentCode` matches the RFC 6238 Appendix-B SHA-1
   reference vectors (8-digit and 6-digit), verify accepts/rejects, the ±1 window accepts the previous step,
   `generateSecret` shape, and the exact `otpauthUrl` format. Run: `node --test worker/lib/_proof/totp.test.mjs`.

@@ -28,17 +28,19 @@ Reach for it when string matching isn't enough: a customer types a need in their
 from LLM drafting (pluggable-draft-brain) and from deterministic contact dedup
 (contact-enrichment-deliverability) — this is embeddings + vector nearest-neighbour.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **`worker/lib/crm-intelligence/semantic.mjs`** — the engine:
-  - `embed(env, texts)` L16–21 — `env.AI.run('@cf/baai/bge-base-en-v1.5', {text:list})` → vectors.
-  - `cosine(a,b)` L24–28 — the local, testable similarity.
-  - `indexEntity(env, {id, text, metadata})` L32–36 — embed + `env.VECTORIZE.upsert`; metadata carries
+  - `embed(env, texts)` — `env.AI.run('@cf/baai/bge-base-en-v1.5', {text:list})` → vectors.
+  - `cosine(a,b)` — the local, testable similarity.
+  - `indexEntity(env, {id, text, metadata})` — embed + `env.VECTORIZE.upsert`; metadata carries
     `tenant_id` + source table/id for filter + join-back.
-  - `findSimilar(env, query, {topK, filter})` L39–43 — embed query → `VECTORIZE.query` with
+  - `findSimilar(env, query, {topK, filter})` — embed query → `VECTORIZE.query` with
     `returnMetadata`.
-  - `findDuplicate(env, text, {threshold=0.92, filter})` L50–54 — best match over threshold, else null.
-  - `recommend(env, seedText, {topK, filter, excludeId})` L58–61 — neighbours minus the seed.
-- **`worker/lib/crm-intelligence/features.mjs`** L177–216 — the adapter: `productText` collapses
+  - `findDuplicate(env, text, {threshold=0.92, filter})` — best match over threshold, else null.
+  - `recommend(env, seedText, {topK, filter, excludeId})` — neighbours minus the seed.
+- **`worker/lib/crm-intelligence/features.mjs`** — the adapter: `productText` collapses
   name/category/description (incl. `name_es`/`web_category_es`) into one embedding string;
   `indexProductCatalog`, `recommendProducts`, `searchProducts` wrap the engine with a tenant filter.
 - Proof: `worker/lib/crm-intelligence/_proof/features-semantic-assist.test.mjs`.

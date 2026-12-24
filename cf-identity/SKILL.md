@@ -10,7 +10,7 @@ description: >
   Identity). Covers PBKDF2 password hashing with Web Crypto, a users + sessions
   schema, HttpOnly session cookies, an auth middleware, roles (admin/worker),
   and an optional shared sign-up code. Working reference:
-  ~/Projects/clients/slik-team-board (standalone repo).
+  your project (standalone repo).
 ---
 
 # cf-identity — own your login (Netlify Identity, cloned onto Cloudflare)
@@ -20,8 +20,8 @@ reproduces the useful 90% of them with code you own: a Worker + a D1 table.
 Nothing leaves your Cloudflare account, there is no per-user billing, and there
 is no SDK to break.
 
-**Reference implementation (copy from here):** `~/Projects/clients/slik-team-board/src/index.js`
-and `~/Projects/clients/slik-team-board/migrations/0001_init.sql`. It is a live, verified build.
+**Reference implementation (copy from here):** `src/index.js`
+and `migrations/0001_init.sql`. It is a live, verified build.
 
 ## What you get
 - `users` (id, name, email UNIQUE, role, pass_hash, pass_salt)

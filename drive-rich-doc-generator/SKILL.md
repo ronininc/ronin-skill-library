@@ -65,33 +65,35 @@ import, **any cell whose text starts with `=` becomes a live formula** (`=SUM(C9
 fully formatted native file, sidestepping the small inline-upload cap that blocks real binaries
 (zips/images/pptx).
 
-## Reference implementation (TSS-own source)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 
 `server/src/runtime/google-drive-write.ts` — the whole multipart-write lane. The conversion is a
 one-field extension of this exact upload builder; the folder path below already sets a native
 `google-apps` metadata mimeType, so Docs/Sheets are the same move with a different target type.
 
-- **`buildMultipartBody(metadata, content, mimeType, boundary)`** — `google-drive-write.ts:124`.
+- **`buildMultipartBody(metadata, content, mimeType, boundary)`** — `google-drive-write.ts`.
   Drive's `multipart/related` framing is exacting (metadata part → media part → closing boundary,
   CRLF-delimited). This assembles it correctly.
-- **`safeBoundary(content)`** — `google-drive-write.ts:149`. A **deterministic** boundary that is
+- **`safeBoundary(content)`** — `google-drive-write.ts`. A **deterministic** boundary that is
   regenerated (suffix `-1`, `-2`, …) until it cannot appear inside the content. A random boundary
   that happened to collide would silently corrupt the upload; deterministic means the same input
   produces the same request.
-- **`mimeTypeFor(fileName)`** — `google-drive-write.ts:109`. Filename→real mime map with a safe
+- **`mimeTypeFor(fileName)`** — `google-drive-write.ts`. Filename→real mime map with a safe
   `application/octet-stream` default, so Drive renders a site file instead of forcing a download.
-- **`resolveDriveCredentials(env)`** — `google-drive-write.ts:46`. Drive has **no API-key path**;
+- **`resolveDriveCredentials(env)`** — `google-drive-write.ts`. Drive has **no API-key path**;
   absence of an OAuth token is a config FACT to report, never worked around. Names the exact missing
   var and the narrow `drive.file` scope (the scope that only touches files this app itself creates).
-- **`uploadFile(input)`** — `google-drive-write.ts:166`. Builds `{ name, mimeType, parents }`
-  metadata (`:190`) and POSTs the multipart body. Gates success on a returned file **id**: a `2xx`
-  with no id is reported as NOT done (`:219`) — the fake-success trap.
-- **`createFolder(input)`** — `google-drive-write.ts:236`. Creates a **native** folder via JSON-only
-  metadata `mimeType: application/vnd.google-apps.folder` (`FOLDER_MIME`, `:106`). This is the proof
+- **`uploadFile(input)`** — `google-drive-write.ts`. Builds `{ name, mimeType, parents }`
+  metadata and POSTs the multipart body. Gates success on a returned file **id**: a `2xx`
+  with no id is reported as NOT done — the fake-success trap.
+- **`createFolder(input)`** — `google-drive-write.ts`. Creates a **native** folder via JSON-only
+  metadata `mimeType: application/vnd.google-apps.folder` (`FOLDER_MIME`). This is the proof
   the conversion-by-metadata mechanism already works in this code — Docs/Sheets just swap the type.
-- **`uploadGeneratedSite(input)`** — `google-drive-write.ts:289`. Folder-first, then every file;
+- **`uploadGeneratedSite(input)`** — `google-drive-write.ts`. Folder-first, then every file;
   flattens nested paths (`content/brief.json` → `content__brief.json`) so nothing collides; reports
-  **PARTIAL** (`:328`) and returns `performedWork:false` unless EVERY file landed — a half-uploaded
+  **PARTIAL** and returns `performedWork:false` unless EVERY file landed — a half-uploaded
   folder is never announced as "it's in Drive".
 
 Proof: `tests/google-drive-write/run.ts` (10/10) — GD-02 asserts the media part carries the real

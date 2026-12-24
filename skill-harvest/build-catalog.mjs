@@ -2,8 +2,8 @@
 // build-catalog.mjs — the Phase 0 generator of the Skills Distribution plan.
 //
 // Emits skill-catalog.json: the ONE machine-readable artifact both consumers read —
-//   • Solomon's build brain (recipes as TEXT, via ~/.claude/skills on disk), and
-//   • the ronininc CRM (recipes as DATA, seeded into D1 at deploy time).
+//   • an assistant's build brain (recipes as TEXT, via ~/.claude/skills on disk), and
+//   • a CRM (recipes as DATA, seeded into D1 at deploy time).
 //
 // Deterministic, dependency-free. Walks every <skill>/SKILL.md for its frontmatter
 // (name + description), parses CRM_COMPOSITION_INDEX.md into recipes / foundation /
@@ -67,7 +67,7 @@ const skillSlugs = new Set();
 for (const entry of readdirSync(SKILLS_DIR)) {
   const dir = join(SKILLS_DIR, entry);
   // lstat, NOT stat: symlinked dirs here are third-party doc skills (Cloudflare/agents-sdk) that
-  // point at ../../.agents/skills — NOT Ronin build recipes, so they never enter the catalog.
+  // point at ../../.agents/skills — NOT house build recipes, so they never enter the catalog.
   let ok;
   try { const st = lstatSync(dir); ok = st.isDirectory() && !st.isSymbolicLink(); } catch { ok = false; }
   if (!ok) continue;

@@ -28,10 +28,7 @@ audio + original photos) and to `local-media-transcription-pipeline` (audio, not
 
 ## Reference — proven technique (UNWIRED; lift these exact commands)
 
-Documented at
-`/Users/robbiebrown/.claude/projects/-Users-robbiebrown-Projects-TSS/memory/whatsapp-desktop-media-cache-extraction.md`
-(the "Chat text" step). It is a runbook, not a committed script — **flag for a future build: script
-this.** Core pipeline:
+This is a runbook, not a finished script. Core pipeline:
 
 ```
 ffmpeg -i recording.mov -vf fps=1 frames/%05d.png     # 1 frame/sec — dense enough for scrolling

@@ -35,45 +35,47 @@ rail when a source's compliant track is "email the buyer"); `crm-mcp-server` + `
 this skill). It is the mirror image of outbound prospecting (`geo-directory-prospecting`,
 `custom-lead-generator`): keep the two pipelines separate.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Cloudflare Worker + D1. Start at `CRM_SKILLS_CATALOG.md`, then read:
 - **`worker/opportunity-markets.ts`**
-  - `scoreOpportunity` L29-48 — deterministic weighted-keyword fit: a `[RegExp, weight, reason][]`
+  - `scoreOpportunity` — deterministic weighted-keyword fit: a `[RegExp, weight, reason][]`
     signals table over `title+description`, base 0.34, budget nudges, clamped 0.05–0.99, returns
     `{score, reason}`. Transparent (not ML) — verticalize by editing the signals array.
-  - `upsertOpportunity` L50-80 — score-on-write; dedupe by `(source_id, external_id)` (UPDATE if the
+  - `upsertOpportunity` — score-on-write; dedupe by `(source_id, external_id)` (UPDATE if the
     pair exists, else INSERT with status `new`).
-  - `sourceRuntime` L88-107 — the HONEST connector-status model: per-source computes
+  - `sourceRuntime` — the HONEST connector-status model: per-source computes
     `needs_key` / `needs_authorization` / `needs_api_approval` / `connected` from whether the secret
     or stored OAuth token is actually present, plus a human `setup` string.
-  - `opportunityDashboard` L109-136 — one parallel read: sources (with runtime status), a ranked
+  - `opportunityDashboard` — one parallel read: sources (with runtime status), a ranked
     opportunity+bid join, recent bids, status counts.
-  - `importOpportunity` L138-156 / `updateOpportunity` L158-167 — manual capture (HTTPS-validated,
+  - `importOpportunity` / `updateOpportunity` — manual capture (HTTPS-validated,
     bounded ints) + status transitions against an allow-set.
-  - `proposalCopy` L169-183 + `draftOpportunityBid` L185-203 — build a subject/scope/body draft
+  - `proposalCopy` + `draftOpportunityBid` — build a subject/scope/body draft
     (branch on detected need), store it (body+scope encrypted at rest via `encField`), flip the
     opportunity to `drafting`. **Never submits externally.**
-  - `syncSamGov` L221-253 — the one real API adapter: date-window query, 2 MB response cap,
+  - `syncSamGov` — the one real API adapter: date-window query, 2 MB response cap,
     `AbortSignal.timeout(20000)`, upsert each notice.
-  - `syncOpportunitySources` L262-287 — per-source dispatch; non-API sources return their compliant
+  - `syncOpportunitySources` — per-source dispatch; non-API sources return their compliant
     assisted-track status rather than pretending to ingest.
-  - `searchOpportunityRecords` L371-386 — filtered read (source/status/min-fit/query), ranked by
+  - `searchOpportunityRecords` — filtered read (source/status/min-fit/query), ranked by
     `fit_score DESC, deadline ASC`.
-  - `runScheduledOpportunitySync` L393-396 — cron entry: sync only `mode='api'` sources whose
+  - `runScheduledOpportunitySync` — cron entry: sync only `mode='api'` sources whose
     `next_sync_at` is due.
-- **`worker/opportunity-mcp.ts`** L18-113 — the bid-desk tools as MCP tools (`list_market_sources`,
+- **`worker/opportunity-mcp.ts`** — the bid-desk tools as MCP tools (`list_market_sources`,
   `search_opportunities`, `sync_market_source`, `import_opportunity`, `set_opportunity_status`,
   `draft_opportunity_bid`) with `readOnlyHint`/`idempotentHint` annotations. Reuse the tool SHAPES;
   the transport/auth is crm-mcp-server's.
 - **`migrations/0016_opportunity_markets.sql`** — `opportunity_sources` (mode api|monitor|manual|
-  partner, status enum, seed rows L95-107), `market_opportunities` (status CHECK, `fit_score`,
-  `submission_mode`, UNIQUE partial index on `(source_id, external_id)` L46-47, queue index L48-49),
+  partner, status enum, seed rows), `market_opportunities` (status CHECK, `fit_score`,
+  `submission_mode`, UNIQUE partial index on `(source_id, external_id)`, queue index),
   `opportunity_bids` (UNIQUE `opportunity_id`, status CHECK). (`mcp_api_tokens` here belongs to
   crm-mcp-server, not this skill.)
-- **`worker/admin.ts`** L288-292 — dispatch: GET `opportunities`, POST `opportunities/import`, PATCH
+- **`worker/admin.ts`** — dispatch: GET `opportunities`, POST `opportunities/import`, PATCH
   `opportunities/item`, POST `opportunities/draft`, POST `opportunities/sync`.
-- **`worker/index.ts`** L190 — `runScheduledOpportunitySync(env)` inside `scheduled()`.
-- **`public/admin/admin.js`** L1229-1314 — the panel: metric cards, source cards with the runtime
+- **`worker/index.ts`** — `runScheduledOpportunitySync(env)` inside `scheduled()`.
+- **`public/admin/admin.js`** — the panel: metric cards, source cards with the runtime
   state + "Run track", an import form, the ranked qualification table with inline status selects and
   a "Draft response" button that alerts "nothing was submitted externally".
 

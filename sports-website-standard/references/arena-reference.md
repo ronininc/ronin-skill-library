@@ -5,7 +5,7 @@ LED ring, 50-yard field). Model on **Desert Diamond Arena, Glendale, AZ** — th
 Rattlers' real 2026 home.
 
 > **Truth rule:** this is a *reference model for look & spatial layout only*. Do NOT state that a
-> client team (e.g. Valley Titans) plays here unless it's confirmed true. Any venue/schedule fact
+> client team plays here unless it's confirmed true. Any venue/schedule fact
 > that appears as on-site copy must be verified first (see "Verify before publishing" below).
 
 ## Venue facts (confirmed)

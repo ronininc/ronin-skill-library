@@ -41,33 +41,34 @@ product canvas for glow + grade), **svg-marketing-asset-generator** (grade a ras
 **media-generation-dispatch** (a finishing stage after a routed engine returns a raster), **worker-media-headers**
 (serve the exported PNG). It is a *finish*, never a generator.
 
-## Reference implementation — exact source
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 The effect library and the overlay/post + blend + stack architecture (server-side reference; port the
 same WGSL and the same pass model to the browser — see below):
 
 - **Hand-authored WGSL effect library** — `server/src/runtime/shader-asset-seed.ts`
   - `fx()` — fullscreen OVERLAY builder: emits `struct P {…}` at `@group(0)@binding(0)` + a `@fragment fn main`
-    that computes `uv = pos.xy / vec2f(W, H)` — `shader-asset-seed.ts:9-10`.
+    that computes `uv = pos.xy / vec2f(W, H)` — `shader-asset-seed.ts`.
   - `pfx()` — SOURCE-SAMPLING POST builder: binds `src: texture_2d<f32>` + `samp: sampler` at
     `@group(0)@binding(0/1)` and the uniform struct at `@binding(2)`; body gets `uv` and `texel = 1/W,1/H`
-    so it can `textureSample(src, samp, uv ± off)` — `shader-asset-seed.ts:14-15`.
-  - Overlay effects: vignette `:18-26`, soft glow `:33-41`, teal–orange grade `:42-47`, film grain (hash
-    noise) `:48-54`, scanlines `:27-32`.
-  - Post effects: chromatic aberration (edge-growing RGB split) `:56-62`, gaussian blur (5×5 weighted taps)
-    `:63-72`, radial depth-of-field (sharp focus disc → ramped blur) `:73-85`, ACES filmic tonemap
-    (Narkowicz closed-form fit) `:86-97`, exposure/contrast/saturation `:98-108`, unsharp mask `:109-115`.
+    so it can `textureSample(src, samp, uv ± off)` — `shader-asset-seed.ts`.
+  - Overlay effects: vignette, soft glow, teal–orange grade, film grain (hash
+    noise), scanlines.
+  - Post effects: chromatic aberration (edge-growing RGB split), gaussian blur (5×5 weighted taps), radial depth-of-field (sharp focus disc → ramped blur), ACES filmic tonemap
+    (Narkowicz closed-form fit), exposure/contrast/saturation, unsharp mask.
   - Each entry ships `params: [{ name, purpose, default, min, max }]` — the dial contract.
 - **Pass model + blend + stack runner** — `server/src/runtime/vgpu-shader-render.ts`
-  - Overlay pass (render one effect to an RGBA layer) — `renderShaderLayer` `:27-46`.
-  - Post pass (upload frame → sampleable texture, sample+replace) — `renderPostEffect` `:53-80`.
-  - CPU blend math (`over`/`screen`/`multiply`/`add`, base alpha preserved) — `compositeLayer` `:83-98`.
+  - Overlay pass (render one effect to an RGBA layer) — `renderShaderLayer`.
+  - Post pass (upload frame → sampleable texture, sample+replace) — `renderPostEffect`.
+  - CPU blend math (`over`/`screen`/`multiply`/`add`, base alpha preserved) — `compositeLayer`.
   - Ordered stack runner with per-effect uniform overrides merged onto defaults — `applyShaderStack` +
-    `ShaderStackEntry` `:118-162`.
+    `ShaderStackEntry`.
 - **Effect asset shape** (blend mode, overlay-vs-post `mode`, tunable `params`) —
-  `server/src/runtime/shader-asset-store.ts:16-38`.
+  `server/src/runtime/shader-asset-store.ts`.
 - **Headless-capture GPU note** (only if a client renders headless in CI): `--disable-gpu` under new
   headless Chrome removes WebGL2/WebGPU *entirely* rather than falling back to software — leave the GPU on —
-  `server/src/runtime/headless-chrome-gpu.ts:40-66`.
+  `server/src/runtime/headless-chrome-gpu.ts`.
 
 ## How to reapply in a CLIENT build (browser, no server, no weights)
 1. **Get a device.** `const adapter = await navigator.gpu.requestAdapter(); const device = await

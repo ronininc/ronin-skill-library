@@ -9,7 +9,7 @@ description: >-
   "add-on", "paywall", "premium feature", "activation", "gate this behind a
   flag", "ship it dark", "flip it on for this account", "sell X as an upgrade",
   "402 / not activated", "trial vs paid", or wrapping any optional module so it
-  stays dormant until Ronin (or the operator) turns it on. Backend pattern on a
+  stays dormant until the operator (or the operator) turns it on. Backend pattern on a
   Cloudflare Worker + D1; pairs with append-only-audit-log (log every flip) and
   with any gated handler. Guardrails: the SECRET is the real switch (survives a
   DB wipe, the operator can't self-enable a paid tier); the saved setting is the
@@ -30,15 +30,17 @@ Required** with copy that reads like a purchase prompt — never a fake 200. Use
 it to sell any optional module (outreach, SMS, a connector, an analytics tier)
 without branching the codebase: one predicate, one gate line, one honest refusal.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/index.js`
-  - **L1023–1027** `outreachEnabled(env)` — the canonical secret-OR-setting predicate.
-  - **L1031–1032** honest-degrade in a background path (`runDailyCampaign` returns `{ skipped: 'not_enabled' }` / `{ skipped: 'no_email_provider' }` — no 402 from cron).
-  - **L1090** the 402 gate + copy in an HTTP handler (`handleOutreachRun`).
-  - **L1132–1136** `textEnabled(env)` — a second feature on the identical pattern.
-  - **L1262–1272, L1288** `googleConfig(env)` — the *config-presence* variant: returns `null` when creds are absent, and the handler answers `402 "isn't configured on this account yet. Contact Ronin to activate…"`.
-  - **L441–446** `readSettings(env)` — the shared settings reader (fails closed via `.catch(() => ({}))`).
-- `~/Projects/clients/wavelygth/worker/migrations/0006_profile_branding.sql` **L10–14** — the `app_settings (key, value, updated_at)` table.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/index.js`
+  - `outreachEnabled(env)` — the canonical secret-OR-setting predicate.
+  - honest-degrade in a background path (`runDailyCampaign` returns `{ skipped: 'not_enabled' }` / `{ skipped: 'no_email_provider' }` — no 402 from cron).
+  - the 402 gate + copy in an HTTP handler (`handleOutreachRun`).
+  - `textEnabled(env)` — a second feature on the identical pattern.
+  - `googleConfig(env)` — the *config-presence* variant: returns `null` when creds are absent, and the handler answers `402 "isn't configured on this account yet. Contact the operator to activate…"`.
+  - `readSettings(env)` — the shared settings reader (fails closed via `.catch(() => ({}))`).
+- `worker/migrations/0006_profile_branding.sql` — the `app_settings (key, value, updated_at)` table.
 
 ## How to reapply it
 **1. Schema** — one key/value table (already present if you use the branding/settings pattern):
@@ -58,7 +60,7 @@ async function readSettings(env) {
   const out = {}; for (const r of (results || [])) out[r.key] = r.value; return out;
 }
 async function featureEnabled(env) {
-  if (env.FEATURE_ENABLED === '1') return true;       // the paywall: a Ronin-set secret
+  if (env.FEATURE_ENABLED === '1') return true;       // the paywall: the operator-set secret
   const s = await readSettings(env).catch(() => ({}));
   return s.feature_enabled === '1';                   // operator-flippable convenience
 }
@@ -68,7 +70,7 @@ async function featureEnabled(env) {
 ```js
 async function handleFeatureRun(req, env, me, url) {
   if (!(await featureEnabled(env)))
-    return bad('That feature is not activated on this account. Contact Ronin to enable it.', 402);
+    return bad('That feature is not activated on this account. Contact the operator to enable it.', 402);
   // …do the real work…
 }
 ```
@@ -93,7 +95,7 @@ async function serviceConfig(env) {
   return { id, secret /*, endpoints… */ };
 }
 // handler: const cfg = await serviceConfig(env);
-// if (!cfg) return bad("X isn't configured on this account yet. Contact Ronin to activate it.", 402);
+// if (!cfg) return bad("X isn't configured on this account yet. Contact the operator to activate it.", 402);
 ```
 
 **6. Flip it on.** Secret path: `npx wrangler secret put FEATURE_ENABLED` → `1`.
@@ -103,7 +105,7 @@ Setting path: an admin PUT writes `feature_enabled='1'` into `app_settings`
 ## Gotchas
 - **402 vs 403.** Use **402 Payment Required** for "not activated / needs
   purchase" — it reads as a purchase prompt and is distinct from 403 (you're
-  authed but forbidden). Wavelygth uses 402 for both the feature gate and the
+  authed but forbidden). An investor-portal build uses 402 for both the feature gate and the
   "not configured" connector gate; router-level scope refusals stay 403.
 - **Never fake a 200.** A disabled feature must refuse (402) or skip
   (`{skipped}`); it must never return a success it didn't produce. That honesty

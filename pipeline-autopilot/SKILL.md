@@ -43,24 +43,26 @@ trail, not the mechanics.
 - **governed-email-outreach** — the in-thread Gmail send + suppression list.
 - **append-only-audit-log** — the `autopilot_actions` heartbeat feed.
 
-## Reference implementation (ronininc — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Start from `CRM_SKILLS_CATALOG.md`, then read:
 - `worker/autopilot.ts`
-  - **L16–37** `AutopilotSettings` type + `autopilotSettings()` default (ships `enabled:0`, per-stage tiers).
-  - **L30–80** settings read/save (`saveAutopilotSettings`), tier + timezone + window validation.
-  - **L82–109** `autopilotDashboard()` — settings + heartbeat actions + live pipeline counts + booking queue (booking token rewritten to a URL, never exposed raw).
-  - **L379–405** `triageReplies()` — pulls untriaged replies, calls the classifier, writes intent + `autopilot_state`, suppresses opt-outs. (This is the reply-intent-triage skill's body; the autopilot just invokes it per tick.)
-  - **L407–427** `runBookingStage(env, tier)` — the tiered stage: `auto` sends the link, `draft` ensures a token + logs a one-time `booking_link_ready` heartbeat (idempotent guard so it logs once).
-  - **L429–434** `runAutopilot(env)` — the tick: **returns immediately if `!enabled`**, then runs triage (if `reply_triage==='auto'`) and the booking stage (if `auto_booking!=='off'`).
+  - `AutopilotSettings` type + `autopilotSettings()` default (ships `enabled:0`, per-stage tiers).
+  - settings read/save (`saveAutopilotSettings`), tier + timezone + window validation.
+  - `autopilotDashboard()` — settings + heartbeat actions + live pipeline counts + booking queue (booking token rewritten to a URL, never exposed raw).
+  - `triageReplies()` — pulls untriaged replies, calls the classifier, writes intent + `autopilot_state`, suppresses opt-outs. (This is the reply-intent-triage skill's body; the autopilot just invokes it per tick.)
+  - `runBookingStage(env, tier)` — the tiered stage: `auto` sends the link, `draft` ensures a token + logs a one-time `booking_link_ready` heartbeat (idempotent guard so it logs once).
+  - `runAutopilot(env)` — the tick: **returns immediately if `!enabled`**, then runs triage (if `reply_triage==='auto'`) and the booking stage (if `auto_booking!=='off'`).
 - `migrations/0020_autopilot.sql`
-  - **L7–28** `autopilot_settings` (single `id='default'` row, `enabled` DEFAULT 0, tier columns with CHECK constraints).
-  - **L30–43** `autopilot_actions` heartbeat table + indexes.
-  - **L45–48** `campaign_replies` ALTERs (`intent`, `autopilot_state`, `handled_at`).
+  - `autopilot_settings` (single `id='default'` row, `enabled` DEFAULT 0, tier columns with CHECK constraints).
+  - `autopilot_actions` heartbeat table + indexes.
+  - `campaign_replies` ALTERs (`intent`, `autopilot_state`, `handled_at`).
 - `worker/index.ts`
-  - **L20** import; **L199–204** cron wiring — `runAutopilot(env).catch(...)` inside the existing `scheduled()` `Promise.all`, **guarded** so a failure can't abort outreach/lead-gen.
-- `worker/admin.ts` **L311–313** — `GET autopilot` (dashboard), `POST autopilot/settings`, `POST autopilot/booking/send` (one-click send, any tier).
-- `worker/solomon-mcp.ts` **L148–166** — `set_autopilot` MCP tool (enable + tiers over the operator brain).
-- `public/admin/admin.js` **L1502–1599** — the admin shell: master switch, tier selects, booking config, live counts, booking queue, and the heartbeat activity list.
+  - import; cron wiring — `runAutopilot(env).catch(...)` inside the existing `scheduled()` `Promise.all`, **guarded** so a failure can't abort outreach/lead-gen.
+- `worker/admin.ts` — `GET autopilot` (dashboard), `POST autopilot/settings`, `POST autopilot/booking/send` (one-click send, any tier).
+- `worker/operator-mcp.ts` — `set_autopilot` MCP tool (enable + tiers over the operator brain).
+- `public/admin/admin.js` — the admin shell: master switch, tier selects, booking config, live counts, booking queue, and the heartbeat activity list.
 
 ## How to reapply it
 **1. Migration.** Add `autopilot_settings` (one `default` row, `enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1))`, plus a tier column per stage `TEXT ... CHECK(x IN ('off','draft','auto'))`) and an append-only `autopilot_actions(id, stage, contact_id, ref_id, action, detail, tier, created_at)` with time + contact indexes. ALTER your replies table to carry `intent`, `autopilot_state`, `handled_at`. `INSERT OR IGNORE ... VALUES('default')`.
@@ -78,7 +80,7 @@ export async function runAutopilot(env: Env): Promise<void> {
 ```
 `runBookingStage` selects a bounded batch (`LIMIT 5`) of interested, unsent meetings and, on `auto`, sends the booking link (self-schedule-booking); on `draft`, ensures a token and logs a one-time `booking_link_ready` heartbeat.
 
-**4. Heartbeat.** Every branch writes one `autopilot_actions` row via a `logAction(stage, action, {contactId, refId, detail, tier})` helper — this is both the operator's "what did it do" feed and the sanitized status a Kingmaker/oversight diode pulls.
+**4. Heartbeat.** Every branch writes one `autopilot_actions` row via a `logAction(stage, action, {contactId, refId, detail, tier})` helper — this is both the operator's "what did it do" feed and the sanitized status the oversight diode pulls.
 
 **5. Cron wiring.** Add `runAutopilot(env).catch(err => console.error('autopilot', err))` to the existing `scheduled()` `Promise.all([...])`. It MUST be `.catch`-guarded so an autopilot fault never aborts the other cron tasks.
 

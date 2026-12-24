@@ -162,7 +162,7 @@ These are the vendor's measurements from its own films. They are defaults, not l
 - Readable text is at least 2.6% of the frame's short side (28 px at 1080). Too many words: cut words, never shrink type.
 - The hero of a shot fills at least 40% of the frame. Something new every 2 to 4 s.
 - Cuts land on the fastest frame of a move. With music: frames per beat = fps x 60 / BPM, computed from the beat index, never by adding a rounded beat.
-- Looks the vendor bans unless the brand itself uses them: a dark void with small floating elements, glow and neon, purple or blue gradients, glass cards, everything centred, everything fading in. Ronin's own dark language is a brand and is allowed for Ronin work. Client work uses the client's own brand, never another client's.
+- Looks the vendor bans unless the brand itself uses them: a dark void with small floating elements, glow and neon, purple or blue gradients, glass cards, everything centred, everything fading in. your own dark language is a brand and is allowed for the operator work. Client work uses the client's own brand, never another client's.
 
 ## Captions
 

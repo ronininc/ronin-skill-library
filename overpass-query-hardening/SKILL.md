@@ -43,31 +43,33 @@ map), `ssrf-safe-egress-transport` / `connector-egress-circuit-breaker` (the gov
 lane you inject as the transport). Do NOT reimplement geo-directory-prospecting's geocode/dedupe/
 rank here — this skill stops at "get clean bytes back from Overpass".
 
-## Reference implementation (TSS-own)
-- **5-decimal coord rounding + the WHY** — `server/src/runtime/map-opportunity-feed.ts:46-57`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **5-decimal coord rounding + the WHY** — `server/src/runtime/map-opportunity-feed.ts`
   (`bboxAround()`): computes a metre-radius bbox then rounds every corner with
-  `Math.round(n * 1e5) / 1e5`. The comment (L46-51) is the load-bearing lesson: raw
+  `Math.round(n * 1e5) / 1e5`. The comment is the load-bearing lesson: raw
   `radiusM / 111320` yields tails like `33.41754222062522`, whose bare 14-digit run can be
   Luhn-valid and trip an egress firewall's `CARD_LIKE` guard, fail-closing the whole feed; a
   5-decimal coord (~1.1 m, far finer than a POI scan needs) cannot form a 13+ digit run, so the
   query stays clean while the firewall stays strict.
-- **Quoted key + quoted regex value** — `server/src/apps/leadengine/discovery.ts:44-63`
+- **Quoted key + quoted regex value** — `server/src/apps/leadengine/discovery.ts`
   (`normSelector()` + `overpassQuery()`): `normSelector` turns `amenity~cafe|bar` into
   `"amenity"~cafe|bar` and a bare `shop` into `"shop"`; the query builder wraps each selector as
   `node[<norm>](bbox); way[<norm>](bbox);`. The convention that regex VALUES are also quoted
-  (`amenity~"restaurant|cafe|bar"`) is stated at `server/src/runtime/map-opportunity-feed.ts:16-25`
+  (`amenity~"restaurant|cafe|bar"`) is stated at `server/src/runtime/map-opportunity-feed.ts`
   (`MAP_FEED_SELECTORS`) — an unquoted regex value emits invalid QL and Overpass returns 400.
-- **Client-side single-in-flight guard** — `app/src/dashboard/components/SolomonOpportunityMap.tsx:34-65`:
+- **Client-side single-in-flight guard** — `app/src/dashboard/components/OpportunityMap.tsx`:
   a `useRef(false)` gate (`inFlight`) at the top of the async loader — `if (inFlight.current) return;`
-  then `inFlight.current = true;` … `finally { inFlight.current = false; }`. The comment (L34-36)
+  then `inFlight.current = true;` … `finally { inFlight.current = false; }`. The comment
   names the two triggers it defends against: React StrictMode's double-mount and rapid re-taps,
   either of which fires two Overpass POSTs at once → rate-limited → empty.
-- **Server-side sequential fetches** — `server/src/runtime/crm-wall-basemap.ts:465-469`: four
+- **Server-side sequential fetches** — `server/src/runtime/crm-wall-basemap.ts`: four
   Overpass queries run with `await` one after another, with the comment
   `// Sequential on purpose — Overpass rate-limits parallel queries from one origin.`
-- **Injectable transport + honest-empty** — `server/src/apps/leadengine/discovery.ts:19-33`
+- **Injectable transport + honest-empty** — `server/src/apps/leadengine/discovery.ts`
   (`JsonFetcher` type + `governedJsonFetch` default) and
-  `server/src/runtime/deflock-alpr-map.ts:38-85` (a second, independent client: injectable
+  `server/src/runtime/deflock-alpr-map.ts` (a second, independent client: injectable
   `AlprFetcher`, a bounded `out body <CAP>` query, and a failed/blocked fetch → `null` → an honest
   "none mapped here" rather than a thrown error or faked rows).
 
@@ -116,7 +118,7 @@ rank here — this skill stops at "get clean bytes back from Overpass".
   more rejected; the result looks like partial data, not an error. Sequential `await` is the trade
   you make for a free endpoint.
 - **Nominatim boundingbox order differs.** Nominatim returns `[south, north, west, east]`; Overpass
-  bbox filters want `(south, west, north, east)` — reorder (see `discovery.ts:88-90`).
+  bbox filters want `(south, west, north, east)` — reorder (see `discovery.ts`).
 - **Honest-empty, never fabricate.** Absence in OSM is not proof of absence in the world; a
   blocked/failed fetch must yield an empty result + a coverage note, never invented features to hit
   a target count.

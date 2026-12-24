@@ -28,24 +28,25 @@ enough and the customer needs to shape access without a redeploy.
 (admin / worker). This skill adds a `clearances` table + a `clearance_id` on `users` + a permission resolver,
 turning those flat roles into an operator-editable system. Build cf-identity first.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
-- **Catalog + resolver + CRUD + create-user-at-clearance:** `worker/index.js` **L837–937**
-  - `CLEARANCE_CATALOG` (the code-defined permission schema, grouped) + `ALL_PERM_KEYS` — L844–858
-  - `loadPerms(env, user)` — the resolver: owner→all, clearance→its perms, else legacy-role default — L862–871
-  - `handlePermissionCatalog` / `handleListClearances` — expose the catalog + levels to the UI — L873–880
-  - `handleSaveClearance` (create or rename/re-permission; blocks editing built-ins) — L882–901
-  - `handleDeleteClearance` (blocks deleting built-ins; nulls `clearance_id` on affected users) — L903–914
-  - `handleCreateUser` (create an operator user AT a clearance, returns an invite link) — L916–937
-- **Live enforcement gate:** `worker/index.js` **L3140–3159** — `dperms = await loadPerms(env, me)`;
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Catalog + resolver + CRUD + create-user-at-clearance:** `worker/index.js`
+  - `CLEARANCE_CATALOG` (the code-defined permission schema, grouped) + `ALL_PERM_KEYS`
+  - `loadPerms(env, user)` — the resolver: owner→all, clearance→its perms, else legacy-role default
+  - `handlePermissionCatalog` / `handleListClearances` — expose the catalog + levels to the UI
+  - `handleSaveClearance` (create or rename/re-permission; blocks editing built-ins)
+  - `handleDeleteClearance` (blocks deleting built-ins; nulls `clearance_id` on affected users)
+  - `handleCreateUser` (create an operator user AT a clearance, returns an invite link)
+- **Live enforcement gate:** `worker/index.js` — `dperms = await loadPerms(env, me)`;
   `.view` to read, `.run` to mutate; admin-only sub-routes still layered on top.
-- **Router registration (admin-only):** `worker/index.js` **L3186–3190**.
+- **Router registration (admin-only):** `worker/index.js`.
 - **Migrations:** `worker/migrations/0020_clearances.sql` (the `clearances` table + `clearance_id` column +
   two locked built-ins seeded) and `worker/migrations/0019_readonly_seats.sql` (the `readonly` flag used by the
   legacy-role fallback — the "viewer seat is just a clearance" precursor).
-- **UI (admin tick-grid editor):** `portal/index.html` **L926–973** — `loadClearances`, `renderPermPicker`
+- **UI (admin tick-grid editor):** `portal/index.html` — `loadClearances`, `renderPermPicker`
   (grouped checkbox grid), `openClearanceEditor`, save/edit/delete handlers + a clearance `<select>` on the
-  create-user form (L935).
+  create-user form.
 - **Proofs:** `worker/lib/_proof/clearances.test.mjs` (end-to-end: catalog exposed, built-ins seeded+locked,
   custom level created, user created on it, view-only blocked from run, editing a level re-permissions its
   users, delete works on custom only, no-clearance user gets nothing, owner never blocked) and

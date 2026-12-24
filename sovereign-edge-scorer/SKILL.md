@@ -30,19 +30,21 @@ Worker scores entities inline. It fits the sovereignty doctrine: the model is ow
 is local math, and each score is auditable. Reach for it any time "rank by likelihood to X" comes up
 and you want it explainable and dependency-free.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **`worker/lib/crm-intelligence/score.mjs`** — the whole engine:
-  - `extractFeatures(entity, extractors, ctx)` L21–28 — declarative extractor map → flat `{name:number}`
+  - `extractFeatures(entity, extractors, ctx)` — declarative extractor map → flat `{name:number}`
     vector (booleans→0/1, missing→0).
-  - `trainLogistic(samples, featureNames, opts)` L49–76 — z-score standardizer L31–41 folded into the
+  - `trainLogistic(samples, featureNames, opts)` — z-score standardizer folded into the
     returned model, GD + L2; the model shape is `{kind:'logreg', featureNames, mean, std, weights, bias, meta}`.
-  - `Scorer.score(features, threshold)` L91–110 — returns `p`, `label`, and `topFactors`/`factors`
+  - `Scorer.score(features, threshold)` — returns `p`, `label`, and `topFactors`/`factors`
     (each `{feature, value, z, contribution}`, sorted by |contribution|) — the explainability.
-  - `evaluate(model, samples)` L114–133 — accuracy + **AUC via Mann–Whitney U** + precision/recall.
-- **`worker/lib/crm-intelligence/train.mjs`** L1–41 — the offline trainer: reads `samples.json`,
+  - `evaluate(model, samples)` — accuracy + **AUC via Mann–Whitney U** + precision/recall.
+- **`worker/lib/crm-intelligence/train.mjs`** — the offline trainer: reads `samples.json`,
   deterministic shuffle + 80/20 held-out split, prints metrics, **warns when AUC < 0.65**, writes
   `weights.json` you ship to the Worker.
-- **`worker/lib/crm-intelligence/features.mjs`** L101–167 — the *adapter* pattern: `MEMBER_FEATURE_NAMES`
+- **`worker/lib/crm-intelligence/features.mjs`** — the *adapter* pattern: `MEMBER_FEATURE_NAMES`
   + `computeMemberFeatures` (days_since_last_order, order_count, avg_order_cents, spend_trend, tier) and
   `loadMemberContext` (the exact D1 queries a route runs). This is how you map YOUR schema onto the model.
 - Proof: `worker/lib/crm-intelligence/_proof/features-score.test.mjs`.
@@ -56,7 +58,7 @@ and you want it explainable and dependency-free.
 
 ## Gotchas + wiring status (from the code)
 - **UNWIRED delta in the source repo:** the raw feature vector (`computeMemberFeatures`) IS called
-  from a route (`worker/index.js` L825), but **no `weights.json` is shipped**, so `Scorer.score()`
+  from a route (`worker/index.js`), but **no `weights.json` is shipped**, so `Scorer.score()`
   is proven-but-dormant there. To go live you must train + commit the weights and call `Scorer`. Flag
   this whenever lifting: the engine is real, the trained model is the missing artifact.
 - Standardization lives IN the model (mean/std), so score-time and train-time must use the same

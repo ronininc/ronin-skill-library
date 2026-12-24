@@ -32,8 +32,10 @@ with:** it is the seam UNDER `social-dm-inbox` (reply drafts) and a governed ope
 `auto-blog-network` (articles — though that skill's reference calls `env.AI` directly). Pairs with
 `scoped-bearer-token` for secret discipline.
 
-## Reference implementation (ronininc-site — OPEN these)
-- **`worker/brain.ts:1-143`** — the entire seam:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **`worker/brain.ts`** — the entire seam:
   - `boundedText` (19-35 — 256 KB streaming cap) and `jsonOf` (37-40).
   - Per-provider adapters, each returning trimmed text or throwing:
     `viaAnthropic` (42-59 — `/v1/messages`, 30 s timeout), `viaOpenAI` (61-79 — chat/completions,
@@ -44,12 +46,12 @@ with:** it is the seam UNDER `social-dm-inbox` (reply drafts) and a governed ope
   - `brainConfigured` (136-143 — `{ ready, providers[] }` for a readiness panel).
 - **Env secrets (all optional):** `BRAIN_BASE_URL` (+ optional `BRAIN_API_KEY`) for a self-hosted
   endpoint, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `BRAIN_MODEL` (overrides the default per provider),
-  and the `AI` Workers-AI binding. See `worker/types.ts:47-72`.
+  and the `AI` Workers-AI binding. See `worker/types.ts`.
 - **Real callers (how a feature uses it):**
-  - `worker/social-messaging.ts:296-304` — builds a `system` + `user` prompt from a DM transcript,
+  - `worker/social-messaging.ts` — builds a `system` + `user` prompt from a DM transcript,
     `draftWithBrain(env, system, user, 300)`, strips surrounding quotes, returns the draft +
     provider. Error mapping (317) surfaces `NO_BRAIN` as an actionable message.
-  - `worker/solomon-console.ts:55,65` — `brainConfigured` gate first (503 if not ready), then
+  - `worker/solomon-console.ts` — `brainConfigured` gate first (503 if not ready), then
     `draftWithBrain(env, system, user, 700)` demanding STRICT JSON `{reply, proposal}`; the caller
     extracts the JSON and NEVER lets the brain execute the proposal.
 

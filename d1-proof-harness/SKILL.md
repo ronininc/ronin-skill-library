@@ -34,12 +34,14 @@ Two tools:
 2. **The node:sqlite D1 shim** — run Worker `lib/*.mjs` modules against a local
    `.db` file, unmodified, for fast offline unit tests of pure logic (routing, scoring).
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/lib/_proof/companion-token.test.mjs` — the **canonical** integration harness (boot → seed → real HTTP → reap). Read this first.
-- `~/Projects/clients/wavelygth/worker/lib/_proof/google-connect.test.mjs` — same harness + a **mock external service** (an in-process `http.createServer`) that the Worker is pointed at via env/settings-overridable URLs. Copy this when the feature calls out to a third party.
-- `~/Projects/clients/wavelygth/worker/lib/_proof/clearances.test.mjs` **L21** — the **BSD-safe** `killPort` (`while read p; do kill -9 $p; done`).
-- `~/Projects/clients/wavelygth/worker/lib/_proof/d1-node-sqlite-shim.mjs` — the whole ~46-line D1 facade over `node:sqlite` (+ a tiny `fakeR2()`).
-- `~/Projects/clients/wavelygth/package.json` `scripts` — the `proof:*` runner convention (`"proof:x": "node worker/lib/_proof/x.test.mjs"`).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/lib/_proof/companion-token.test.mjs` — the **canonical** integration harness (boot → seed → real HTTP → reap). Read this first.
+- `worker/lib/_proof/google-connect.test.mjs` — same harness + a **mock external service** (an in-process `http.createServer`) that the Worker is pointed at via env/settings-overridable URLs. Copy this when the feature calls out to a third party.
+- `worker/lib/_proof/clearances.test.mjs` — the **BSD-safe** `killPort` (`while read p; do kill -9 $p; done`).
+- `worker/lib/_proof/d1-node-sqlite-shim.mjs` — the whole ~46-line D1 facade over `node:sqlite` (+ a tiny `fakeR2()`).
+- `package.json` `scripts` — the `proof:*` runner convention (`"proof:x": "node worker/lib/_proof/x.test.mjs"`).
 
 ## How to reapply it
 **Copy one test as a template and change only the seed + assertions.** The skeleton:
@@ -88,7 +90,7 @@ requests (to prove the token path is CSRF-exempt). Capture the session with
 
 **Mock an external service** (OAuth, an email provider): stand up an in-process
 `http.createServer` on a second port, and point the Worker at it through
-env/settings-overridable endpoints — Wavelygth seeds `google_token_url` /
+env/settings-overridable endpoints — an investor-portal build seeds `google_token_url` /
 `google_api_base` into `app_settings` so the token exchange and API calls hit
 `127.0.0.1:MOCK` instead of the real host. Design your config resolver so every
 outbound base URL is overridable; that seam is what makes the flow provable.
@@ -106,7 +108,7 @@ db.exec('CREATE TABLE t(id TEXT PRIMARY KEY, n INTEGER)');
   (`--no-run-if-empty`), which **does not exist on macOS/BSD** — on an empty
   pipe BSD `xargs` still runs `kill -9` with no args (harmless but noisy) and the
   `-r` flag itself errors. Use `… | while read p; do kill -9 $p; done`, which is
-  portable. (Several Wavelygth proofs use the `-r` form and only work because the
+  portable. (Several proofs use the `-r` form and only work because the
   port is usually non-empty; the clearances proof shows the correct form.)
 - **Reap the process GROUP, not the pid.** `wrangler dev` spawns a `workerd`
   child. `kill(dev.pid)` leaves that child alive holding the port, so the *next*

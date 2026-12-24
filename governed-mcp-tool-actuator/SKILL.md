@@ -48,25 +48,27 @@ Composes with:
 - **`scoped-bearer-token` / `clearance-rbac`** — if the external MCP server needs auth, mint/scope the
   token there; don't reissue credentials in this layer.
 
-## Reference implementation (TSS-own)
-- `server/src/runtime/ghost-control-mcp-client.ts:71` — `classifyGhostTool(name, description)`: the
-  fail-closed core. `PROHIBITED_RX` (line 59) refuses to map password/payment/card/captcha/oauth/
-  create-account/accept-terms tools at all (human-only acts). `MUTATING_VERBS` (line 46) beats
-  `READONLY_VERBS` (line 53) — so a tool whose *name* says `drag`/`window`/`run` is COMMIT even if its
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `server/src/runtime/ghost-control-mcp-client.ts` — `classifyGhostTool(name, description)`: the
+  fail-closed core. `PROHIBITED_RX` refuses to map password/payment/card/captcha/oauth/
+  create-account/accept-terms tools at all (human-only acts). `MUTATING_VERBS` beats
+  `READONLY_VERBS` — so a tool whose *name* says `drag`/`window`/`run` is COMMIT even if its
   prose says "find"/"open". A name with **no** recognized verb returns COMMIT — "when in doubt, it commits."
   Each COMMIT/READ also carries a typed action-kind (send/submit/delete/click, or read/scroll/hover/focus).
-- `server/src/runtime/ghost-control-mcp-client.ts:101` — `resolveGhostControlCommand()`: resolve the
+- `server/src/runtime/ghost-control-mcp-client.ts` — `resolveGhostControlCommand()`: resolve the
   external binary from an env command (JSON array or bare path); absent ⇒ `null` ⇒ the whole capability is
   UNAVAILABLE and every surface degrades honestly instead of pretending. The binary is never bundled.
 - `server/src/runtime/ghost-control-mcp-client.ts` (session class) — a persistent line-delimited JSON-RPC
   session over the server's stdio; `initialize` + `tools/list` are treated as **live observation** (you
   really discover what the server can do), and one run issues several `tools/call` over the one live child.
-- `server/src/runtime/ghost-control-actuator.ts:36` — `resolveGhostToolMap(tools)`: map the live catalog to
+- `server/src/runtime/ghost-control-actuator.ts` — `resolveGhostToolMap(tools)`: map the live catalog to
   a fixed set of primitives (inspect/capture/activate/focus/insertText/press) by matching the tool NAME
-  first, then name+description (line 29 `pick`), honoring env overrides. Names vary by server version, so
+  first, then name+description (`pick`), honoring env overrides. Names vary by server version, so
   they're resolved from the live list, never hard-coded.
-- `server/src/runtime/ghost-control-actuator.ts:60` — `createGhostControlActuator(session, map, app)`: the
-  adapter that implements the host's actuator interface. `commit()` (line 88) is only ever *called* by the
+- `server/src/runtime/ghost-control-actuator.ts` — `createGhostControlActuator(session, map, app)`: the
+  adapter that implements the host's actuator interface. `commit()` is only ever *called* by the
   executor after its gate allowed the step; it re-inspects to VERIFY and reports `landed:false` honestly if
   it can't confirm. `typeDraft` throws rather than "draft blind" when the server exposes no text-entry tool.
 

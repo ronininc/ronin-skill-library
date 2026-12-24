@@ -23,8 +23,10 @@ shot is layered on top of the previous and revealed only when it is producing fr
 **effect atom for web-effects-catalog**, the video sibling of the default photo hero in
 **website-build-standard**, and it wants **worker-media-headers** to range-serve the clips.
 
-## Reference implementation — exact source
-`site/assets/js/hero-sequence.js:1-124` — the entire sequencer. The 20-line header comment documents
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`site/assets/js/hero-sequence.js` — the entire sequencer. The 20-line header comment documents
 why each decision is the way it is (it is the design spec).
 
 ## How to reapply
@@ -33,22 +35,22 @@ why each decision is the way it is (it is the design spec).
 `data-scrim="heavy"`. CSS carries **no transition** on `.hero-shot` (the header explains: a dissolve
 between shots that share no geometry reads as a smear), and `.is-live` is what makes a revealed shot
 visible. Copy the file; the load-bearing techniques are:
-- **Walk, don't hardcode** (`:22`): `queue = querySelectorAll('.hero-shot')`, `chain(current, index)`
+- **Walk, don't hardcode**: `queue = querySelectorAll('.hero-shot')`, `chain(current, index)`
   hands off on `ended` and lines up the next — a 4th shot is markup, not a rewrite.
-- **Prefetch the next at 55 %** (`:83`): `arm(next)` on `timeupdate` past 0.55 so the cut is never gated
+- **Prefetch the next at 55 %**: `arm(next)` on `timeupdate` past 0.55 so the cut is never gated
   on the network; `arm()` sets `preload='auto'`, assigns the tier `src`, `load()`s, and **primes the
   decoder** by setting `currentTime = 0` on `loadeddata` (buffered bytes are not a decoded frame).
-- **Reveal on the first PAINTED frame** (`:97`): `requestVideoFrameCallback` fires per presented frame,
+- **Reveal on the first PAINTED frame**: `requestVideoFrameCallback` fires per presented frame,
   so `reveal(next)` lands ~1 vsync after `play()`. This replaced a `timeupdate` reveal that measured
   264 ms of the previous clip frozen. Fallback for older Safari/Firefox: `playing` + two rAFs.
-- **`timeupdate` backstop** (`:116`): deliberately last so a healthy browser never uses it, but it is
+- **`timeupdate` backstop**: deliberately last so a healthy browser never uses it, but it is
   what reveals in an **occluded tab where rVFC never fires**.
-- **Hold the last frame** (`:72`): on the final shot's `ended`, pause and set `currentTime` to
+- **Hold the last frame**: on the final shot's `ended`, pause and set `currentTime` to
   `duration - 0.05` — otherwise some browsers repaint the poster, which is shot 0's poster (wrong scene).
-- **Autoplay-refusal safe** (`:107`): `play()` can be refused even when muted; `.catch(()=>{})` so a
+- **Autoplay-refusal safe**: `play()` can be refused even when muted; `.catch(()=>{})` so a
   refusal leaves the current shot's last frame up, never a paused black element.
-- **Reduced motion** (`:30`): CSS has already swapped in a still — return immediately, download nothing.
-- **Tier by breakpoint at assign time** (`chooseSrc`, `:35`): `<source media>` is evaluated at parse
+- **Reduced motion**: CSS has already swapped in a still — return immediately, download nothing.
+- **Tier by breakpoint at assign time** (`chooseSrc`): `<source media>` is evaluated at parse
   time, but these `src`s are set later, so the 1200 px choice is made in JS with `matchMedia`.
 
 ## Gotchas

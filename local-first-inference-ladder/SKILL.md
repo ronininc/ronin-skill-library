@@ -38,52 +38,53 @@ not just an exception, (3) an overflow-budget + egress gate guarding every cloud
 kill-switches and an `allowEscalation` force-local flag, and (5) an audit trail of which tier
 answered and why it escalated. Capture only that delta — don't re-implement the flat try-order.
 
-## Reference implementation (TSS-own source — OPEN these)
-- **`server/src/runtime/inference/reasoning-router.ts:84-158`** — `runReasoningWithFallback`, the
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **`server/src/runtime/inference/reasoning-router.ts`** — `runReasoningWithFallback`, the
   whole ladder:
-  - Types/options `:26-69` — `ReasoningTier = 'local' | <booster> | <backup>`, and
+  - Types/options — `ReasoningTier = 'local' | <booster> | <backup>`, and
     `ReasoningOptions` (`minAcceptableChars`, `allowEscalation`, `containsSensitiveData`, per-tier
     model/timeout overrides, `purpose` for the audit line).
-  - Tier 0 local attempt + usable test `:99-106` — a local answer is USABLE only when `ok`, no
+  - Tier 0 local attempt + usable test — a local answer is USABLE only when `ok`, no
     error, AND `text.length >= minChars`; usable → return `tier:'local', escalated:false` (zero
-    egress, zero cost). `DEFAULT_MIN_CHARS = 20` at `:71`.
-  - Failure-reason derivation `:108-112` — `local-error:…` / `local-empty` /
+    egress, zero cost). `DEFAULT_MIN_CHARS = 20`.
+  - Failure-reason derivation — `local-error:…` / `local-empty` /
     `local-too-short:N<min` — carried up as the escalation reason.
-  - `allowEscalation` force-local + "no overflow provider" short-circuit `:114-118`.
-  - **Egress gate `:120-130`** — the overflow-budget guard: a caller `containsSensitiveData` flag
+  - `allowEscalation` force-local + "no overflow provider" short-circuit.
+  - **Egress gate** — the overflow-budget guard: a caller `containsSensitiveData` flag
     OR an `assessEgressSafety(prompt)` trip refuses ALL cloud tiers and keeps the (failed) local
     result; the refusal is audited.
-  - Tier 1 overflow booster `:132-143` and Tier 2 backup `:145-154` — each: call provider, audit the
+  - Tier 1 overflow booster and Tier 2 backup — each: call provider, audit the
     escalation, accept only if `ok && text>=minChars`, else fall through / return the failure.
-  - Dependency-injection test seam `:62-69` (`ReasoningDeps`) so the ladder is unit-testable with no
+  - Dependency-injection test seam (`ReasoningDeps`) so the ladder is unit-testable with no
     Ollama/cloud/network.
 - **Provider adapters (interchangeable OpenAI-compatible clients):**
   - `server/src/runtime/inference/kimi-provider.ts` — the overflow booster: `isKimiConfigured` +
-    global kill-switch + loopback-proxy detection `:37-40`, `runKimiReasoning` POSTs
+    global kill-switch + loopback-proxy detection, `runKimiReasoning` POSTs
     `{base}/chat/completions` with an optional `Bearer` key, `AbortController` timeout, HTTP/empty
-    guards `:59-116`. `isLoopbackBase` `:29-33` — a `localhost` base = a signed-in local proxy that
+    guards. `isLoopbackBase` — a `localhost` base = a signed-in local proxy that
     needs NO per-request key.
   - `server/src/runtime/inference/nim-provider.ts` — the secondary cloud backup, byte-for-byte the
-    same shape (`isNimConfigured:24-27`, `runNimReasoning:54-109`), proving providers are swappable
+    same shape (`isNimConfigured`, `runNimReasoning`), proving providers are swappable
     by config alone.
-- **`server/src/runtime/inference/egress-guard.ts:57-65`** — `assessEgressSafety`: fail-closed
-  secret/PII scanner (`RULES:17-28` — PEM keys, AWS/OpenAI-style keys, JWT, bearer, labelled
-  secrets, SSN) + a Luhn-checked credit-card test (`:33-54`) so ordinary long numbers (timestamps,
+- **`server/src/runtime/inference/egress-guard.ts`** — `assessEgressSafety`: fail-closed
+  secret/PII scanner (`RULES` — PEM keys, AWS/OpenAI-style keys, JWT, bearer, labelled
+  secrets, SSN) + a Luhn-checked credit-card test so ordinary long numbers (timestamps,
   ids) don't false-trip. On any match → `{safe:false}` and nothing egresses.
-- **Coding-lane variant — `server/src/runtime/coding/coding-providers.ts:243-257`** —
+- **Coding-lane variant — `server/src/runtime/coding/coding-providers.ts`** —
   `createDefaultCodingRegistry`: the same idea expressed as a REGISTRY of providers with
-  `available()`/`handles()` predicates and a fail-closed external lane (`externalOptionalProvider`
-  `:151-241`, OFF by default, "never a hidden fallback"). Use this shape when tiers differ in
+  `available()`/`handles()` predicates and a fail-closed external lane (`externalOptionalProvider`, OFF by default, "never a hidden fallback"). Use this shape when tiers differ in
   *capability* (deterministic generator vs. model) rather than just quality.
 - **Real callers (how a feature wires it):**
-  - `server/src/runtime/route-dispatch.ts:1702-1712` — the canonical pattern: **derive**
+  - `server/src/runtime/route-dispatch.ts` — the canonical pattern: **derive**
     `containsSensitiveData` by scanning the actual content (`scanForCustomerData(...).length > 0`),
     gate `allowEscalation` on it, and keep a deterministic fail-safe when no tier produces a usable
-    answer (`:1715-1720`).
-  - `server/src/runtime/governed-conversation-service.ts:1167,1280,1338` and
-    `server/src/intelligence/informational-engine.ts:667` — the router injected as the default
+    answer.
+  - `server/src/runtime/governed-conversation-service.ts` and
+    `server/src/intelligence/informational-engine.ts` — the router injected as the default
     reasoner behind higher-level features.
-- **Proof harness — `tests/inference-ladder/run.ts:1-203`** — asserts the locked behavior with
+- **Proof harness — `tests/inference-ladder/run.ts`** — asserts the locked behavior with
   injected fakes (no network): usable local never escalates, fallback fires only on fail/empty AND a
   configured tier AND escalation allowed, and the egress gate refuses secret/PII/flagged content.
 
@@ -120,12 +121,12 @@ answered and why it escalated. Capture only that delta — don't re-implement th
 ## Gotchas (from the code)
 - **Escalation is a FALLBACK, never a default.** A caller *preferring* the cloud is not evidence
   local can't cope: the router ALWAYS runs the bounded local attempt first, and a legacy `preferNim`
-  hint cannot bypass it (`:58-59, :99-101`). Don't "optimize" by skipping local for speed — that
+  hint cannot bypass it. Don't "optimize" by skipping local for speed — that
   reintroduces the cost/egress you built this to avoid.
 - **"Usable" ≠ "returned".** Escalation triggers on `!ok || error || text.length < minChars`. An
-  empty or too-short 200 response is a failure and falls through (`:102-112`). Don't treat any 200 as
+  empty or too-short 200 response is a failure and falls through. Don't treat any 200 as
   success.
-- **The egress gate is fail-CLOSED and covers ALL cloud tiers at once** (`:120-130`). A false
+- **The egress gate is fail-CLOSED and covers ALL cloud tiers at once**. A false
   positive costs only "stay local this turn"; a false negative leaks data — so keep it conservative.
   The credit-card rule uses a Luhn check, not a digit-run, so timestamps/ids don't trip it (keep that
   — a raw `\d{13,19}` match would refuse half your diagnostics).
@@ -136,7 +137,7 @@ answered and why it escalated. Capture only that delta — don't re-implement th
   whose secrets must never egress.)
 - **Loopback base = no key.** A `localhost`/`127.0.0.1` base URL means a signed-in local proxy
   (e.g. a local Ollama fronting cloud models) that authenticates out-of-band; `isConfigured` treats
-  that as usable without a per-request key (`kimi-provider.ts:29-40`). Don't require a key on that
+  that as usable without a per-request key (`kimi-provider.ts`). Don't require a key on that
   path.
 - **Bound every cloud call.** Each adapter uses an `AbortController` timeout and guards HTTP status +
   empty body; a hung endpoint aborts and falls through instead of stalling the request. Give a large
@@ -148,4 +149,4 @@ answered and why it escalated. Capture only that delta — don't re-implement th
   result, that belongs in a `graduated-autonomy-tiers` gate in the CALLER, never in the router.
 - **Order the ladder cheap→dear.** Overflow booster before the secondary backup, both before any
   premium reserve, so the cheapest capable tier that clears the usable bar wins and bulk overflow
-  prefers the general booster (`reasoning-router.ts:132-154`).
+  prefers the general booster (`reasoning-router.ts`).

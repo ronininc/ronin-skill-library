@@ -27,17 +27,19 @@ The demand-side sibling of sovereign-edge-scorer. Given an entity's append-only 
 items by learned velocity for a POS hot-set / featured shelf. Reach for it whenever reorder timing or
 "what's hot" needs to come from real history instead of a hand-tuned constant.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **`worker/lib/crm-intelligence/forecast.mjs`** — the engine:
-  - `dailyConsumption(entries, …)` L13–32 — buckets signed deltas into per-day outflow; fills interior
+  - `dailyConsumption(entries, …)` — buckets signed deltas into per-day outflow; fills interior
     zero-sale days; excludes the current incomplete day (the down-bias guard).
-  - `ewma(series, alpha)` L35–45 — level + smoothed trend; `alpha` weights recency.
-  - `forecastReorder(ledgerEntries, opts)` L51–71 — returns `{dailyDemandMu, daysToStockout, reorderNow,
+  - `ewma(series, alpha)` — level + smoothed trend; `alpha` weights recency.
+  - `forecastReorder(ledgerEntries, opts)` — returns `{dailyDemandMu, daysToStockout, reorderNow,
     recommendedQtyMu, basis}`; reorder point = demand × (leadTime + safety), target cover adds the review
     cycle. All quantities in milli-units ("mu" = thousandths).
-  - `rankHotSet(items, opts)` L79–94 — transparent weighted score over velocity + recency + margin
+  - `rankHotSet(items, opts)` — transparent weighted score over velocity + recency + margin
     (`weights` are tunable data); returns each item's score + `factors`.
-- **`worker/lib/crm-intelligence/features.mjs`** L37–90 — the schema adapter: `ledgerRowsToDeltas`
+- **`worker/lib/crm-intelligence/features.mjs`** — the schema adapter: `ledgerRowsToDeltas`
   maps a `{change_mu, created_at, reason}` ledger row onto the engine's `{delta_mu, at}`;
   `forecastProductReorder`/`rankProductHotSet` wrap the engine for `products` rows; `loadProductLedger`
   is the exact D1 query (last N days, ASC).
@@ -51,7 +53,7 @@ items by learned velocity for a POS hot-set / featured shelf. Reach for it whene
    to commerce-spine's POS hot-set sync.
 
 ## Wiring status + gotchas (from the code)
-- **WIRED** in the source repo: `worker/index.js` L811 (`forecastProductReorder`) and L815
+- **WIRED** in the source repo: `worker/index.js` (`forecastProductReorder`) and
   (`rankProductHotSet`, topN 20) drive a live route.
 - EWMA `alpha` (default 0.3) is the one knob: higher = twitchier/more recent, lower = smoother.
 - `daysToStockout` is `Infinity` when demand is 0 — render it as "no recent sales", not a number.

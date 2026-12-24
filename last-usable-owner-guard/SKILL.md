@@ -26,12 +26,14 @@ permission; this guarantees a usable owner still EXISTS after any write), and it
 login predicate (a session is valid only for an `active` + `approved` owner/admin — so "usable" is
 defined the same way).
 
-## Reference implementation — exact source
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **DB triggers:** `worker/migrations/0013_keep_one_usable_owner.sql` — `trg_keep_one_usable_owner_update`
   (BEFORE UPDATE) and `trg_keep_one_usable_owner_delete` (BEFORE DELETE) on `users`.
-- **App side** (`worker/index.js`): `isLastOwnerAbort` (`:1206`), caught in `handleAccept` (`:635`),
-  `rejectUser` (`:807`), `setRole` (`:1273`), `transferOwnership` (`:1346`), `setActive` (`:1480`);
-  `ownerCount` (`:1209`) is the optimistic pre-check.
+- **App side** (`worker/index.js`): `isLastOwnerAbort`, caught in `handleAccept`,
+  `rejectUser`, `setRole`, `transferOwnership`, `setActive`;
+  `ownerCount` is the optimistic pre-check.
 
 ## How to reapply
 - **Define "usable owner" once** = `role IN ('owner','admin') AND active = 1 AND approval = 'approved'`

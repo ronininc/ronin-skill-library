@@ -32,14 +32,15 @@ No exceptions, no "this one's internal." Reach for this the moment two users sha
 
 **Extends `cf-identity`.** It reads `user.role` and `user.id` from the cf-identity user. Build cf-identity first.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
-- **The two functions:** `worker/index.js` **L534–550**
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **The two functions:** `worker/index.js`
   - `visiblePortfolios(env, user)` — admin returns all rows; otherwise
-    `WHERE kind='firm' OR user_id = ?` bound to `user.id` — L539–546
-  - `requirePortfolio(env, user, portfolioId)` — `list.find(p => p.id === portfolioId) || null` — L547–550
-- **Every call site binds through it** — e.g. `worker/index.js` L684 (portfolio list), L693 (history),
-  L1454 (proof-of-funds), L1497 (monthly report). Note there is no code path that binds a caller id to a
+    `WHERE kind='firm' OR user_id = ?` bound to `user.id`
+  - `requirePortfolio(env, user, portfolioId)` — `list.find(p => p.id === portfolioId) || null`
+- **Every call site binds through it** — e.g. `worker/index.js` (portfolio list), (history),
+ (proof-of-funds), (monthly report). Note there is no code path that binds a caller id to a
   query without this hop.
 - **Proof (the real deliverable):** `worker/lib/_proof/tenancy.test.mjs` — boots a fresh local D1, creates two
   users, and asserts: A sees an own row, A does NOT see B's row in its list, A GET-ing B's id → 404 on every

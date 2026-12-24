@@ -27,21 +27,23 @@ exact flow: eligible-buyer match → snapshot price → settle charge → atomic
   (`settleMatchCharge` is the money path), `dormant-event-alert-router` (matched/unmatched alerts),
   `append-only-audit-log`, and `crm-build-standard` (the staff desk/worklist that works the fallback).
 - **Two distribution models, pick per build**: this (PUSH: system assigns + charges on delivery) vs
-  `exclusive-lead-claim-desk` (PULL: buyers browse masked leads and claim). Case Plug runs both against the
+  `exclusive-lead-claim-desk` (PULL: buyers browse masked leads and claim). A lead-marketplace build runs both against the
   same tables.
 
-## Reference implementation (exact source)
-- Auto-match + charge + deliver: `/Users/robbiebrown/Projects/case-plug/src/index.js:162-207`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Auto-match + charge + deliver: `src/index.js`.
   - Eligibility + ranking query (coverage `LIKE`, `capacity='accepting'`, `fee_agreement_on_file=1`, order by
-    price DESC, LIMIT 1): `index.js:162-170`.
-  - No-buyer fallback → worklist + alert: `index.js:172-176`.
-  - Create match with **price snapshot**: `index.js:178-182`.
-  - Settle charge, and on failure re-open the lead as `qualified_unmatched`: `index.js:184-191`.
-  - **Atomic deliver-commit** (`batch`: match→billable/delivered, lead→matched, audit): `index.js:193-200`.
-- Staff worklist (qualified + no delivered match, with owner + next_action): `index.js:270-285`.
-- Schema: `matches(lead_id, attorney_id, status, price_cents, delivered)` `schema.sql:117-130`;
-  buyer table with coverage JSON + capacity + fee-agreement + billing columns `schema.sql:30-55`;
-  match index on `(attorney_id, status)` `schema.sql:129`.
+    price DESC, LIMIT 1): `index.js`.
+  - No-buyer fallback → worklist + alert: `index.js`.
+  - Create match with **price snapshot**: `index.js`.
+  - Settle charge, and on failure re-open the lead as `qualified_unmatched`: `index.js`.
+  - **Atomic deliver-commit** (`batch`: match→billable/delivered, lead→matched, audit): `index.js`.
+- Staff worklist (qualified + no delivered match, with owner + next_action): `index.js`.
+- Schema: `matches(lead_id, attorney_id, status, price_cents, delivered)` `schema.sql`;
+  buyer table with coverage JSON + capacity + fee-agreement + billing columns `schema.sql`;
+  match index on `(attorney_id, status)` `schema.sql`.
 
 ## How to reapply
 1. **Buyer schema**: a partners/buyers table with `states_covered TEXT DEFAULT '[]'`, `case_types TEXT DEFAULT '[]'`
@@ -61,12 +63,12 @@ exact flow: eligible-buyer match → snapshot price → settle charge → atomic
 ## Gotchas (from the code)
 - **Snapshot the price onto the match.** Billing later reads the snapshot, not the buyer's current price.
 - **The deliver-commit must be one `batch`.** Two separate UPDATEs leave an interruptible window where a
-  reader sees a matched lead with an un-delivered match (or vice-versa). `index.js:193-200` commits all three together.
+  reader sees a matched lead with an un-delivered match (or vice-versa). `index.js` commits all three together.
 - **Match only fee-agreement-on-file, accepting buyers.** The eligibility gate is in the SQL WHERE, not in app
   logic you might forget — an ineligible buyer must be *unselectable*, not merely "shouldn't be picked".
 - **Billing failure ≠ lead loss.** Re-open as `qualified_unmatched` and alert; don't leave the lead `matched`
   against a match that never got paid.
 - **Order-by is your fairness policy.** `price DESC` maximizes revenue but starves cheaper buyers; switch to
   round-robin / least-recently-assigned when partners expect even flow (add a `last_assigned_at` column).
-- **Single-tenant today.** `schema.sql:4-6` warns: add `tenant_id` + globally-unique ids BEFORE white-labeling
+- **Single-tenant today.** `schema.sql` warns: add `tenant_id` + globally-unique ids BEFORE white-labeling
   or D1 shard-overflow — per-DB `INTEGER AUTOINCREMENT` roots collide across shards.

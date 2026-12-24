@@ -49,24 +49,26 @@ those two halves separate — this skill never owns the renderer.
   The parser output is renderer-agnostic GeoJSON; a client points deck.gl `PolygonLayer` (extruded by
   `heightMeters`), a Three.js extrude, or a MapLibre `fill-extrusion` at it with zero parser changes.
 
-## Reference implementation (TSS-own)
-- `server/src/runtime/gods-eye-osm-buildings.ts:120` — `buildingsOverpassQuery(bbox, limit, date?)`: one
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `server/src/runtime/gods-eye-osm-buildings.ts` — `buildingsOverpassQuery(bbox, limit, date?)`: one
   bounded query for `way["building"]`, `relation["building"]["type"="multipolygon"]`, and
   `way["building:part"]` (Simple-3D-Buildings tower/podium heights), `out geom <limit>;` so geometry is
   inline (no second round-trip) and the response is size-capped. An optional validated `[date:"…"]` attic
   setting turns it into a **4D / time-travel** query ("this block as of 2015").
-- `server/src/runtime/gods-eye-osm-buildings.ts:172` — `resolveHeight(...)`: the honest height ladder,
+- `server/src/runtime/gods-eye-osm-buildings.ts` — `resolveHeight(...)`: the honest height ladder,
   best data first: measured `height`/`building:height` → `est_height` → `building:levels`(+`roof:levels`)
-  × `METERS_PER_LEVEL` (line 37) → per-`building`-class default (`TYPE_DEFAULT_HEIGHT_M`, line 51) → flat
+  × `METERS_PER_LEVEL` → per-`building`-class default (`TYPE_DEFAULT_HEIGHT_M`) → flat
   default. Only the first branch is `'measured'`; every other tags a distinct `heightSource`.
-- `server/src/runtime/gods-eye-osm-buildings.ts:154` — `parseMeters(...)`: reads "18", "18 m", "18.5m";
+- `server/src/runtime/gods-eye-osm-buildings.ts` — `parseMeters(...)`: reads "18", "18 m", "18.5m";
   **rejects** feet ("59'", "ft") rather than mis-reading as metres (falls through to an estimate).
 - `...:163` — `clampHeight(...)`: floor/ceiling (2 m … 900 m) so a hostile/malformed tag (a 5000 m
   "building", a 0, a negative) can never produce absurd or invisible massing.
 - `...:202` `closedRing` / `...:229` `outerRingOf`: build a closed footprint ring from a way, or from a
   multipolygon relation's `outer` members; **drop** geometry too thin to be a footprint — never pad with
   invented points.
-- `server/src/runtime/gods-eye-osm-buildings.ts:262` — `parseOverpassBuildingsToGeoJson(response)`: the
+- `server/src/runtime/gods-eye-osm-buildings.ts` — `parseOverpassBuildingsToGeoJson(response)`: the
   PURE transform (Overpass JSON in → GeoJSON `FeatureCollection` out, no I/O, no clock — unit-testable
   against a captured fixture). `metadata` carries `license`, `attribution`, `measuredHeights` /
   `estimatedHeights` counts for the legend, and `commercialOutputOk`.

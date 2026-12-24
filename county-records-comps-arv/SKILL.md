@@ -37,25 +37,27 @@ different asset class — reuse its posture: display value, move nothing, grade 
 (the human confirm that promotes an estimate to a usable number). The county fetch should ride your
 SSRF/egress transport; the cron pass registers as one daemon in daemon-fleet-switchboard.
 
-## Reference implementation — EXACT source
-`ronininc-site/worker/arv-comps.ts` (reference county: Maricopa County, AZ assessor ArcGIS service):
-- The assessor endpoint + fields pulled — `worker/arv-comps.ts:21-22` (`ASSESSOR_URL`, `FIELDS`:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/arv-comps.ts` (reference county: Maricopa County, AZ assessor ArcGIS service):
+- The assessor endpoint + fields pulled — `worker/arv-comps.ts` (`ASSESSOR_URL`, `FIELDS`:
   `APN,PUC,LIVING_SPACE,SALE_DATE,SALE_PRICE,…,LATITUDE,LONGITUDE`).
-- **The pure comp selection + math** (lift this — it's deterministic and unit-testable): `worker/arv-comps.ts:54-78`
+- **The pure comp selection + math** (lift this — it's deterministic and unit-testable): `worker/arv-comps.ts`
   (`computeArv`): same-APN excluded, same `PUC` (property use), 12→18-month recency window, ±30% sq-ft,
   ≥ $60k arm's-length floor, `ppsf` outlier trim around the median (0.5×–1.8×), then median → As-Is and
   p75 → ARV, with a `confidence` from comp count + interquartile spread.
-- Quantile + month-index helpers — `worker/arv-comps.ts:32-41`.
-- The ArcGIS POST query (form-encoded, 25s timeout, error-shape check) — `worker/arv-comps.ts:43-50`.
+- Quantile + month-index helpers — `worker/arv-comps.ts`.
+- The ArcGIS POST query (form-encoded, 25s timeout, error-shape check) — `worker/arv-comps.ts`.
 - Orchestration `estimateArv` (subject lookup by APN → same-subdivision comps → lat/lon-box FALLBACK →
-  store the estimate + basis) — `worker/arv-comps.ts:85-108`; the estimates table DDL at `:80-82`.
-- Cron pass, bounded per tick, best-deal-score first — `worker/arv-comps.ts:111-124` (`runArvCompsPass`).
-- **The operator confirm** (propose→confirm boundary): repair presets `REPAIR_PER_SQFT` (`worker/arv-comps.ts:127`)
-  and `confirmArv` (`:131-139`) — this is the ONLY place `re_deals.arv_cents`/`repair_cents` are written,
+  store the estimate + basis) — `worker/arv-comps.ts`; the estimates table DDL.
+- Cron pass, bounded per tick, best-deal-score first — `worker/arv-comps.ts` (`runArvCompsPass`).
+- **The operator confirm** (propose→confirm boundary): repair presets `REPAIR_PER_SQFT` (`worker/arv-comps.ts`)
+  and `confirmArv` — this is the ONLY place `re_deals.arv_cents`/`repair_cents` are written,
   from the stored comps ARV + the operator-picked repair level.
-- Estimates for a deal list (admin table) — `worker/arv-comps.ts:142-151` (`estimatesFor`).
-- Wiring: admin action + Solomon MCP tool call `estimate-arv`/confirm — `worker/acquisitions.ts:14,250,254`,
-  `worker/solomon-mcp.ts:21,449,460`; list join `worker/deal-finder.ts:23`; cron `worker/index.ts:21,370`.
+- Estimates for a deal list (admin table) — `worker/arv-comps.ts` (`estimatesFor`).
+- Wiring: admin action + the assistant MCP tool call `estimate-arv`/confirm — `worker/acquisitions.ts`,
+  `worker/operator-mcp.ts`; list join `worker/deal-finder.ts`; cron `worker/index.ts`.
 
 ## How to reapply — the schema + THE INVARIANT
 1. Split estimation from confirmation across TWO tables: `re_arv_estimates` (the machine's proposal — comps
@@ -73,16 +75,15 @@ SSRF/egress transport; the cron pass registers as one daemon in daemon-fleet-swi
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **Non-arm's-length sales poison a median.** $10 quitclaims and sub-$60k transfers are dropped
-  (`worker/arv-comps.ts:60`), and $/sq-ft outliers are trimmed to 0.5×–1.8× of the pre-trim median
-  (`:66-67`) — never averaged in. Skipping this makes comps look absurdly cheap or dear.
-- **Sale dates are month-precision.** `monthIndex` parses `MM/DD/YYYY` to a month ordinal (`:33-36`); do
+  (`worker/arv-comps.ts`), and $/sq-ft outliers are trimmed to 0.5×–1.8× of the pre-trim median
+ — never averaged in. Skipping this makes comps look absurdly cheap or dear.
+- **Sale dates are month-precision.** `monthIndex` parses `MM/DD/YYYY` to a month ordinal; do
   recency math in months, not days, and don't assume a real day-of-month.
 - **The subject may lack a subdivision or an APN.** `estimateArv` falls back to a lat/lon box when
-  `SUBNAME` is missing (`:99-104`) and stores an explicit `no-apn`/`no-parcel`/`thin` status
-  (`:92,94,105`) so the admin sees WHY a deal has no value, instead of a silent blank.
-- **Confidence must degrade honestly.** `high` needs ≥6 comps AND spread ≤0.35; otherwise `medium`/`low`
-  (`:72`). A 3-comp estimate is `low` and should be shown as such, never as a firm number.
+  `SUBNAME` is missing and stores an explicit `no-apn`/`no-parcel`/`thin` status
+ so the admin sees WHY a deal has no value, instead of a silent blank.
+- **Confidence must degrade honestly.** `high` needs ≥6 comps AND spread ≤0.35; otherwise `medium`/`low`. A 3-comp estimate is `low` and should be shown as such, never as a firm number.
 - **Bound the cron.** `runArvCompsPass` does a few deals per tick, highest deal-score first, re-checking
-  only deals older than a cooldown (`:111-124`) — a Worker can't comp thousands of parcels in one
+  only deals older than a cooldown — a Worker can't comp thousands of parcels in one
   invocation. Validated by the operator seeing an estimate + its comps in the deal dossier before any
   confirm; the pure `computeArv` is the seam a proof harness drives with fixture parcels.

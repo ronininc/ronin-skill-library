@@ -33,35 +33,37 @@ map** (each stage requires the prior artifact).
   whole request's movement through a lifecycle.
 - **`governed-operator-console`** gates discrete actions; **`append-only-audit-log`** stores the trail.
 
-## Reference implementation — exact source
-`~/Projects/Kingmaker/contracts/runtime-sovereignty.ts`:
-- **The classifier:** `classifyKingmakerRequest(input)` — `:309-352`. A list of boolean impact flags
-  (`touchesGovernance`, `touchesAudit`, `exposesRoninIp`, `exposesInternalArchitecture`,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`contracts/runtime-sovereignty.ts`:
+- **The classifier:** `classifyRequest(input)`. A list of boolean impact flags
+  (`touchesGovernance`, `touchesAudit`, `exposesOwnerIp`, `exposesInternalArchitecture`,
   `affectsCrossTenantData`, `affectsPrivacy`, `affectsRevenueModel`, `affectsVaultLaw`, `createsLiabilityRisk`)
-  → any hit ⇒ RED + `founderReviewRequired` + a plain reason listing the triggers (`:322-331`). Fabrication /
-  incubation ⇒ YELLOW (review before canonize/release) (`:333-342`). Else GREEN, delegated-autonomy
-  approvable (`:344-351`). Input/result shapes: `KingmakerClassificationInput`/`Result` `:118-145`.
+  → any hit ⇒ RED + `founderReviewRequired` + a plain reason listing the triggers. Fabrication /
+  incubation ⇒ YELLOW (review before canonize/release). Else GREEN, delegated-autonomy
+  approvable. Input/result shapes: `ClassificationInput`/`Result`.
 
-`~/Projects/Kingmaker/contracts/kingmaker-queue.ts`:
-- **Lane routing:** `selectKingmakerQueueLane(riskClass)` — `:60-64` (RED→founder table, YELLOW→review,
+`contracts/review-queue.ts`:
+- **Lane routing:** `selectReviewQueueLane(riskClass)` (RED→founder table, YELLOW→review,
   GREEN→autonomous).
-- **Dual status + estimate gate:** `publicStatusForRisk` `:66-70` (public sees "under review" / "founder
-  review pending" / "selected for build", NOT the internal status) and `estimateAllowedForRisk` `:72-74` (RED
+- **Dual status + estimate gate:** `publicStatusForRisk` (public sees "under review" / "founder
+  review pending" / "selected for build", NOT the internal status) and `estimateAllowedForRisk` (RED
   gets no public estimate).
-- **Create / guards / advance:** `createKingmakerQueueItem` `:76-115` (status = `AWAITING_FOUNDER_REVIEW` for
-  RED else `QUEUED`); `mayKingmakerMoveWithoutFounder` / `mustGoToFounderTable` `:117-123`;
-  `advanceKingmakerQueueItem` `:125-135` (only changes status + timestamp).
+- **Create / guards / advance:** `createReviewQueueItem` (status = `AWAITING_FOUNDER_REVIEW` for
+  RED else `QUEUED`); `mayMoveWithoutFounder` / `mustGoToFounderTable`;
+  `advanceReviewQueueItem` (only changes status + timestamp).
 
-`~/Projects/Kingmaker/contracts/lifecycle-transitions.ts` + `lifecycle-stage.ts`:
-- **"Nothing teleports":** `LIFECYCLE_TRANSITION_RULES` — `lifecycle-transitions.ts:13-24`. Each rule names a
+`contracts/lifecycle-transitions.ts` + `lifecycle-stage.ts`:
+- **"Nothing teleports":** `LIFECYCLE_TRANSITION_RULES` — `lifecycle-transitions.ts`. Each rule names a
   `from`/`to` and a `requiresReference` (e.g. `objectiveRef`, `queueRef`, `capabilityRef`, `vaultRef`) — you
   cannot reach BUILDING without a selected capability, or RELEASED without validation+registration.
-  `canTransitionLifecycle` `:26-29` (only `BLOCKED` is reachable from anywhere), `nextLifecycleStages` `:35-37`.
-- **Stage state + block/release predicates:** `lifecycle-stage.ts:40-74` — `isLifecycleBlocked`,
+  `canTransitionLifecycle` (only `BLOCKED` is reachable from anywhere), `nextLifecycleStages`.
+- **Stage state + block/release predicates:** `lifecycle-stage.ts` — `isLifecycleBlocked`,
   `canLifecycleRelease`, and the public/internal `LifecycleMessagePair`.
 - **Snapshot container:** `lifecycle-snapshot.ts` — one lifecycle's stage + the artifact refs, with
   `withLifecycleReference` / `withLifecycleStage` immutable updates.
-- **Engine wiring (glue):** `runtime/kingmaker-engine.ts:22-66` — `routeObjectiveThroughKingmaker` composes
+- **Engine wiring (glue):** `runtime/review-engine.ts` — `routeObjectiveThroughReview` composes
   create-item + the two founder predicates into an `{ok, founderReviewRequired, reasonPlain}` result.
 
 ## How to reapply
@@ -84,9 +86,9 @@ These are **pure types + pure functions, no I/O** — no persistence, routes, cr
 
 ## Gotchas (from the code)
 - **Escalation is the safe default.** The classifier returns RED on the FIRST impact flag and forbids
-  proceeding — err toward review, never toward autonomy (`runtime-sovereignty.ts:322-331`).
+  proceeding — err toward review, never toward autonomy (`runtime-sovereignty.ts`).
 - **RED gets no public estimate.** Don't leak a timeline for something that hasn't cleared owner review
-  (`kingmaker-queue.ts:72-74`).
+  (`review-queue.ts`).
 - **A stage without its artifact is a teleport — refuse it.** The whole point of `requiresReference` is that
   you cannot build without a selected capability or release without validation+registration.
 - **Public status ≠ internal status.** Keep the projection; the requester sees "under review", not your

@@ -28,23 +28,24 @@ Composes with: **d1-migration-recipes** (owns the schema/migrations; this owns t
 **commerce-spine** / **crm-build-standard** (the DB brain that serves the API), **website-build-standard**
 (the static host), and any studio/gallery skill that reads the dataset.
 
-## Reference implementation — exact source
-Repo: `~/Projects/clients/supercar-garage`.
-- **The build step** — `db/build.mjs` (34 lines): imports the source array (`db/build.mjs:6`); writes the
-  browser bundle `window.DATA = ${JSON.stringify(...)}` to `public/js/…js` (`:15-18`); generates the seed
-  by mapping each record to an `INSERT`, with SQL-safe single-quote escaping via `q()` (`:21-25`), wrapped
-  in a leading `DELETE FROM` so re-seeding is idempotent (`:27-30`).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **The build step** — `db/build.mjs`: imports the source array (`db/build.mjs`); writes the
+  browser bundle `window.DATA = ${JSON.stringify(...)}` to `public/js/…js`; generates the seed
+  by mapping each record to an `INSERT`, with SQL-safe single-quote escaping via `q()`, wrapped
+  in a leading `DELETE FROM` so re-seeding is idempotent.
 - **The source of truth** — one module exports the array; the app and DB are always generated from it, so
-  they can't drift (`db/cars.mjs:1-16`; header states the rule).
+  they can't drift (`db/cars.mjs`; header states the rule).
 - **The schema** — JSON-in-a-column + a few scalar columns for cheap listing/ordering — `db/schema.sql`
   (`data TEXT` holds the full record; `id/name/…/sort` are the scalars). Same DDL is Postgres-valid.
-- **The Worker read path** — `readCars`/`readCar` `SELECT data` then `JSON.parse` — `src/worker.js:21-32`;
-  routes at `:39-49`; on any DB error it returns 503 **so the frontend can fall back** rather than 500ing
-  the page (`:50-53`). The D1→Postgres swap is those two function bodies only (`:8-9`).
+- **The Worker read path** — `readCars`/`readCar` `SELECT data` then `JSON.parse` — `src/worker.js`;
+  routes; on any DB error it returns 503 **so the frontend can fall back** rather than 500ing
+  the page. The D1→Postgres swap is those two function bodies only.
 - **The frontend fallback** — fetch `/api/…`, and on non-OK/throw/empty return `window.DATA` —
-  `public/js/app.js:15-21`.
+  `public/js/app.js`.
 - **The wiring that prevents drift** — npm scripts chain `build:data` before both `dev` and `deploy`, so
-  you can't ship a stale embed/seed — `package.json:8-12`.
+  you can't ship a stale embed/seed — `package.json`.
 
 ## How to reapply
 1. **Put the dataset in one module** and export it; add a header banner marking it the sole source of
@@ -60,13 +61,13 @@ Repo: `~/Projects/clients/supercar-garage`.
 
 ## Gotchas (from the code)
 - **Escape SQL strings** — double every single quote before interpolating into `INSERT` values, or one
-  apostrophe in the data breaks the whole seed (`build.mjs:21`).
+  apostrophe in the data breaks the whole seed (`build.mjs`).
 - **Regenerate or you drift** — the generated files are AUTO-GENERATED; edit the source module and re-run
-  `build:data`. The npm-script chaining (`package.json:8-12`) is what enforces this — replicate it.
+  `build:data`. The npm-script chaining (`package.json`) is what enforces this — replicate it.
 - **`DELETE FROM` before the `INSERT`s** so re-seeding is idempotent and never duplicates rows
-  (`build.mjs:29`).
+  (`build.mjs`).
 - **Return 503 (not 500) when the DB is missing/empty** so the frontend's fallback path triggers cleanly
-  instead of surfacing an error (`worker.js:50-53`).
+  instead of surfacing an error (`worker.js`).
 - **This is for hand-curated, small datasets** (a catalog/lineup/menu) — embedding the whole set in the
   page is the point (offline/static), but it does NOT scale to user-generated or large tables; use a real
   API-only path there.

@@ -33,30 +33,32 @@ It COMPLEMENTS, and does not replace: `append-only-audit-log` (event trail, no m
 / `prepaid-wallet-ledger` (invoices/wallets that can book a line here), `order-pnl-fund-gate-fulfillment` and
 `money-feed-health-monitor` (per-order P&L + the read-model dashboard over it).
 
-## Reference implementation (exact)
-- The line shape + basis vocabulary: `worker/station/ledger.ts:13` (`LedgerBasis`), `:15` (`LedgerLine`).
-- The canonical string the hash covers: `worker/station/ledger.ts:32` `canonical()`.
-- Append with idempotency + fork-proof head: `worker/station/ledger.ts:36` `appendLedger()` — dedup on
-  `(source, source_ref, kind)` (`:38`), then `INSERT OR IGNORE ... WHERE head = prevHash` (`:46-49`) retried
-  up to 6×; a lost race re-checks the idempotency key (`:55`).
-- Whole-chain verifier: `worker/station/ledger.ts:63` `verifyLedger()` → `{ok, lines, head, broken_at_seq}`.
-- Per-belt rollup: `worker/station/ledger.ts:74` `ledgerTotals()` (revenue/cost/net/lines by belt).
-- Append-only at the SQL level: `migrations/0150_ronin_station.sql:145` table, `:164-167`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- The line shape + basis vocabulary: `worker/station/ledger.ts` (`LedgerBasis`), (`LedgerLine`).
+- The canonical string the hash covers: `worker/station/ledger.ts` `canonical()`.
+- Append with idempotency + fork-proof head: `worker/station/ledger.ts` `appendLedger()` — dedup on
+  `(source, source_ref, kind)`, then `INSERT OR IGNORE ... WHERE head = prevHash` retried
+  up to 6×; a lost race re-checks the idempotency key.
+- Whole-chain verifier: `worker/station/ledger.ts` `verifyLedger()` → `{ok, lines, head, broken_at_seq}`.
+- Per-belt rollup: `worker/station/ledger.ts` `ledgerTotals()` (revenue/cost/net/lines by belt).
+- Append-only at the SQL level: `migrations/0150_station.sql` table,
   `BEFORE UPDATE`/`BEFORE DELETE` triggers that `RAISE(ABORT, 'station_ledger is append-only')`.
-- A REAL revenue line, booked only on a settled order (+ a refund REVERSAL): `worker/station/asset-packs.ts:460`
-  (`basis:'payment_received'`, gated on `status IN (paid,...) AND funded=1`) and `:467` (`basis:'reversal'`,
+- A REAL revenue line, booked only on a settled order (+ a refund REVERSAL): `worker/station/asset-packs.ts`
+  (`basis:'payment_received'`, gated on `status IN (paid,...) AND funded=1`) and (`basis:'reversal'`,
   negative amount referencing the original).
 - A REAL metered-cost line that accrues sub-cent and books whole cents via compare-and-set:
-  `worker/station/jev.ts:192` `meterJev()` (idempotent on a cent-range `source_ref`), and
-  `worker/station/asset-packs.ts:306` `bookMakeCost()` (Workers-AI + Images list price, rounded UP, one line
+  `worker/station/jev.ts` `meterJev()` (idempotent on a cent-range `source_ref`), and
+  `worker/station/asset-packs.ts` `bookMakeCost()` (Workers-AI + Images list price, rounded UP, one line
   per paid service per make).
-- The "paper never enters the ledger" boundary: `worker/station/copy-desk.ts:15` (paper P&L lives in
+- The "paper never enters the ledger" boundary: `worker/station/copy-desk.ts` (paper P&L lives in
   `copy_paper_trades`, NOT `station_ledger`); the only real line that belt emits is Jev's metered cost.
 
 ## How to reapply
 1. **Schema.** `station_ledger(seq INTEGER PK AUTOINCREMENT, id, at, belt_id, item_id, kind, amount_cents,
    currency, basis, source, source_ref, memo, actor, prev_hash, hash)` + the two append-only triggers. Index on
-   `(belt_id, seq)`. (`migrations/0150_ronin_station.sql:145`.) `seq` orders the chain; `id` is a public handle.
+   `(belt_id, seq)`. (`migrations/0150_station.sql`.) `seq` orders the chain; `id` is a public handle.
 2. **Append through ONE helper.** `appendLedger(env, line)`:
    - reject a non-integer or zero amount;
    - dedup on `(source, source_ref, kind)` → return the existing line (idempotent, not an error);
@@ -72,9 +74,9 @@ It COMPLEMENTS, and does not replace: `append-only-audit-log` (event trail, no m
 4. **Sub-cent costs: accrue in nanos, book whole cents once.** Keep a per-source meter in nano-units; when the
    floored whole-cent total exceeds what's booked, claim the cent range `[booked, due)` with a compare-and-set
    UPDATE, then append one line with `source_ref = '<key>:cents:<booked>-<due>'` — two writers can never book
-   the same cents (`jev.ts:197-213`).
+   the same cents (`jev.ts`).
 5. **Verify + surface.** `verifyLedger()` recomputes the chain and names the first bad `seq`; a health check
-   should raise an error when `ok:false` (see `worker/station/shift.ts:152`). `ledgerTotals()` gives per-engine
+   should raise an error when `ok:false` (see `worker/station/shift.ts`). `ledgerTotals()` gives per-engine
    revenue/cost/net for a dashboard.
 
 ## Gotchas (from the code)
@@ -88,5 +90,5 @@ It COMPLEMENTS, and does not replace: `append-only-audit-log` (event trail, no m
   a service was cheaper than it was; the memo states the list price and that a free allocation may cover it.
 - **Keep `cloudflare:workers` out of this file** — `ledger.ts` imports only types + `hub` + `http`, so the
   commerce/store bundles that book revenue through it stay bundle-safe.
-- **Validated** by `verifyLedger()` in the machine-health check (`shift.ts:152` raises on a broken chain) and
+- **Validated** by `verifyLedger()` in the machine-health check (`shift.ts` raises on a broken chain) and
   by the per-belt proofs that assert a revenue line appears only after a funded order.

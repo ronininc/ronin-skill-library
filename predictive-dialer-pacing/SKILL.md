@@ -28,17 +28,19 @@ answer and must stay legal.
   (originates the recommended count), `local-presence-did-pool` (from-numbers), `attack-list-priority-queue`
   (chooses which leads; this chooses how many lines). Per-dial gating still runs for every single call.
 
-## Reference implementation (exact source)
-- Pacing algorithm + rollup: `/Users/robbiebrown/Projects/case-plug/src/pacer.js` (whole, 68 lines).
-  - Constants `MIN_SAMPLE=20`, `MAX_LINES_PER_AGENT=3`: `pacer.js:16-17`.
-  - Safety ladder in `computePacing`: `pacer.js:25-51` (0 agents `:32`, preview/power 1:1 `:37`, warmup `:40`,
-    throttle at ceiling `:43`, proven-safe over-dial `free/answerRate` capped `:46-50`).
-  - `rollup(rows)` → `{answerRate, abandonRate, sample}` from newest-first status window: `pacer.js:54-68`.
-- The rolling abandonment-ceiling GATE (inside the single dial gate): `/Users/robbiebrown/Projects/case-plug/src/dialer.js:66-75`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Pacing algorithm + rollup: `src/pacer.js`.
+  - Constants `MIN_SAMPLE=20`, `MAX_LINES_PER_AGENT=3`: `pacer.js`.
+  - Safety ladder in `computePacing`: `pacer.js` (0 agents, preview/power 1:1, warmup,
+    throttle at ceiling, proven-safe over-dial `free/answerRate` capped).
+  - `rollup(rows)` → `{answerRate, abandonRate, sample}` from newest-first status window: `pacer.js`.
+- The rolling abandonment-ceiling GATE (inside the single dial gate): `src/dialer.js`
   (`SUM(abandoned)/SUM(connected) >= ceiling` over the last 200 calls, enforced once `conn >= 20`).
-- Wired recommendation endpoint (`GET /call/pacing`, feeds the wallboard): `src/calls.js:160-176`.
+- Wired recommendation endpoint (`GET /call/pacing`, feeds the wallboard): `src/calls.js`.
 - Schema: `campaigns.dialing_mode CHECK IN ('preview','power','predictive')` + `abandon_ceiling REAL DEFAULT 0.03`
-  `schema.sql:222-228`; `calls.status` includes `abandoned`/`machine` `schema.sql:233`.
+  `schema.sql`; `calls.status` includes `abandoned`/`machine` `schema.sql`.
 
 ## How to reapply
 1. **Keep the pacer PURE** (`computePacing(inputs) -> {dial, throttled, reason}`) and deterministic — no DB, no

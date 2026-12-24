@@ -2,7 +2,7 @@
 
 The static site (from `website-build-standard`) stays a static site. Commerce-spine adds a **companion
 Worker + D1 node** it talks to over `/api/*`. Ships on every business site — empty-ready even for a
-brochure, so there's never a retrofit. Template: `slik-team-board/worker` + `pineapple-disposables/worker`.
+brochure, so there's never a retrofit. Template: a crew-portal build's `worker` + a wholesale-store build's `worker`.
 
 ## 1. Layout (per site)
 
@@ -17,7 +17,7 @@ brochure, so there's never a retrofit. Template: `slik-team-board/worker` + `pin
     └── lib/              # clover.js, stripe.js, orders.js, refunds.js, crm.js, money.js, db.js
 ```
 
-## 2. wrangler.jsonc (generalize the slik shape)
+## 2. wrangler.jsonc (generalize a crew-portal build shape)
 
 ```jsonc
 {

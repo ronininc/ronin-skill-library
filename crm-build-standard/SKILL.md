@@ -53,8 +53,8 @@ decides what's unlocked, and apps above the tier show as locked ("Upgrade to unl
 is built in. This is how a client picks a **plan**, not a checklist.
 
 - **Tier 1 · Good — "Core CRM":** records + pipeline + capture + auth + delivery (get paid) + the Daily Brief cockpit.
-- **Tier 2 · Better — "CRM + Growth + AI":** + lead engine, sales team + rep coaching, Studio content, Autopilot, the Solomon console + autonomous **Solomon Pipeline**, and governed intelligence (scoring/forecast/assist).
-- **Tier 3 · Best — "Full Ronin OS":** + the Ops Map, Ronin Wholesale/Flipper/Dropshipping, Opportunity Markets, semantic search, and the governed power dialer.
+- **Tier 2 · Better — "CRM + Growth + AI":** + lead engine, sales team + rep coaching, Studio content, Autopilot, the operator console + autonomous **Autonomous Pipeline**, and governed intelligence (scoring/forecast/assist).
+- **Tier 3 · Best — "CRM OS":** + the Ops Map, optional wholesale, resale and dropshipping modules, Opportunity Markets, semantic search, and the governed power dialer.
 
 The gate is a **proven runtime mechanism**, not a promise: `app_store.min_tier` + `instance_config.tier`
 + `applyTier()` in `worker/app-store.ts`, enforced on install and in the sidebar, proven by
@@ -84,11 +84,11 @@ When the operator says **"use our CRM + website + Owner.com skills and build thi
 that runs the three-skill chain end to end, in order, from the client's REAL data:
 
 > **Reproduction model — clone the OS, don't regenerate it.** The sellable product is the
-> full **Ronin OS** (77 worker modules, 72+ migrations, the admin SPA, the `/m` PWA, cron
+> full **CRM OS** (77 worker modules, 72+ migrations, the admin SPA, the `/m` PWA, cron
 > autopilot, MCP servers) — it is reproduced by **cloning the maintained template
-> (`~/Projects/ronininc-site`, whose `main` IS what's deployed) and parameterizing it per
+> (`your CRM template`, whose `main` IS what's deployed) and parameterizing it per
 > client**, NOT by regenerating from references. The complete turnkey runbook — the de-brand
-> checklist (every "Ronin" literal → a client variable), the theme-token reskin that makes
+> checklist (every "the operator" literal → a client variable), the theme-token reskin that makes
 > the CRM match the client's site, the plug-in-keys/secrets surface (inert-until-keyed), the
 > deploy path + the remote-D1 `7403` scoped-token fix, the tier gate, and the **37-app
 > manifest → tier** — is **`references/turnkey-reproduction.md`**. Regenerating from
@@ -103,14 +103,14 @@ that runs the three-skill chain end to end, in order, from the client's REAL dat
    placeholder a real business's facts. Pair with `anthropic-skills:site-media-fetch` to
    harvest their real photos/video, and `anthropic-skills:spanish-regional-localization`
    for bilingual copy. This is the "Owner.com skill" step — it makes the build start from
-   truth, exactly like Pineapple started from real Clover catalog data.
+   truth, exactly like a wholesale-store build started from real Clover catalog data.
 2. **The site — `anthropic-skills:website-build-standard`.** Build the client-facing site
    from those verified facts + real media (immersive centerpiece, cinematic hero, SVG
    logo, payment-ready shop, inquiry routing — the house defaults). For a sports team use
    `sports-website-standard`; for a restaurant/service business its vertical variant.
 3. **The CRM brain — THIS skill.** For the **full OS (turnkey product): CLONE the template**
    (`references/turnkey-reproduction.md`) — copy `worker/` + `migrations/` + `public/admin/`
-   + `/m` + `wrangler.jsonc` from `ronininc-site`, run the de-brand checklist, apply the
+   + `/m` + `wrangler.jsonc` from the reference CRM, run the de-brand checklist, apply the
    theme-token reskin from step 2's palette, and set the sold tier. For a **bespoke mini-CRM**
    instead: provision a fresh D1 node (`commerce-spine`), gate it (`cf-identity`), wire capture
    + API (`cf-forms` + `cf-functions`), and seed the record model from `starter-schema.sql`.
@@ -119,7 +119,7 @@ that runs the three-skill chain end to end, in order, from the client's REAL dat
 4. **Ship & verify — `cf-deploy`.** Preview → remote D1 + additive migrations → go live,
    operator-approved. Verify by a live record round-trip AND that **login is unchanged**
    (bracket every deploy: user-count before/after, `auth.js`/`SESSION_SECRET` untouched,
-   a live login probe returns a clean 401 for bad creds — the Pineapple launch is the
+   a live login probe returns a clean 401 for bad creds — a wholesale-store build launch is the
    worked example).
 
 The output is one coherent client build — a real site backed by a sovereign CRM, from the
@@ -139,7 +139,7 @@ client's own verified data, on the free tier, with their login never disturbed. 
 | **Ship it** | `cf-deploy` | Client-viewable preview, remote D1 + migrations, go-live on a real URL (operator-approved). |
 | **Intelligence (optional)** | `references/intelligence/` | Sovereign, explainable **scoring** (lead-conversion / churn / reorder) + **forecasting** — pure-JS, **zero egress, zero neurons (free-tier stars)**; **governed LLM assist** (never auto-sends) — Workers AI, free within 10k neurons/day, cache + on-demand; **semantic** search/dedup/recommend — Vectorize (`semantic.mjs`, **Paid**) *or* the free path (`semantic-d1-free.mjs`, embeddings-in-D1 + in-Worker cosine). **42 proof assertions**. |
 | **Outreach (optional)** | `references/power-dialer.md` | A compliance-first, live-agent **power dialer** inside the CRM (DNC/TCPA/consent gated, AMD auto-advance, browser softphone). |
-| **Workforce productivity (optional)** | `references/workforce-productivity.md` | The admin's real-time **"who's working, who's not"** dataset — active/idle/offline, weighted score, per-active-hour rate, trend, team rollup. **Activity-derived from real CRM work, NOT surveillance.** Ships an append-only D1 ledger + a pure-JS Worker endpoint + the shared view panel (same core as Solomon's dashboard). Free-tier: tiny rows, zero neurons. |
+| **Workforce productivity (optional)** | `references/workforce-productivity.md` | The admin's real-time **"who's working, who's not"** dataset — active/idle/offline, weighted score, per-active-hour rate, trend, team rollup. **Activity-derived from real CRM work, NOT surveillance.** Ships an append-only D1 ledger + a pure-JS Worker endpoint + the shared view panel (same core as the assistant's dashboard). Free-tier: tiny rows, zero neurons. |
 | **Custom fields (vertical-agnostic)** | `custom-fields-engine` | An admin DEFINES extra fields (label/type/options per entity); staff SET values per record — so a dentist vs salon vs contractor differ only in config rows + data, **never in schema code**. The mechanism that lets the ONE build serve any vertical at runtime, no per-client migration. |
 | **Data lifecycle & sustainability** | `logical-backup-ndjson-r2` + `r2-upload-budget-guard` + `export-before-delete-reclaim` + `sovereign-store-zip-writer` | **The layer shallow CRMs skip.** Gzip-NDJSON backups → private R2 with keep-N retention + a documented restore; an account-wide R2 budget guard that REFUSES writes past ~9 GB (never a silent overage) + a live usage readout; export-before-delete reclaim (build the ZIP archive before any purge); a dependency-free STORE zip writer. Keeps a free-tier CRM bounded and recoverable by construction. |
 | **Notion substrate (alternative)** | `notion-intake-crm-cloner` | When the client wants to own the CRM in their **own Notion workspace** (lead-driven service firms) instead of a Cloudflare node. |
@@ -160,7 +160,7 @@ the bar a CRM is measured against before it ships:
 
 **Stop-doing — the tells of a trash CRM:** vertical hardcoded into schema; no auth/clearance/CSRF; blind
 delete with no backup/export; unbounded R2 with no budget awareness; a shared bucket/DB across tenants;
-plaintext PII at rest; card-grid slop UI. If any of these are true, it isn't a full Ronin CRM yet.
+plaintext PII at rest; card-grid slop UI. If any of these are true, it isn't a full the CRM yet.
 
 ## The customization surface (this is the only part that differs per client)
 
@@ -217,7 +217,7 @@ Everything above is reused. You tailor **four things** (see `references/customiz
 
 ## References
 
-- `references/turnkey-reproduction.md` — **read this to reproduce the full Ronin OS for a client** — the clone-and-parameterize model, the canonical template (`ronininc-site`, `main` = deployed), the de-brand checklist, the theme-token reskin, the plug-in-keys/secrets surface, the deploy path + `7403` fix, the tier gate, the 37-app → tier manifest, and the honest turnkey gaps.
+- `references/turnkey-reproduction.md` — **read this to reproduce the full CRM OS for a client** — the clone-and-parameterize model, the canonical template (the reference CRM, `main` = deployed), the de-brand checklist, the theme-token reskin, the plug-in-keys/secrets surface, the deploy path + `7403` fix, the tier gate, the 37-app → tier manifest, and the honest turnkey gaps.
 - `references/tiers.md` — **the good/better/best packaging** — the three sellable tiers, the proven runtime gate (`app_store.min_tier` + `instance_config.tier` + `applyTier`), and the one-command tiered provision.
 - `references/free-tier-playbook.md` — **read first when the client is on free** — the grounded limits + the ten master moves that keep a CRM on the free plan.
 - `references/feature-catalog.md` — every reusable CRM feature profiled, de-conflicted (pick-one conflict groups + additive set), each with its free-tier cost and where it's proven.
@@ -226,4 +226,4 @@ Everything above is reused. You tailor **four things** (see `references/customiz
 - `references/starter-schema.sql` — a generic, customizable CRM schema (contacts / pipeline / deals / activities / tags / media).
 - `references/intelligence/` — the sovereign ML layer: `score` / `forecast` (pure-JS), `assist` (governed Workers AI), `semantic` (Vectorize, Paid) + `semantic-d1-free` (free fallback), `train`, and proofs (`npm test` → 42 assertions).
 - `references/power-dialer.md` — the governed in-CRM power dialer spec.
-- `references/workforce-productivity.md` — the admin's real-time workforce dataset (D1 ledger + Worker endpoint + shared panel); `references/workforce-compute.mjs` (pure engine) + `references/workforce-panel.mjs` (framework-neutral view, same core as Solomon's dashboard).
+- `references/workforce-productivity.md` — the admin's real-time workforce dataset (D1 ledger + Worker endpoint + shared panel); `references/workforce-compute.mjs` (pure engine) + `references/workforce-panel.mjs` (framework-neutral view, same core as the assistant's dashboard).

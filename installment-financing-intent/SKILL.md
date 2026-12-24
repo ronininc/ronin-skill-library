@@ -30,7 +30,9 @@ let you buy materials before collected funds cover COGS), and `shopify-order-bri
 (which actually charges the installments). This skill owns **eligibility + schedule recording only** — no
 charging, no ledger of collected installments.
 
-## Reference implementation (ronininc)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Confirmed read:
 - Migration `0050_store_financing.sql`:
   - `store_settings.financing_enabled` (default 1), `financing_max_months` (default 2 — "0% up to 2 months"),
@@ -39,21 +41,21 @@ Confirmed read:
     `installment_cents` (default 0).
   - Header comment states the boundaries: "Actual installment CHARGING runs on the payment rail … this
     records intent + schedule. The fund gate still holds."
-- `worker/commerce.ts` L235-245 — inside `publicCreateOrder`, after `reconcileOrderFinance`:
+- `worker/commerce.ts` — inside `publicCreateOrder`, after `reconcileOrderFinance`:
   - only if the request opted in (`payment_plan === 'installments'`);
   - read `financing_enabled/financing_max_months/financing_min_cents` from `store_settings`;
   - eligibility: `financing_enabled && total_cents >= financing_min_cents`;
   - `months = clamp(round(requested), 2 .. financing_max_months)`; `per = ceil(total_cents / months)`;
   - `UPDATE store_orders SET payment_plan='installments', installments=?, installment_cents=?`;
   - return `plan = { months, installment_cents: per }` (or `null` when ineligible / not requested).
-- Surfaced read-only in `worker/fulfillment.ts` L206 — `storeFeed`'s recent-orders select includes
+- Surfaced read-only in `worker/fulfillment.ts` — `storeFeed`'s recent-orders select includes
   `payment_plan` so the money feed shows which orders are on a plan.
 
 ## How to reapply it
 1. **Schema.** Apply `0050`: the three `store_settings` financing columns + the three `store_orders` plan
    columns. Set `financing_min_cents` / `financing_max_months` to the client's policy.
 2. **Storefront opt-in.** The checkout sends `payment_plan:'installments'` and an `installments` count.
-   Inline the L235-245 block into commerce-spine's `publicCreateOrder` (after the P&L reconcile).
+   Inline the block into commerce-spine's `publicCreateOrder` (after the P&L reconcile).
 3. **Clamp + compute server-side.** Never trust the client's month count or per-payment amount: clamp
    `months` to `2..financing_max_months`, and compute `per = ceil(total/months)` on the server.
 4. **Connect the rail for real charging.** The plan is intent only. Wire Shop Pay Installments / Klarna

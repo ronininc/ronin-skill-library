@@ -31,8 +31,10 @@ onto), `google-oauth-connector` (Drive holds the media bytes — reuse its `getG
 `white-label-branding` (skin the admin panel), `pluggable-draft-brain` (optional AI captions), and
 `pluggable-publisher-backend` (optional: swap native delivery for a self-hosted OpenPost instance).
 
-## Reference implementation (ronininc-site — OPEN these, they are the source of truth)
-- **`worker/content-studio.ts:1-599`** — the whole native engine:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **`worker/content-studio.ts`** — the whole native engine:
   - Scheduling math: `localParts` (85-92), `zonedTimestamp` (94-105), `resolveSchedule` (112-122),
     `nextOpenSlot` (124-138) — one post per local day, DST-safe.
   - Read/write API: `contentDashboard` (157-189), `saveContentSettings` (191-204),
@@ -49,13 +51,13 @@ onto), `google-oauth-connector` (Drive holds the media bytes — reuse its `getG
 - **`migrations/0019_content_studio.sql`** — `content_settings` (single 'default' row),
   `content_items` (the queue + opaque `public_token`), `content_publications` (per-platform ledger,
   `UNIQUE(content_id,provider)`), plus the two indexes.
-- **`worker/index.ts:82-89`** — the public opaque media route (`/api/content/media/<token>`,
+- **`worker/index.ts`** — the public opaque media route (`/api/content/media/<token>`,
   GET/HEAD only, no session).
-- **`worker/index.ts:190-198`** — cron wiring: `runScheduledContentPublishing(env)` inside the
+- **`worker/index.ts`** — cron wiring: `runScheduledContentPublishing(env)` inside the
   `scheduled()` handler, wrapped in `.catch()` so a provider outage can't abort other cron tasks.
-- **`worker/admin.ts:304-310`** — the gated admin routes (`content`, `content/settings`,
+- **`worker/admin.ts`** — the gated admin routes (`content`, `content/settings`,
   `content/upload`, `content/schedule`, `content/item`).
-- **`public/admin/admin.js:2106-2525`** — the admin UI (calendar, composer, per-item status).
+- **`public/admin/admin.js`** — the admin UI (calendar, composer, per-item status).
 
 ## How to reapply it into a client CRM build
 1. **Migration.** Copy `0019_content_studio.sql` (renumber to your project). It seeds one
@@ -63,22 +65,22 @@ onto), `google-oauth-connector` (Drive holds the media bytes — reuse its `getG
    client until platforms are connected). `content_publications` is `UNIQUE(content_id,provider)`
    so each platform has exactly one ledger row per item.
 2. **Handlers.** Drop in `content-studio.ts`. It imports `getGoogleAccessToken` from the
-   google-oauth-connector skill's module — wire that first. Trim `PLATFORMS` (line 14) to only the
+   google-oauth-connector skill's module — wire that first. Trim `PLATFORMS` to only the
    channels the client will actually use; each platform's publisher is self-contained, so deleting
    one is safe.
-3. **Routes.** Add the gated admin routes (`admin.ts:304-310` pattern, behind your `requireStaff`
-   gate) AND the **public** media route (`index.ts:82-89`) OUTSIDE the admin gate — platforms fetch
+3. **Routes.** Add the gated admin routes (`admin.ts` pattern, behind your `requireStaff`
+   gate) AND the **public** media route (`index.ts`) OUTSIDE the admin gate — platforms fetch
    it unauthenticated.
 4. **Cron.** Ensure a cron trigger exists (`wrangler.jsonc` `triggers.crons`, e.g. `*/5 * * * *`)
    and call `runScheduledContentPublishing(env)` from `scheduled()`, `.catch()`-guarded
-   (`index.ts:190-198`). It is bounded to **3 items × 8 publications per tick** — the next tick
+   (`index.ts`). It is bounded to **3 items × 8 publications per tick** — the next tick
    picks up the rest, keeping CPU well inside limits.
 5. **Secrets (per platform, all optional — a platform simply stays "not connected" without them):**
    `INSTAGRAM_ACCESS_TOKEN`+`INSTAGRAM_BUSINESS_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN`+`FACEBOOK_PAGE_ID`,
    `X_USER_ACCESS_TOKEN`, `LINKEDIN_ACCESS_TOKEN`+`LINKEDIN_AUTHOR_URN`, `TIKTOK_ACCESS_TOKEN`;
    YouTube reuses the Google connection's `youtube.upload` scope. Optional `META_GRAPH_VERSION`,
    `LINKEDIN_API_VERSION`. `connectionStatus` (145-155) reports connected/not per platform to the UI.
-6. **UI (optional).** Port `admin.js:2106-2525` or rebuild against the same endpoints; brand it with
+6. **UI (optional).** Port `admin.js` or rebuild against the same endpoints; brand it with
    `white-label-branding`.
 7. **AI captions (optional net-new wiring).** In the reference, captions are typed by the operator —
    there is NO brain call in `content-studio.ts`. To offer drafted captions, call

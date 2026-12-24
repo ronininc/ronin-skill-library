@@ -23,7 +23,7 @@ attempts) are exactly the feature store these models read.
   bases. An agent always sees *why*.
 - **Governed.** `assist.mjs` NEVER sends, posts, or writes. Drafts/extractions
   come back `requiresApproval: true`; sending is a separate human-approved action
-  (Solomon propose→confirm→act). The proof pins this.
+  (the assistant propose→confirm→act). The proof pins this.
 - **Sovereign-first.** Prefer `score`/`forecast` (no egress). The two edge-model
   modules stay on Cloudflare's network; for a fully-offline build, skip them.
 - **Honest weakness.** `train.mjs` warns when held-out AUC < 0.65 — a weak signal
@@ -33,11 +33,11 @@ attempts) are exactly the feature store these models read.
 
 | Client | Fit | Guardrail |
 |---|---|---|
-| **case-plug** (PI leads) | lead-conversion **score** + attorney-match **semantic** + inbound **classify** | scoring PRIORITIZES; it must not be the sole basis for denying anyone service |
-| **pineapple** (wholesale/retail) | reorder **forecast** + hot-set ranker + member-churn **score** + product **recommend** | — |
-| **slik** (crew portal) | job-cost/duration **forecast** + note **summarize/extract** | — |
-| **wavelygth** (investor portal) | **assist** summaries + anomaly flags on valuations only | ⛔ **NO personalized investment predictions/advice** — non-advisory analytics only |
-| **oro-talent** (minors) | at most **safety** classification, consented | ⛔ **No ML on children's message content** without an explicit, separate safeguarding + consent review; message bodies are E2E-encrypted at rest |
+| **lead marketplace** (PI leads) | lead-conversion **score** + attorney-match **semantic** + inbound **classify** | scoring PRIORITIZES; it must not be the sole basis for denying anyone service |
+| **wholesale store** (wholesale/retail) | reorder **forecast** + hot-set ranker + member-churn **score** + product **recommend** | — |
+| **crew portal** (crew portal) | job-cost/duration **forecast** + note **summarize/extract** | — |
+| **investor portal** (investor portal) | **assist** summaries + anomaly flags on valuations only | ⛔ **NO personalized investment predictions/advice** — non-advisory analytics only |
+| **talent roster** (minors) | at most **safety** classification, consented | ⛔ **No ML on children's message content** without an explicit, separate safeguarding + consent review; message bodies are E2E-encrypted at rest |
 
 ## Wiring (Worker)
 

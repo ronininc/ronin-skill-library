@@ -19,7 +19,7 @@ description: >-
 
 ## What this is
 
-The last-mile media piece of the Orosolu build pipeline. Our lead engines find a
+The last-mile media piece of the house build pipeline. Our lead engines find a
 shop and its socials; the site builder needs **real footage** in the hero and
 gallery slots instead of hotlinked or placeholder media. This skill wraps
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) — the leading open-source downloader —
@@ -145,7 +145,7 @@ yt-dlp --cookies cookies.txt  "URL"
 
 Practical routing: **public YouTube + most public FB/IG video → runs fine in the
 cloud sandbox.** Login-gated IG/TikTok/FB → run yt-dlp **on the operator's own
-computer** where he's signed in (`--cookies-from-browser`), or hand over a
+computer** where they're signed in (`--cookies-from-browser`), or hand over a
 `cookies.txt`. If a clip stays blocked, don't fight it — mark that slot
 `CLIENT-UPLOAD` and move on.
 

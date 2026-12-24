@@ -39,45 +39,47 @@ re-source here), **media-generation-dispatch** (this builds the scene an engine 
 **webgpu-image-finish-pass** (grade the rendered frame), **offline-osm-basemap-map** (the flat 2D map
 alternative when no 3D scene is wanted).
 
-## Reference implementation (TSS-own)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `server/src/runtime/geospatial-scene-adapter.ts` — a pure module (GeoJSON in, scene data out, no I/O,
 no clock; the whole point is that it's deterministically testable with fixtures):
 
 - **Local equirectangular projection to a metric scene ground** — the load-bearing seam:
-  - `referenceOrigin(pairs)` `:144-156` — the projection reference is the collection's own bbox CENTER
+  - `referenceOrigin(pairs)` — the projection reference is the collection's own bbox CENTER
     (scene centered on the evidence, not the globe origin); longitude is resolved in circular space so a
     collection straddling the antimeridian measures as its true narrow span.
-  - `wrappedLonDelta(lon, ref)` `:130-135` — shortest signed angular delta, wrapped to (-180,180], so
+  - `wrappedLonDelta(lon, ref)` — shortest signed angular delta, wrapped to (-180,180], so
     ±179°-adjacent features don't balloon to a ~358° span (bit-identical to plain subtraction elsewhere).
-  - `projectToSceneGround(lon, lat, origin)` `:164-169` — `[lon,lat] → [x,y]` with longitude scaled by
+  - `projectToSceneGround(lon, lat, origin)` — `[lon,lat] → [x,y]` with longitude scaled by
     `cos(reference latitude)` so scene units-per-real-distance match on both axes near the reference. No
     projection library, no network — a pure function of the input, accurate at sub-continental bbox scale.
-  - `flattenLonLatPairs(coords)` `:108-112` — recursively pulls `[lon,lat]` pairs out of ANY GeoJSON
+  - `flattenLonLatPairs(coords)` — recursively pulls `[lon,lat]` pairs out of ANY GeoJSON
     geometry (Point/Line/Polygon/Multi*), dropping malformed/out-of-range pairs (never guessed).
-- **Fit-to-view (or real-metre) scaling** — `cityFromLayers(layers, opts)` `:541-625`: projects the UNION of
+- **Fit-to-view (or real-metre) scaling** — `cityFromLayers(layers, opts)`: projects the UNION of
   building + road coords, finds the real half-extent, and picks ONE `unitsPerMeter =
   TARGET_HALF_FOOTPRINT / halfExtent` (or `1` in `realMetres` mode for co-registration with real-metre
   tiles) that governs footprint size, height, AND road width together — so proportions stay faithful and
   the scene auto-frames. Keeps every footprint ring and road vertex (fit-to-view bounds the VIEW, not the
   data). `originLonLat` forces a shared origin so several layers co-register.
 - **Extrude to grounded massing**:
-  - `sceneObjectsFromBuildings(collection)` `:380-432` — one axis-aligned BOX per building (bbox +
+  - `sceneObjectsFromBuildings(collection)` — one axis-aligned BOX per building (bbox +
     height), `position.z = halfHeight` so the base sits on `z=0` even after a clamped height (a clamped
     tower stays grounded, never floats/sinks). Fit-to-view scale + `WORKER_MIN/MAX` clamps bound the output.
   - `cityFromLayers` (above) keeps the **full footprint polygon** per building for a true-silhouette
     extrude, plus roads as ground ribbons `widthUnits` by class, under the one shared projection.
-- **Honest PBR façade material** — `buildingMaterial(class, heightM, measured)` `:464-481`: OSM building
+- **Honest PBR façade material** — `buildingMaterial(class, heightM, measured)`: OSM building
   class + height → glass/concrete/brick/metal/stone (`color`+`metallic`+`roughness`); a tall building reads
   as glass regardless of tag; an ESTIMATED height is pulled 18% toward neutral grey + slightly more matte —
-  an honest "we inferred this one" cue that keeps the material family recognisable. Class regexes `:456-459`.
-- **Camera dolly path** — `cameraPathFromCity(city, samples)` `:779-792`: pick the LONGEST road polyline and
+  an honest "we inferred this one" cue that keeps the material family recognisable. Class regexes.
+- **Camera dolly path** — `cameraPathFromCity(city, samples)`: pick the LONGEST road polyline and
   arc-length-resample it to N points — a ready camera track down the main street.
-- **Budget guards** (bound one scene) — `subsampleVertices` `:173-178` (even subsample of a long route,
-  keeping endpoints), `normalizeMaxVerticesPerLine` `:79-84` (clamps a hostile per-line cap; the NaN/Infinity
-  fix), `MAX_OBJECTS_PER_COLLECTION` `:67`.
+- **Budget guards** (bound one scene) — `subsampleVertices` (even subsample of a long route,
+  keeping endpoints), `normalizeMaxVerticesPerLine` (clamps a hostile per-line cap; the NaN/Infinity
+  fix), `MAX_OBJECTS_PER_COLLECTION`.
 - **Deterministic library-asset placement (optional upgrade)** — `server/src/runtime/render-asset-placement.ts`:
-  `assignBuildingAssets(city)` `:82` stamps a real `.glb` onto each footprint chosen by a stable FNV-1a hash
-  of the building identity (`hashString` `:19-24`), with an HONEST fallback to the prism when the library is
+  `assignBuildingAssets(city)` stamps a real `.glb` onto each footprint chosen by a stable FNV-1a hash
+  of the building identity (`hashString`), with an HONEST fallback to the prism when the library is
   empty — same city always maps to the same meshes (reproducible), never invents a mesh it doesn't have.
 
 ## How to reapply in a CLIENT build

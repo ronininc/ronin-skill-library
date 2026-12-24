@@ -6,7 +6,7 @@ description: Mod a PC game the operator owns, from the idea to working in the re
 # universal-modder (router)
 
 Vendored from [rehan-remade/universal-modder](https://github.com/rehan-remade/universal-modder) (MIT, see
-`VENDORED.md`). This file is Ronin-authored; every `skills/*/SKILL.md` under it is byte-for-byte upstream. Read the
+`VENDORED.md`). This file is a house-written router; every `skills/*/SKILL.md` under it is byte-for-byte upstream. Read the
 one that fits before working, and follow it.
 
 ## Which skill
@@ -49,7 +49,7 @@ uv tool install git+https://github.com/rehan-remade/universal-modder@6c02e77d908
 - fal needs `FAL_KEY` (the fal MCP server at `https://mcp.fal.ai/mcp`, or `um fal` over REST). For images without
   a key, `um comfy` uses a local ComfyUI server.
 
-## Solomon's governance on top
+## The assistant's governance on top
 
 The upstream rules stand, and these stay behind the operator's explicit go:
 - **Spend:** fal generations cost money. Say what will be generated and roughly what it costs before a batch.

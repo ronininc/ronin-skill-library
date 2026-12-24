@@ -34,24 +34,26 @@ without rewriting the operator's setup, or when a naive "stop all / start all" w
 operator had deliberately turned off. Compose with `daemon-fleet-switchboard` (it snapshots/restores that
 fleet) and `graduated-autonomy-tiers` (time-of-day master above the per-stage dials).
 
-## Reference implementation (exact)
-- STOP (snapshot THEN stop): `worker/station/shift.ts:70` `shiftStop()` — captures active campaigns, armed
-  daemons, lead-gen enabled into `snapshot`, then `stopRevenueWorkflow`, logs it (`:81-84`).
-- START (restore exactly the snapshot; refuse to override a foreign Stop): `worker/station/shift.ts:90`
-  `shiftStart()` — owner-over-any-Stop branch `:97`, the kill-switch refusal `:103` (`refused_kill_switch`),
-  the restore of the last shift Stop's snapshot `:109-124` (only known daemons, only paused→active campaigns).
-- Hands-free cron: `worker/station/shift-schedule.ts:42` `shiftScheduleTick()` — `dueAction()` from the local
-  hour `:34`, claim-once per `(day, action)` via `INSERT OR IGNORE` `:49`, re-claim a crashed press `:53`,
-  catch up a missed tick (the 08:05 fires if 08:00 was skipped). Ships OFF (`shift_auto=0`, `:45`).
-- PII-light reports: `redact()` masks email/phone/link `worker/station/shift.ts:30`; `dayReport('morning'|
-  'evening')` `:195` records a morning plan and grades the evening against it; `activity()` counts tasks/runs/
-  sends/replies/leads/money `:172`.
-- Machine health (one rolled-up `overall`): `worker/station/shift.ts:129` `machineHealth()` — per-daemon last
-  run, Google/sender state, the LEDGER CHAIN check (`verifyLedger`, `:152`), hub bound, review/blocked counts.
-- DST-exact local-day windows: `worker/station/shift.ts:45` `localDay()`; next local hour
-  `worker/station/intake-router.ts:24` `nextMorning()`.
-- Wiring: owner route `worker/admin.ts:441` (`shiftScheduleRoute`); cron `worker/index.ts:435`
-  (`station-shift-schedule`) + `:432` (`station-morning`); MCP for the assistant `worker/muse-mcp.ts`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- STOP (snapshot THEN stop): `worker/station/shift.ts` `shiftStop()` — captures active campaigns, armed
+  daemons, lead-gen enabled into `snapshot`, then `stopRevenueWorkflow`, logs it.
+- START (restore exactly the snapshot; refuse to override a foreign Stop): `worker/station/shift.ts`
+  `shiftStart()` — owner-over-any-Stop branch, the kill-switch refusal (`refused_kill_switch`),
+  the restore of the last shift Stop's snapshot (only known daemons, only paused→active campaigns).
+- Hands-free cron: `worker/station/shift-schedule.ts` `shiftScheduleTick()` — `dueAction()` from the local
+  hour, claim-once per `(day, action)` via `INSERT OR IGNORE`, re-claim a crashed press,
+  catch up a missed tick (the 08:05 fires if 08:00 was skipped). Ships OFF (`shift_auto=0`).
+- PII-light reports: `redact()` masks email/phone/link `worker/station/shift.ts`; `dayReport('morning'|
+  'evening')` records a morning plan and grades the evening against it; `activity()` counts tasks/runs/
+  sends/replies/leads/money.
+- Machine health (one rolled-up `overall`): `worker/station/shift.ts` `machineHealth()` — per-daemon last
+  run, Google/sender state, the LEDGER CHAIN check (`verifyLedger`), hub bound, review/blocked counts.
+- DST-exact local-day windows: `worker/station/shift.ts` `localDay()`; next local hour
+  `worker/station/intake-router.ts` `nextMorning()`.
+- Wiring: owner route `worker/admin.ts` (`shiftScheduleRoute`); cron `worker/index.ts`
+  (`station-shift-schedule`) + (`station-morning`); MCP for the assistant `worker/assistant-mcp.ts`
   (`shift_start`/`shift_stop`/`machine_health`/`day_report`). Migrations `0152_station_shift.sql`,
   `0154_station_shift_schedule.sql`.
 
@@ -79,7 +81,7 @@ fleet) and `graduated-autonomy-tiers` (time-of-day master above the per-stage di
 ## Gotchas (from the code)
 - **A naive daily stop/start silently rewrites your setup** — the raw kill switch's own Start arms EVERY safe
   daemon (even ones you turned off) and never resumes campaigns. The snapshot/restore exists precisely to avoid
-  that (`shift.ts:8-9`). Don't shortcut it to "stop all / start all".
+  that (`shift.ts`). Don't shortcut it to "stop all / start all".
 - **Local hours must be DST-exact.** Use `Intl.DateTimeFormat` round-tripping (`localDay`/`nextMorning`), not
   `getHours()` + a fixed offset, or the shift drifts an hour twice a year.
 - **The cron must never throw.** `shiftScheduleTick` wraps everything and returns `null` off-slot; a press that
@@ -89,4 +91,4 @@ fleet) and `graduated-autonomy-tiers` (time-of-day master above the per-stage di
 - **Machine health folds in the ledger chain check** (`verifyLedger`) — a broken money chain surfaces as an
   `error`-level health issue, which the readiness report then flags as `MACHINE_DOWN`.
 - **Validated** by commit "feat(station): hands-free daily shift — the cron presses STOP at 18:00 and START at
-  08:00 (#55)"; assert the refused-start-after-owner-Stop path and the once-per-day claim in a proof.
+  08:00"; assert the refused-start-after-owner-Stop path and the once-per-day claim in a proof.

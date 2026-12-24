@@ -34,30 +34,31 @@ punishing the people who help.
   owner's canon watermark.
 - A drawn/approved idea flows through **`risk-classified-review-queue`** to actually get built and released.
 
-## Reference implementation — exact source
-`~/Projects/Kingmaker/contracts/vault-registry.ts`:
-- **Contributed entry:** `createCustomerCreatedVaultEntry(input)` — `:108-145`. Sets `status:'UNDER_REVIEW'`,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`contracts/vault-registry.ts`:
+- **Contributed entry:** `createCustomerCreatedVaultEntry(input)`. Sets `status:'UNDER_REVIEW'`,
   `origin:'CUSTOMER_CREATED_USING_SOLOMON'`, and the invariant flags: `customerDataIncluded:false`,
-  `proprietaryToRonin:true`, `mayBeSoldAsStandaloneUpsell:false`, `noPriceIncreaseFromContribution:true`, plus
-  a `watermark` object carrying BOTH an owner watermark and the contributor's org name + a credit line
-  (`:131-138`).
-- **Price rule is a constant:** `canChargeAdditionalPriceForVaultContribution(entry): false` — `:147-149`
+  `proprietaryToOwner:true`, `mayBeSoldAsStandaloneUpsell:false`, `noPriceIncreaseFromContribution:true`, plus
+  a `watermark` object carrying BOTH an owner watermark and the contributor's org name + a credit line.
+- **Price rule is a constant:** `canChargeAdditionalPriceForVaultContribution(entry): false`
   (the type literally returns `false`).
-- **Watermark check + canon gate:** `hasRequiredWatermarks` — `:151-155` (owner mark present; a customer-origin
-  entry MUST carry the contributor mark); `canCanonizeVaultEntry` — `:157-165` refuses unless watermarks
+- **Watermark check + canon gate:** `hasRequiredWatermarks` (owner mark present; a customer-origin
+  entry MUST carry the contributor mark); `canCanonizeVaultEntry` refuses unless watermarks
   present AND `customerDataIncluded===false` AND proprietary AND not-standalone-upsell AND
   no-price-increase AND `approvedBy !== 'NOT_APPROVED'` AND status is VALIDATING/APPROVED.
 
-`~/Projects/Kingmaker/contracts/open-dev-hall-of-fame.ts`:
-- **Idea + eligibility:** `createOpenDevIdea` — `:82-108` (stamps owner+contributor watermark, no-price flag);
-  `canEnterWeeklyIdeaPot(idea)` — `:110-117` gates on attribution/ownership/public-eligibility before a draw.
-- **Draw + announcements + telemetry:** `markIdeaDrawn` `:119-132`, `createWeeklyDrawAnnouncement` `:134-136`,
-  `createReleaseAnnouncement` `:138-140` (always credits the contributor), `createPublicExpansionTelemetry`
-  `:142-164` (time-since-last-release, active drawn idea, next-estimate for a public page).
+`contracts/open-dev-hall-of-fame.ts`:
+- **Idea + eligibility:** `createOpenDevIdea` (stamps owner+contributor watermark, no-price flag);
+  `canEnterWeeklyIdeaPot(idea)` gates on attribution/ownership/public-eligibility before a draw.
+- **Draw + announcements + telemetry:** `markIdeaDrawn`, `createWeeklyDrawAnnouncement`,
+  `createReleaseAnnouncement` (always credits the contributor), `createPublicExpansionTelemetry`
+ (time-since-last-release, active drawn idea, next-estimate for a public page).
 
-`~/Projects/Kingmaker/runtime/open-dev-engine.ts` — the orchestration glue: `submitOpenDevIdea` `:24-32`,
-`qualifyIdeaForWeeklyPot` `:34-51`, `drawWeeklyIdea` `:53-80`, `releaseOpenDevIdea` `:82-95`,
-`generateOpenDevTelemetry` `:97-103`.
+`runtime/open-dev-engine.ts` — the orchestration glue: `submitOpenDevIdea`,
+`qualifyIdeaForWeeklyPot`, `drawWeeklyIdea`, `releaseOpenDevIdea`,
+`generateOpenDevTelemetry`.
 
 ## How to reapply
 - **Adapt the watermark to your brand.** The source hard-codes a specific owner mark string; replace it with
@@ -79,10 +80,10 @@ productionize:
 
 ## Gotchas (from the code)
 - **Capability, not data.** `customerDataIncluded` must be `false` and the canon gate enforces it — you
-  canonize the *pattern/system*, never the customer's records (`vault-registry.ts:159`).
+  canonize the *pattern/system*, never the customer's records (`vault-registry.ts`).
 - **No price penalty is an invariant, not a promise.** It's a returned-`false` and a checked flag — keep it
-  that way so no path can quietly upsell a contributor (`:147-149`, `:162`).
+  that way so no path can quietly upsell a contributor.
 - **Credit survives every stage.** Draw, release, and telemetry all re-emit the contributor watermark
-  (`open-dev-hall-of-fame.ts:135`, `:139`, `:159`) — don't drop it on the release notes.
+  (`open-dev-hall-of-fame.ts`) — don't drop it on the release notes.
 - **Nothing canonizes without approval.** `approvedBy === 'NOT_APPROVED'` blocks canonization
-  (`vault-registry.ts:163`); pair with `risk-classified-review-queue`.
+  (`vault-registry.ts`); pair with `risk-classified-review-queue`.

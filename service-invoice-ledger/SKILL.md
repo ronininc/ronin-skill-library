@@ -27,14 +27,15 @@ money-received ledger + a public tokenized pay page. It sits beside a crew job (
 lane that **commerce-spine** (product checkout) and **wire-payment-collect-reconcile** (proposal wire)
 do not model; a Clover hosted link (**clover-connector**) can settle it in Phase 2.
 
-## Reference implementation — exact source
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **Schema** (`worker/migrations/`): `0005_invoicing.sql` (`job_invoices` 1:1 with a job, `job_line_items`,
   `invoice_schedule`), `0006_invoice_tax_token.sql` (tax bps + `access_token`), `0009_manual_payments.sql`
   (the `invoice_payments` append-only ledger), `0015_payout_cents.sql`.
-- **Handlers** (`worker/index.js`): invoice-build block inside `createJob` (`:1579-1656`),
-  `invoicePaidCents` (`:1674`, the single source of truth), `recomputeInvoiceStatus` (`:1686`),
-  `recordPayment` (`:1708`), `listPayments` (`:1772`), `getInvoice` (`:1785`), `getPayInvoice` (`:1810`,
-  public), `updateInvoice` (`:1839`).
+- **Handlers** (`worker/index.js`): invoice-build block inside `createJob`,
+  `invoicePaidCents` (the single source of truth), `recomputeInvoiceStatus`,
+  `recordPayment`, `listPayments`, `getInvoice`, `getPayInvoice` (public), `updateInvoice`.
 
 ## How to reapply
 - **Three-table model (`0005`):** `job_invoices` holds the rolled-up state (subtotal/tax/total cents,
@@ -48,18 +49,18 @@ do not model; a Clover hosted link (**clover-connector**) can settle it in Phase
   the client-sent total is never trusted. Mint `access_token = randomHex(24)`. Encrypt customer
   name/email/phone/financing with `encField` up front (batch can't hold promises). It all rides the
   one `env.DB.batch` with the shift + assignments (see crew-job-scheduler).
-- **The single source of truth for "paid" (`invoicePaidCents`, `:1674`):** paid =
+- **The single source of truth for "paid" (`invoicePaidCents`):** paid =
   `SUM(invoice_payments.amount_cents)` **plus** any `invoice_schedule` row marked `paid` that has NO
   ledger row behind it (a legacy "mark paid" click or the Clover webhook) — the `id NOT IN (SELECT
   schedule_id FROM invoice_payments …)` guard is what stops double-counting. `recomputeInvoiceStatus`
   reads it: `paid >= total > 0` → `paid`, `paid > 0` → `partial`, else `draft`. EVERY money mutation
   (`recordPayment`, `updateInvoice`, mark-paid) calls this one function so status can never drift.
-- **Record a real payment (`recordPayment`, `:1708`):** money-role gate; validate amount is a positive
+- **Record a real payment (`recordPayment`):** money-role gate; validate amount is a positive
   bounded integer cents; method against a fixed enum; append a ledger row; settle either the named
   `schedule_id` or the OLDEST still-due rows in order until the money is consumed; then recompute; then
   `notifyStore` a heads-up (no-ops until email is configured). Balance = `total − invoicePaidCents`, so
   cumulative partials just work.
-- **Public pay page (`getPayInvoice`, `:1810`):** no auth — the unguessable token IS the key. Return a
+- **Public pay page (`getPayInvoice`):** no auth — the unguessable token IS the key. Return a
   CUSTOMER-SAFE shape only (business name, job title, line items, schedule, totals, balance, status,
   optional Clover pay_url) — no ids, no crew, no other jobs, and it can never move money.
 - **Wiring:** the write RPCs sit behind the auth middleware and `canMoney` (rank ≥ 30); the public

@@ -5,8 +5,8 @@
       "slug": "cinematic-evidence-walkthrough",
       "title": "Cinematic evidence walkthrough",
       "file": "cinematic-evidence-walkthrough/SKILL.md",
-      "size": 15131,
-      "sha256": "e6bea4cffe3007f6522a841f735b0048c5c8ce27d4c6cf75ef526a9b60d80c51",
+      "size": 14678,
+      "sha256": "150a6dcc16cdfc1df179c9365791637cfa59b088fceba9ece1f3387160c5f59c",
       "lane": "studio-creative-reference",
       "quality": {
         "tier": "draft",
@@ -14,14 +14,14 @@
         "basis": "Exact source export for review; not runtime admission or execution proof."
       },
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sourceCommit": "a0a9d06b6ef769261779fa3e73622d213e2e3b72"
+      "sourceCommit": "843f6a40e3541dfb2138bade7f6d0c0ce320cea5"
     },
     {
       "slug": "portal-design-system",
       "title": "Portal design system",
       "file": "portal-design-system/SKILL.md",
-      "size": 6433,
-      "sha256": "0f7bdfaf0b79d32b66f476faf3fe52648b5d82cc665b64c7816dbf390931354b",
+      "size": 6362,
+      "sha256": "a46059e72b953928b9e229dbfc29b3b15603a83d1ae43365071ea3b7e3e7ddc8",
       "lane": "studio-creative-reference",
       "quality": {
         "tier": "draft",
@@ -29,7 +29,7 @@
         "basis": "Exact source export for review; not runtime admission or execution proof."
       },
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sourceCommit": "a0a9d06b6ef769261779fa3e73622d213e2e3b72"
+      "sourceCommit": "843f6a40e3541dfb2138bade7f6d0c0ce320cea5"
     }
   ]
 }

@@ -40,30 +40,32 @@ not duplicate it); the per-vertical skills whose tables it counts — `auto-blog
 snapshot an oversight role should be able to pull — expose it as a read-only MCP tool). It OWNS none
 of those — it is a pure derived view, like `attack-list-priority-queue`.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Cloudflare Worker + D1. Start at `CRM_SKILLS_CATALOG.md`, then read:
-- **`worker/ventures.ts` L12-40** — the whole skill, two functions, no migration:
-  - `venturesSummary` L12-36 — ONE `env.DB.prepare(...).first()` whose columns are correlated
+- **`worker/ventures.ts`** — the whole skill, two functions, no migration:
+  - `venturesSummary` — ONE `env.DB.prepare(...).first()` whose columns are correlated
     sub-selects, one (or a few) per vertical:
-    - blogs: `COUNT(*)`, `COALESCE(SUM(enabled),0)` as active, published-post count, `SUM(views)` L15-18.
-    - campaigns: counts split by `campaign_kind` (`client` / `recruit`) and `status='active'` L19-21.
+    - blogs: `COUNT(*)`, `COALESCE(SUM(enabled),0)` as active, published-post count, `SUM(views)`.
+    - campaigns: counts split by `campaign_kind` (`client` / `recruit`) and `status='active'`.
     - store: active `products`, all `store_orders`, and `SUM(total_cents)` gated to the paid-ish order
-      statuses `('paid','fulfilled','shipped','delivered')` L22-24.
-    - reps: total + `status='active'` L25-26; `content_items` not cancelled L27.
-    - acquisitions: `re_deals` open + `stage='assigned'`, `cash_buyers` active L28-30.
-    - `contacts` total L31; `wire_payments` `SUM(amount_cents) WHERE status='received'` L32 — the
+      statuses `('paid','fulfilled','shipped','delivered')`.
+    - reps: total + `status='active'`; `content_items` not cancelled.
+    - acquisitions: `re_deals` open + `stage='assigned'`, `cash_buyers` active.
+    - `contacts` total; `wire_payments` `SUM(amount_cents) WHERE status='received'` — the
       SECOND, distinct revenue stream (settled bank transfers), separate from store-order revenue.
-    Then a second small read for the blog list (`SELECT id,slug,title,enabled … LIMIT 100`, L34) is
-    spread into the result L35. Everything is `COALESCE(...,0)` so an empty vertical returns 0, not
+    Then a second small read for the blog list (`SELECT id,slug,title,enabled … LIMIT 100`) is
+    spread into the result. Everything is `COALESCE(...,0)` so an empty vertical returns 0, not
     null.
-  - `venturesDashboard` L38-40 — thin `json(await venturesSummary(env))` wrapper for the admin route.
-- **`worker/admin.ts` L55** (import) **L340** — `GET ventures` → `venturesDashboard(env)`, behind the
-  admin gate; clearance is mapped in `worker/auth.ts` L183 (`ventures: 'acquisitions'` — the tab
+  - `venturesDashboard` — thin `json(await venturesSummary(env))` wrapper for the admin route.
+- **`worker/admin.ts`** (import) — `GET ventures` → `venturesDashboard(env)`, behind the
+  admin gate; clearance is mapped in `worker/auth.ts` (`ventures: 'acquisitions'` — the tab
   reuses an existing clearance rather than minting a new one).
-- **`worker/solomon-mcp.ts` L17** (import) **L190-195** — the SAME `venturesSummary` re-exposed as a
+- **`worker/operator-mcp.ts`** (import) — the SAME `venturesSummary` re-exposed as a
   read-only MCP tool (`list_ventures`) so an oversight brain gets the identical PII-free snapshot. One
   source of truth, two surfaces (admin JSON + MCP).
-- **`public/admin/admin.js` L1702-1730** — `loadVentures`: fetches `/api/admin/ventures`, renders a
+- **`public/admin/admin.js`** — `loadVentures`: fetches `/api/admin/ventures`, renders a
   top "factory" pulse card (contacts, received revenue, active reps, active campaigns) then one
   `card(eyebrow, title, metrics, tab)` per vertical (blogs, campaigns, sales force, store, content,
   acquisitions), each with an `Open →` button that calls `activateTab(...)` to jump into that app.

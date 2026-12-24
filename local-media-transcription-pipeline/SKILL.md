@@ -26,24 +26,26 @@ voice notes into text. It composes with `local-first-inference-ladder` (send the
 ladder to summarize/extract) and with any memory/evidence store (the `.json` carries timestamps, so
 every claim keeps a citable `raw quote @ mm:ss`).
 
-## Reference implementation — lift the exact code
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-`/Users/robbiebrown/ronin-ingest/transcribe.sh` — a complete, working, resumable batch:
 
-- **Model default & guard** — `transcribe.sh:7` (`ggml-large-v3-turbo-q5_0.bin`, overridable via
-  `$WHISPER_MODEL`) and `transcribe.sh:12` (exit if the model file is missing).
-- **Input glob (all common A/V extensions, case-insensitive)** — `transcribe.sh:14-16`
+`transcribe.sh` — a complete, working, resumable batch:
+
+- **Model default & guard** — `transcribe.sh` (`ggml-large-v3-turbo-q5_0.bin`, overridable via
+  `$WHISPER_MODEL`) and `transcribe.sh` (exit if the model file is missing).
+- **Input glob (all common A/V extensions, case-insensitive)** — `transcribe.sh`
   (`shopt -s nullglob nocaseglob`; `.mp4 .mov .mkv .webm .m4v .avi .mp3 .wav .m4a .aac .flac .ogg`).
-- **Safe output basename** — `transcribe.sh:26` (`tr ' /:' '___'` so spaces/slashes/colons in the
+- **Safe output basename** — `transcribe.sh` (`tr ' /:' '___'` so spaces/slashes/colons in the
   source name can't break the output path).
-- **Resumable skip (THE INVARIANT)** — `transcribe.sh:28` (`[[ -s "$txt" ]] && skip`): a non-empty
+- **Resumable skip (THE INVARIANT)** — `transcribe.sh` (`[[ -s "$txt" ]] && skip`): a non-empty
   transcript = done, so a re-run after a crash / disk-full / Ctrl-C picks up exactly where it stopped
   and never re-burns compute on finished files.
-- **Audio extract** — `transcribe.sh:31`: `ffmpeg -v error -y -i "$f" -vn -ar 16000 -ac 1 "$wav"`
+- **Audio extract** — `transcribe.sh`: `ffmpeg -v error -y -i "$f" -vn -ar 16000 -ac 1 "$wav"`
   (16 kHz mono WAV — whisper.cpp's native input; `-vn` drops video).
-- **Transcribe** — `transcribe.sh:34`: `whisper-cli -m "$MODEL" -f "$wav" -otxt -oj -of "$out" -t 4`
+- **Transcribe** — `transcribe.sh`: `whisper-cli -m "$MODEL" -f "$wav" -otxt -oj -of "$out" -t 4`
   (`-otxt` plain text, `-oj` JSON with timestamps, `-t 4` threads).
-- **Cleanup + word count** — `transcribe.sh:37-38` (delete the scratch WAV; `wc -w` for a cheap
+- **Cleanup + word count** — `transcribe.sh` (delete the scratch WAV; `wc -w` for a cheap
   sanity signal that the file actually produced words).
 
 One-off (no batch): `ffmpeg -v error -y -i IN -vn -ar 16000 -ac 1 out.wav` then

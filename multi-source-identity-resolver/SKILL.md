@@ -36,30 +36,32 @@ another), and this decides what may be asserted and what must be flagged.
   **`public-relationship-graph`** (map the resolved person's warm ties). Run behind
   `residential-edge-relay` when the CRM is on the edge (see `runner.py`).
 
-## Reference implementation — exact source (lift the proven code)
-`~/ronin-osint/enrich.py`:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`enrich.py`:
 - **Source adapters, normalized to a common profile shape:** `run_maigret()` (cross-platform account
-  discovery) — `enrich.py:20-63`; the authority flag is set from whether the source API actually
-  extracted structured ids: `"authoritative": bool(ids.get("_extractor"))` at `enrich.py:51`.
-  `run_holehe()` (email → registered services) — `enrich.py:65-81`.
+  discovery) — `enrich.py`; the authority flag is set from whether the source API actually
+  extracted structured ids: `"authoritative": bool(ids.get("_extractor"))` at `enrich.py`.
+  `run_holehe()` (email → registered services) — `enrich.py`.
 - **THE CORE — authority-aware field derivation:** `derive_field(profiles, key)` —
-  `enrich.py:83-103`. Authoritative values and scraped values are counted separately
-  (`enrich.py:91-97`); ranked authoritative-first then by count (`enrich.py:100`); `best` is set
+  `enrich.py`. Authoritative values and scraped values are counted separately
+  (`enrich.py`); ranked authoritative-first then by count (`enrich.py`); `best` is set
   ONLY if the top-ranked value is authoritative — a purely scraped value never gets asserted
-  (`enrich.py:102`); `conflict = (distinct values > 1)` (`enrich.py:103`).
-- **Dossier derivation + honest identity note:** `_derive()` — `enrich.py:105-126`. Photo is taken
-  from an authoritative profile if any, else best-effort and flagged (`enrich.py:110`,`115-116`);
+  (`enrich.py`); `conflict = (distinct values > 1)` (`enrich.py`).
+- **Dossier derivation + honest identity note:** `_derive()` — `enrich.py`. Photo is taken
+  from an authoritative profile if any, else best-effort and flagged (`enrich.py`,`115-116`);
   `fullname_conflict` + a plain-English `identity_note` warn when the same handle maps to different
-  display names (`enrich.py:117-125`).
-- **Dossier envelope:** `enrich.py:150-166` — `confidence: "candidate"` (`:162`), a note that a match
-  is a candidate not verified identity (`:163-164`), and `warnings[]` carrying any source failure.
+  display names (`enrich.py`).
+- **Dossier envelope:** `enrich.py` — `confidence: "candidate"`, a note that a match
+  is a candidate not verified identity, and `warnings[]` carrying any source failure.
 - **The stub to respect:** `domain_recon` returns `{status: "pending"}` — the domain layer is NOT
-  wired (`enrich.py:159-160`). See Gotchas.
+  wired (`enrich.py`). See Gotchas.
 
 ## How to reapply — the schema + THE INVARIANT
 1. **One profile shape per source.** Every adapter emits `{site, url, username, image, fullname,
    location, company, …, authoritative: bool, extractor}` so `derive_field` can treat them uniformly
-   (`enrich.py:40-56`). Add a source by writing one adapter to this shape — the resolver is untouched.
+   (`enrich.py`). Add a source by writing one adapter to this shape — the resolver is untouched.
 2. **Derive, don't merge.** For each identity field, call `derive_field`; store `{value, conflict,
    candidates[]}`. Assert `value` only when it came from an authoritative source; always keep the
    full `candidates` list for the human review step.
@@ -75,11 +77,11 @@ resolver refuses to collapse them into one asserted identity.
 ## Gotchas — real pitfalls from the code + how it's validated
 - **Username collisions are the #1 trap.** Two people can hold the same handle; naive enrichment
   fabricates a Frankenstein person. The conflict flag + "confirm the person before trusting any
-  single name" note exist precisely for this (`enrich.py:122-125`). Never drop the candidates list.
+  single name" note exist precisely for this (`enrich.py`). Never drop the candidates list.
 - **Scraped ≠ authoritative.** A display name in a page title outranks nothing; only an API-extracted
-  value earns assertion (`enrich.py:102`). Keep the `_extractor` signal when you add a source.
+  value earns assertion (`enrich.py`). Keep the `_extractor` signal when you add a source.
 - **Never fabricate.** No source, no value — the field stays null and a warning is recorded
-  (`enrich.py:144`,`148`). The dossier states "no fabricated data" (`enrich.py:164`).
+  (`enrich.py`,`148`). The dossier states "no fabricated data" (`enrich.py`).
 - **UNWIRED layer — flag it.** `--domain` produces only a `pending` stub; theHarvester/GHunt/
   SpiderFoot are "next" per the repo README, not built. Presenting domain recon as complete would be
   dishonest — treat it as a gap to fill, and say so.

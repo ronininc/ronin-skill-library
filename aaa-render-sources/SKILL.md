@@ -18,7 +18,7 @@ description: >-
   sources of THIS class — open licence, film/game-production quality,
   programmatically fetchable — not tutorials or paid marketplaces. Pairs with
   brag-reel (renders → ads), website-build-standard (3D heroes), and the
-  Blender render paths in Solomon.
+  Blender render paths in an assistant.
 ---
 
 # AAA render sources
@@ -102,7 +102,7 @@ USGS 1 m tiles are ~290 MB each, so use the `terrain` export (cropped server-sid
 Scans and kits come in at arbitrary scale: normalise to real size on import.
 Blender 5.2's glTF importer decodes Smithsonian's Draco files fine.
 
-**Default 2k.** On the M3 / 8 GB machine, 4k sets in several materials swap;
+**Default 2k.** On an 8 GB Apple-silicon machine, 4k sets in several materials swap;
 8k only for a single hero close-up.
 
 ## Using Poly Haven materials in Blender — two traps, both hit in testing
@@ -179,7 +179,7 @@ Remotion/HyperFrames + FFmpeg. About 61k stars.
 **Licence boundary (read before using it for a client)**
 | Part | Licence | Rule |
 |---|---|---|
-| OpenMontage code | **AGPL-3.0** | Run it as a **separate local tool** (its own clone, e.g. `~/Projects/OpenMontage`). Videos it renders are ours: AGPL §2, output is covered only "if the output, given its content, constitutes a covered work". **Never copy its code into TSS, Solomon, the CRM or any Worker**: AGPL's network clause would force those private repos open. |
+| OpenMontage code | **AGPL-3.0** | Run it as a **separate local tool** (its own clone, e.g. `~/tools/OpenMontage`). Videos it renders are ours: AGPL §2, output is covered only "if the output, given its content, constitutes a covered work". **Never copy its code into the host system, the assistant, the CRM or any Worker**: AGPL's network clause would force those private repos open. |
 | Remotion (default renderer) | Remotion License | Free "for-profit organization with up to 3 employees", individuals, non-profits. **Bigger than 3 → buy a Company License** or use HyperFrames |
 | HyperFrames (HeyGen) | Apache-2.0 | Free for any size |
 | Piper TTS (free narration) | Voices licensed **per voice** | Check the voice's model card; use a commercial-OK voice, or Kokoro (the house default) |
@@ -188,10 +188,10 @@ Remotion/HyperFrames + FFmpeg. About 61k stars.
 | NASA / Wikimedia footage | See NASA rules above; Wikimedia per file | No NASA insignia; Wikimedia CC-BY/BY-SA needs credit |
 | Paid providers (ElevenLabs, Veo, Kling/fal.ai, OpenAI…) | Their ToS | **Spend = money gate**: approve each paid generation. OpenMontage shows cost per provider; keep keys out of prompts |
 
-**On the M3 / 8 GB machine**: the zero-key path works (Piper + open footage +
+**On an 8 GB Apple-silicon machine**: the zero-key path works (Piper + open footage +
 Remotion/HyperFrames + FFmpeg). Local video generation (Wan 2.x, Hunyuan, LTX,
 CogVideo) needs a real GPU: don't enable `VIDEO_GEN_LOCAL_ENABLED` here.
-**Installed 2026-09-25** at `~/Projects/OpenMontage` (its own clone, outside
+**Installed 2026-09-25** at `~/tools/OpenMontage` (its own clone, outside
 every private repo). Python 3.10 venv via `uv venv --python 3.10 .venv` (the
 repo pins 3.10; system Python is 3.14), `uv pip install -r requirements.txt
 piper-tts`, `remotion-composer` → `npm install`, `.env` copied from

@@ -32,11 +32,13 @@ needs a table rebuild, and that rebuild interacts badly with the fact that D1
 enforces foreign keys on the remote database. This skill is the decision — additive
 vs rebuild — and the exact safe form of each.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/migrations/0019_readonly_seats.sql` — **additive** `ALTER TABLE … ADD COLUMN readonly INTEGER NOT NULL DEFAULT 0;` with a note that a plain flag avoids the FK dance a new role value forces.
-- `~/Projects/clients/wavelygth/worker/migrations/0005_hardening.sql` and `0006_profile_branding.sql` — **additive**: `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ADD COLUMN`.
-- `~/Projects/clients/wavelygth/worker/migrations/0003_sharding.sql` **L41–42** — **idempotent seed** with `INSERT OR IGNORE` so re-running the chain (e.g. on every shard) is harmless.
-- `~/Projects/clients/wavelygth/worker/migrations/0015_agent_role.sql` — the **CHECK-widening rebuild** (the whole file): `PRAGMA defer_foreign_keys=ON` → new table with widened CHECK → explicit `INSERT…SELECT` → DROP → RENAME, with the comments explaining every line.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/migrations/0019_readonly_seats.sql` — **additive** `ALTER TABLE … ADD COLUMN readonly INTEGER NOT NULL DEFAULT 0;` with a note that a plain flag avoids the FK dance a new role value forces.
+- `worker/migrations/0005_hardening.sql` and `0006_profile_branding.sql` — **additive**: `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ADD COLUMN`.
+- `worker/migrations/0003_sharding.sql` — **idempotent seed** with `INSERT OR IGNORE` so re-running the chain (e.g. on every shard) is harmless.
+- `worker/migrations/0015_agent_role.sql` — the **CHECK-widening rebuild** (the whole file): `PRAGMA defer_foreign_keys=ON` → new table with widened CHECK → explicit `INSERT…SELECT` → DROP → RENAME, with the comments explaining every line.
 
 ## Mode A — additive (the default; safe on live remote)
 ```sql

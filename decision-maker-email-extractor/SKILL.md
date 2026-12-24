@@ -29,26 +29,28 @@ skill (`geo-directory-prospecting`, `open-data-signal-discovery`) that produces 
 candidate rows. This atom owns **person identification + name→mailbox matching only**; it does not
 grade deliverability, score fit, or send.
 
-## Reference implementation (ronininc)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Two source homes for the same pattern — confirmed read:
-- `worker/lead-generation.ts` L256-352 — the self-contained version used inside the (WIRED)
+- `worker/lead-generation.ts` — the self-contained version used inside the (WIRED)
   geo-directory workflow:
-  - `DECISION_ROLE` L256 — the role vocabulary: `Owner|Founder|Co-Founder|President|CEO|Chief Executive
+  - `DECISION_ROLE` — the role vocabulary: `Owner|Founder|Co-Founder|President|CEO|Chief Executive
     Officer|Managing Partner|Principal|General Manager|Executive Director|Director`.
-  - `readableText()` L258-264 — strips script/style/tags to newline-delimited text for the regex pass.
-  - `validPersonName()` L266-270 — `^(Cap word ){1,3}Cap word$` AND rejects a leading
+  - `readableText()` — strips script/style/tags to newline-delimited text for the regex pass.
+  - `validPersonName()` — `^(Cap word ){1,3}Cap word$` AND rejects a leading
     `About|Contact|Meet|Our|The|Learn|General|Executive|Managing` — this is what keeps "Our Team" or
     "Meet Sarah" section headers from being read as a person.
-  - `decisionMakerFromPage()` L272-306 — (1) scans every `ld+json` script, recursively inspects for a
+  - `decisionMakerFromPage()` — (1) scans every `ld+json` script, recursively inspects for a
     `@type:Person` whose `jobTitle` matches a decision role and whose `name` validates; (2) falls back
     to two regexes over readable text: `NAME [-–—|,:\n] ROLE` and `ROLE [-–—|,:\n] NAME`, picking the
     person side by which capture matched the role.
-  - `likelyTeamPages()` L308-321 — collects ≤2 same-origin links whose path starts
+  - `likelyTeamPages()` — collects ≤2 same-origin links whose path starts
     `/about|/team|/leadership|/staff|/company`.
-  - `directEmail()` L343-352 — the name→mailbox matcher: tokenize the person's name, return the first
+  - `directEmail()` — the name→mailbox matcher: tokenize the person's name, return the first
     harvested email whose local-part contains the first (len>2) or last (len>2) name token, else the
     first email as fallback.
-- `worker/discovery/enrichment.ts` L61-96 (JSON-LD `addJsonLd` Person capture into `people`) + L203-210
+- `worker/discovery/enrichment.ts` (JSON-LD `addJsonLd` Person capture into `people`) +
   (`inferredEmails`: `first.last@domain` construction) — the same idea inside the enrichment spine,
   where a name-inferred address is written at confidence 0.25 with
   `do_not_send_without_further_verification:true`.
@@ -57,7 +59,7 @@ Two source homes for the same pattern — confirmed read:
 1. **Lift the four pure functions** from `lead-generation.ts` (`DECISION_ROLE`, `readableText`,
    `validPersonName`, `decisionMakerFromPage`, plus `likelyTeamPages` + `directEmail`). They have no
    dependencies and no schema — they operate on an HTML string and an email list.
-2. **Feed it fetched HTML.** Reuse a byte-capped, SSRF-guarded fetch (`fetchPublicHtml` L323-341 here,
+2. **Feed it fetched HTML.** Reuse a byte-capped, SSRF-guarded fetch (`fetchPublicHtml` here,
    or `extractPage` from contact-enrichment-deliverability). Fetch the homepage, then each
    `likelyTeamPages` URL (best-effort — a failed team page must not reject the lead).
 3. **Order matters:** JSON-LD Person wins; only fall through to the text regex when structured data is
@@ -75,7 +77,7 @@ Two source homes for the same pattern — confirmed read:
   Team", "About Sarah", "Executive Summary" all parse as names. Keep the blocklist; extend it for the
   client's language/section conventions.
 - **Regex ordering ambiguity:** the text pattern must detect which capture group is the role vs the
-  name (L300-302 checks `^ROLE$` on group 1) — a title like "Director" can appear on either side of the
+  name (checks `^ROLE$` on group 1) — a title like "Director" can appear on either side of the
   separator. Don't assume name-first.
 - **A constructed mailbox is a hypothesis, not a contact.** `directEmail` falls back to `emails[0]` and
   the enrichment path constructs `first.last@` — both are unverified. Confidence 0.25 exists precisely

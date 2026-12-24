@@ -22,7 +22,7 @@ description: >-
 A small set of near-pure functions + one query that decide whether a given contact may be
 dialed, texted, or emailed *right now*. Define the policy once; every channel calls it. It
 FAILS CLOSED — silence means "do not contact." Drop it in before wiring any voice dialer,
-SMS campaign, or bulk email. It is the safe-to-resell kernel behind every Ronin outreach
+SMS campaign, or bulk email. It is the safe-to-resell kernel behind every the operator outreach
 feature; the other outreach skills (`governed-email-outreach`, `text-campaign-platform`)
 depend on the helpers defined here.
 
@@ -31,33 +31,34 @@ consent basis before contact, a suppression/DNC list honored instantly, per-day 
 cap, calling-hours in the *called party's* local time, one-tap opt-out on every message, and
 an append-only trail. It does NOT replace counsel, a registered exemption, or a KYC/AML vendor.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/index.js` unless noted; open and confirm before lifting.
 
-- **Calling-hours + area-code→TZ resolver** — `worker/index.js` L2371–2399:
-  `normalizePhone` (L2371, digits-only, strips a leading US `1`), `AREA_TZ` offset table +
-  `AREA_CODE` prefix map (L2373–2380), `withinCallingHours(phone, nowMs)` (L2383–2399). Pure,
+- **Calling-hours + area-code→TZ resolver** — `worker/index.js`:
+  `normalizePhone` (digits-only, strips a leading US `1`), `AREA_TZ` offset table +
+  `AREA_CODE` prefix map, `withinCallingHours(phone, nowMs)`. Pure,
   zero-dep, DST-approximated by a blanket +1 over Mar–Nov; **unknown area code falls back to a
-  window safe across BOTH ET and PT** (never guesses permissive). Exported for unit testing at
-  L3266 (`export { withinCallingHours, normalizePhone }`).
-- **Consent predicate** — `leadConsented(r)` L2402: true if the row carries an explicit
+  window safe across BOTH ET and PT** (never guesses permissive). Exported for unit testing (`export { withinCallingHours, normalizePhone }`).
+- **Consent predicate** — `leadConsented(r)`: true if the row carries an explicit
   `consent_basis`, OR its `source` is in `DIAL_CONSENTED_SOURCES` (`web/jv/meta/opt_in/opt-in`
-  — hand-raisers). `DIAL_ATTEMPT_CAP = 5` L2366.
-- **Shared DNC set** — `dncSet(env)` L2403–2406: loads the whole `dnc` table into a
+  — hand-raisers). `DIAL_ATTEMPT_CAP = 5`.
+- **Shared DNC set** — `dncSet(env)`: loads the whole `dnc` table into a
   normalized-phone `Set`. ONE table, all channels.
-- **Voice dial-time gate (the fail-closed pattern)** — serve-next at L2463–2472:
+- **Voice dial-time gate (the fail-closed pattern)** — serve-next:
   SQL pre-filters `do_not_call = 0 AND call_attempts < DIAL_ATTEMPT_CAP`; JS then rejects any
   row failing `leadConsented(r)` or present in the DNC set; `withinCallingHours` is checked
-  per lead at dial time. Disposition at L2510–2520 increments `call_attempts` and flips
+  per lead at dial time. Disposition increments `call_attempts` and flips
   `do_not_call = 1` at the cap or on a `dnc`/`bad_number`/`not_interested` outcome.
-- **SMS STOP intake** — `handleTextInbound` L1237–1253: a `^(stop|unsubscribe|quit|end|
+- **SMS STOP intake** — `handleTextInbound`: a `^(stop|unsubscribe|quit|end|
   cancel|stopall)` reply does `INSERT OR IGNORE INTO dnc … 'sms_stop'` and skips that number's
-  queued/sending rows. `renderText` (L1137–1145) appends "Reply STOP to opt out." to every
+  queued/sending rows. `renderText` appends "Reply STOP to opt out." to every
   message that doesn't already contain "stop".
 - **Email opt-out + CAN-SPAM footer** — `unsubToken`/`unsubLinkFor`/`handleUnsubscribe`
-  L1815–1826 (token = `sha256hex(lower(email)+salt)`, idempotent `INSERT OR IGNORE INTO
+ (token = `sha256hex(lower(email)+salt)`, idempotent `INSERT OR IGNORE INTO
   email_optout`, token-gated so it isn't an enumeration endpoint); the always-on unsubscribe
-  footer is baked into `renderEmailBody` L1786–1793.
+  footer is baked into `renderEmailBody`.
 - **Schema** — `worker/migrations/0009_dialer.sql` (the `dnc` table + `consent_basis`,
   `call_attempts`, `do_not_call` columns on the contact table + the append-only `calls` log),
   `0013_email_optout.sql` (`email_optout`), `0012_compliance.sql` (append-only event log

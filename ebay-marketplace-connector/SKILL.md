@@ -39,27 +39,29 @@ safe best offers, ship/refund from the CRM, or score flip candidates from real c
 `commerce-spine` (catalog), `shopify-order-bridge` / `clover-connector` (the other rails), and the
 propose→approve→execute cage of `governed-mcp-tool-actuator` / `station-engine-floor`.
 
-## Reference implementation (exact)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - OAuth (authorization-code; refresh token in `integrations`; sandbox/prod switch; inert until secrets set):
-  `worker/ebay-oauth.ts:31` `ebayConfigured()`, `:75` `startEbayConnection()` (consent URL + CSRF state), `:91`
-  `finishEbayConnection()` (exchange code, re-check the admin is still active, encrypt the refresh token), `:140`
-  `getEbayAccessToken()` (mint per-call), scopes `:20`, sandbox/prod endpoints `:43`.
-- PURE pricing math (no I/O, deterministic): `worker/ebay-pricing.ts:22` `feesCents`, `:26` `priceForMargin`,
-  `:37` `floorCents` / `ceilingCents` / `listPriceCents`, repricer `:46` `repriceDecision()` (step a stale
+  `worker/ebay-oauth.ts` `ebayConfigured()`, `startEbayConnection()` (consent URL + CSRF state),
+  `finishEbayConnection()` (exchange code, re-check the admin is still active, encrypt the refresh token),
+  `getEbayAccessToken()` (mint per-call), scopes, sandbox/prod endpoints.
+- PURE pricing math (no I/O, deterministic): `worker/ebay-pricing.ts` `feesCents`, `priceForMargin`,
+ `floorCents` / `ceilingCents` / `listPriceCents`, repricer `repriceDecision()` (step a stale
   listing down toward — never below — the floor; pull an out-of-band price back inside), best-offer policy
-  `:63` `bestOfferDecision()` (`auto:true` ONLY for accept ≥ threshold AND ≥ floor), flip estimate `:76`
-  `flipEstimate()` (median of owner-supplied sold comps; none → no estimate). Sell-API body builders `:92`
-  `buildInventoryItem` / `:104` `buildOffer` / `:122` `buildRespondToBestOffer`.
-- The list side only ENQUEUES exact-body actions: `worker/ebay-listing.ts:46` `prepareListing()` (refuses what's
-  missing 422, refuses a price below the floor 409, enqueues ONE `create_listing`), `:95` `bestOfferRequest()`
+ `bestOfferDecision()` (`auto:true` ONLY for accept ≥ threshold AND ≥ floor), flip estimate
+  `flipEstimate()` (median of owner-supplied sold comps; none → no estimate). Sell-API body builders
+  `buildInventoryItem` / `buildOffer` / `buildRespondToBestOffer`.
+- The list side only ENQUEUES exact-body actions: `worker/ebay-listing.ts` `prepareListing()` (refuses what's
+  missing 422, refuses a price below the floor 409, enqueues ONE `create_listing`), `bestOfferRequest()`
   (pure decision → one gated action; auto-executes only on auto-accept + opt-in + engine ON), flip candidates
-  `:123` (`addFlipCandidate` records a proposal; approving it buys NOTHING).
+ (`addFlipCandidate` records a proposal; approving it buys NOTHING).
 - The GATED executor (the only thing that calls eBay): `worker/ebay.ts` — `enqueue`/`executeGated`/`decideAction`;
-  the hard money ceiling re-checked at approve time `worker/ebay.ts:215`; `create_listing` creates an
+  the hard money ceiling re-checked at approve time `worker/ebay.ts`; `create_listing` creates an
   UNPUBLISHED offer (publish is a separate gated action) `worker/ebay.ts` (the `create_listing` case); `buy_inventory`
   only ACKNOWLEDGES — never an automated spend (that case in `ebay.ts`).
-- Wiring: routes `worker/admin.ts:657-671` (dashboard/settings/actions/queue/decide/listing-prepare/best-offer/
-  flip) + `:680-682` (OAuth status/start/disconnect). Migrations `0103_ebay.sql`, `0131_ebay_listing_flip.sql`.
+- Wiring: routes `worker/admin.ts` (dashboard/settings/actions/queue/decide/listing-prepare/best-offer/
+  flip) + (OAuth status/start/disconnect). Migrations `0103_ebay.sql`, `0131_ebay_listing_flip.sql`.
 
 ## How to reapply
 1. **Isolate the connection.** One OAuth module, mirroring your other provider connectors, stores the encrypted
@@ -84,17 +86,17 @@ propose→approve→execute cage of `governed-mcp-tool-actuator` / `station-engi
 
 ## Gotchas (from the code)
 - **Dual API surface.** Listings/offers/ship/refund are the Sell REST APIs; best offers are NOT on REST, so
-  responding uses the Trading API `RespondToBestOffer` XML (`ebay-pricing.ts:122`, executed via `tradingCall`).
+  responding uses the Trading API `RespondToBestOffer` XML (`ebay-pricing.ts`, executed via `tradingCall`).
   Budget for both auth/content types.
 - **`priceForMargin` walks up from just under the closed form** because fee rounding makes the exact minimum
   differ by a few cents — don't replace it with the analytic formula or you'll occasionally list a cent under
-  the intended margin (`ebay-pricing.ts:31`).
-- **The money ceiling is re-checked at APPROVE time, not just enqueue** (`ebay.ts:215`) — a stale queued action
+  the intended margin (`ebay-pricing.ts`).
+- **The money ceiling is re-checked at APPROVE time, not just enqueue** (`ebay.ts`) — a stale queued action
   can't slip past a lowered ceiling.
 - **`create_listing` makes an UNPUBLISHED offer on purpose**; publishing is deliberately a separate approval, so
-  "prepared" never means "live" (`ebay.ts` create_listing case + `ebay-listing.ts:88` note).
+  "prepared" never means "live" (`ebay.ts` create_listing case + `ebay-listing.ts` note).
 - **The callback re-verifies the initiating user is still an active admin** before accepting tokens, and refuses
-  if credential encryption is unavailable (`ebay-oauth.ts:104,128`) — a revoked admin can't complete a connect.
+  if credential encryption is unavailable (`ebay-oauth.ts`) — a revoked admin can't complete a connect.
 - **Validated** by the deterministic pricing proofs (pure functions pin exact cents) and commit "Cash flow: ...
-  wholesale disposition + eBay listing (#38)"; assert floor-refusal, auto-accept-only-when-opted-in, and the
+  wholesale disposition + eBay listing"; assert floor-refusal, auto-accept-only-when-opted-in, and the
   enqueue-not-call behavior.

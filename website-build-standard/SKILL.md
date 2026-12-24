@@ -9,7 +9,7 @@ description: >-
 This skill encodes how we build every website by default. The goal: a client can run
 their own site — swap photos and clips, keep it fast, never touch code — while the hosted
 result stays locked, secure, and instantly deployable. Follow these defaults unless the
-client or Robbie explicitly overrides one; if you override, say which and why.
+client or the operator explicitly overrides one; if you override, say which and why.
 
 Every site is judged against one question: **can the client operate it without us, and can
 a visitor never break it?**

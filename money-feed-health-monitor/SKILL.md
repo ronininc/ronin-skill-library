@@ -32,28 +32,30 @@ overhead/net_profit` columns it sums, and the `fulfillment_status` states it cou
 working" queue is digital/kit sales), and `governance-diode` (the PII-free aggregate is what an oversight
 role safely reads). This skill owns **the aggregate read-model + condition color only**.
 
-## Reference implementation (ronininc)
-Confirmed read — `worker/fulfillment.ts` L182-263, `storeFeed()`:
-- L183 — **calls `scanAndTrip(env)` first** ("halt any leaking SKU before we report"): the feed poll is
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Confirmed read — `worker/fulfillment.ts`, `storeFeed()`:
+- **calls `scanAndTrip(env)` first** ("halt any leaking SKU before we report"): the feed poll is
   what keeps capital-leak-breaker live.
-- `realized` filter L184 — `status IN ('paid','fulfilled','shipped','delivered')`.
-- **Rollup** L185-196 — one query summing `subtotal_cents` (revenue), `cogs`, `payment_fee`, `shipping`,
+- `realized` filter — `status IN ('paid','fulfilled','shipped','delivered')`.
+- **Rollup** — one query summing `subtotal_cents` (revenue), `cogs`, `payment_fee`, `shipping`,
   `overhead`, `net_profit`; `money_out = cogs+fees+shipping+overhead`.
-- **14-day series** L197-204 — grouped by `date(created_at,'unixepoch')`, `money_in` / `money_out` / `net`
+- **14-day series** — grouped by `date(created_at,'unixepoch')`, `money_in` / `money_out` / `net`
   per day, `created_at >= unixepoch()-14·86400`.
-- **Recent orders** L205-208 (last 10), **pending count** L209.
-- **"Start working" queue** L211-218 — DISTINCT paid orders with a digital/kit line (`p.is_digital=1 OR
+- **Recent orders** (last 10), **pending count**.
+- **"Start working" queue** — DISTINCT paid orders with a digital/kit line (`p.is_digital=1 OR
   p.category='KITS'`) whose `fulfillment_status NOT IN ('delivered','shipped')`.
-- **Fulfillment health** L220-230 — count by `fulfillment_status`; **stuck** = `status='paid' AND
+- **Fulfillment health** — count by `fulfillment_status`; **stuck** = `status='paid' AND
   fulfillment_status='unfulfilled' AND paid_at < unixepoch()-1800` (paid >30 min, autonomy never acted).
-- **Capital leaks** L233-238 — `activeBreakers(env)` mapped to `{breaker_id, scope, label, reason,
+- **Capital leaks** — `activeBreakers(env)` mapped to `{breaker_id, scope, label, reason,
   amount_cents, proposed_price_cents, status}`; `leaking = breakers.length>0`.
-- **Cooper's color code** L240-246 — `white` (no activity) → `yellow` (activity) → `orange` (attention:
+- **Cooper's color code** — `white` (no activity) → `yellow` (activity) → `orange` (attention:
   start-working items, stuck orders, awaiting_funds/queued/awaiting_connector, or pending) → `red` (leaking).
-- Returns L248-262 `{ok, condition, leaking, money_in, money_out, net, ledger, pending_orders,
+- Returns `{ok, condition, leaking, money_in, money_out, net, ledger, pending_orders,
   capital_leaks, crm_pack_alerts, fulfillment_health, series, recent}`.
-- `storeLedger()` L265-281 — the lighter totals-only sibling (`GET store/ledger`), no scan/series.
-- Route: `worker/admin.ts` L333 — `GET store/feed → storeFeed` (and L332 `GET store/ledger → storeLedger`).
+- `storeLedger()` — the lighter totals-only sibling (`GET store/ledger`), no scan/series.
+- Route: `worker/admin.ts` — `GET store/feed → storeFeed` (and `GET store/ledger → storeLedger`).
 
 ## How to reapply it
 1. **No new schema.** It reads commerce-spine + order-pnl-fund-gate-fulfillment's existing columns
@@ -72,7 +74,7 @@ Confirmed read — `worker/fulfillment.ts` L182-263, `storeFeed()`:
    scan. If you want protection independent of the app, ALSO add `scanAndTrip` to a cron (see gotcha).
 
 ## Gotchas (from the code + comments)
-- **The feed poll IS the breaker's heartbeat.** `storeFeed` calls `scanAndTrip` (L183) — in the source
+- **The feed poll IS the breaker's heartbeat.** `storeFeed` calls `scanAndTrip` — in the source
   that's the ONLY caller. If nobody polls the feed, leaking SKUs are never halted. For hands-off
   protection, add `scanAndTrip` to the `scheduled()` cron too; don't rely on the app being open.
 - **It's a read model — keep it read-only.** No write path belongs here. The only side effect is the leak
@@ -80,7 +82,7 @@ Confirmed read — `worker/fulfillment.ts` L182-263, `storeFeed()`:
 - **`recent` and `crm_pack_alerts` carry `customer_email`** — PII. The rollup/series/health/leaks are
   PII-free and safe for an oversight role; the recent-orders and start-working lists are not. Split them
   when the consumer is a governance-diode oversight pull, not the operator.
-- **Condition precedence matters.** `orange` (attention) is overwritten by `red` (leaking) last (L245-246)
+- **Condition precedence matters.** `orange` (attention) is overwritten by `red` (leaking) last
   — a leaking store is always red even if it also has attention items. Keep that order; red is the ceiling.
 - **Aggregates are only as honest as the P&L.** `net`/`money_out` are sums of what order-pnl-fund-gate-
   fulfillment booked. An unmapped Shopify SKU (cost=0) or a stale reconcile shows inflated net here — fix

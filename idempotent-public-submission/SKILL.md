@@ -27,16 +27,18 @@ any capture-that-does-something flow.
   idempotency sibling — this is the unauthenticated-form, receipt-replay variant), `tcpa-consent-capture` +
   `lead-marketplace-auto-match` (the capture→match→charge chain it makes exactly-once).
 
-## Reference implementation (exact source)
-- Claim + finalize: `/Users/robbiebrown/Projects/case-plug/src/index.js:77-91`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Claim + finalize: `src/index.js`.
   - `claimKey` — `INSERT OR IGNORE ... status='processing'`; `meta.changes === 1` ⇒ owner, else read back the
-    stored receipt: `index.js:78-85`.
-  - `finalize` — on success stamp `status='done'`, `lead_id`, and the exact `response` JSON: `index.js:86-91`.
-- Used by intake (claim before any write; replay/in-flight returns the original or a safe ack): `index.js:117-125`
-  and every terminal branch returns `finalize(env, key, lead_id, receipt)` (`:156,175,190,203`).
-- Used by the ambassador form too (same pattern, different `kind`): `index.js:219-223,232`.
+    stored receipt: `index.js`.
+  - `finalize` — on success stamp `status='done'`, `lead_id`, and the exact `response` JSON: `index.js`.
+- Used by intake (claim before any write; replay/in-flight returns the original or a safe ack): `index.js`
+  and every terminal branch returns `finalize(env, key, lead_id, receipt)`.
+- Used by the ambassador form too (same pattern, different `kind`): `index.js`.
 - Schema: `submissions(key PRIMARY KEY, kind, status IN processing|done, lead_id, response /*the exact JSON
-  receipt*/, created_at)` — with the explicit "never dedupes by phone/email" note: `schema.sql:98-108`.
+  receipt*/, created_at)` — with the explicit "never dedupes by phone/email" note: `schema.sql`.
 
 ## How to reapply
 1. **Schema**: `submissions(key TEXT PRIMARY KEY, kind TEXT, status TEXT DEFAULT 'processing', ref_id INTEGER,
@@ -54,7 +56,7 @@ any capture-that-does-something flow.
 ## Gotchas (from the code)
 - **Claim before the work, not after.** If you do the work then record the key, a crash between the two lets a
   retry redo the whole side effect. `INSERT OR IGNORE` is the atomic gate.
-- **NEVER dedupe by phone/email** (`schema.sql:100`, `index.js:14-15`). A real person can legitimately submit
+- **NEVER dedupe by phone/email** (`schema.sql`, `index.js`). A real person can legitimately submit
   twice (a second accident, a second inquiry); idempotency is per-submission-key ONLY.
 - **In-flight replay must not create a second lead.** A concurrent retry that arrives before `finalize` gets a
   safe "received" ack — never a fresh insert. That's why the claim precedes the write and `finalize` fills the

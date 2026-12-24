@@ -1,11 +1,11 @@
 # Behavior Spec: OpenArt (capability: multi-model AI image/video studio)
 
-Source: public third-party descriptions only (shotkit.com review, techbullion review, toolsforhumans.ai, neura.market pricing listing, a Substack walkthrough of Characters). No OpenArt binaries, assets, or private APIs touched. Nobody has run the product hands-on yet. Several sources carry promo/affiliate links, so treat feature claims as unverified until Robbie supplies a screen recording or account walkthrough.
+Source: public third-party descriptions only (shotkit.com review, techbullion review, toolsforhumans.ai, neura.market pricing listing, a Substack walkthrough of Characters). No OpenArt binaries, assets, or private APIs touched. Nobody has run the product hands-on yet. Several sources carry promo/affiliate links, so treat feature claims as unverified until the operator supplies a screen recording or account walkthrough.
 
 ## Triage (belt rule 2)
 - **Orchestration layer: remakeable.** Model picker, prompt-to-image/video flow, library, character save/recall, storyboard assembly, credit metering.
-- **Generation itself: not remade, swapped.** OpenArt does not own most of its engines. Sources say it aggregates 100+ models from Google, OpenAI, Black Forest Labs, Stability AI, Kling and others. The Solomon version would call open models (e.g. Flux/SD class) on local or already-owned hardware.
-- **Video generation: likely out of reach locally.** Hardware-bound. Needs Robbie's call on whether to include or drop it.
+- **Generation itself: not remade, swapped.** OpenArt does not own most of its engines. Sources say it aggregates 100+ models from Google, OpenAI, Black Forest Labs, Stability AI, Kling and others. The assistant version would call open models (e.g. Flux/SD class) on local or already-owned hardware.
+- **Video generation: likely out of reach locally.** Hardware-bound. Needs the operator's call on whether to include or drop it.
 - Tier numbers from `claude-prompt-solomon-reverse-engineer-remake.md` not applied: that file wasn't available to me, so the pipeline needs to confirm the tier.
 
 ## Observed behaviors

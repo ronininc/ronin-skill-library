@@ -30,44 +30,46 @@ that turns raw Meta webhook traffic into normalized CRM leads.
 - **Feeds:** the normalized lead flows straight into `lead-qualifier`, `reference-intel-matcher`, or
   `blended-score-trust-gate` for scoring, then into any CRM contacts table.
 
-## Reference implementation — exact source
-`~/Projects/ronin-jv-lead-engine/src/index.js`:
-- **Subscription verify (GET):** `metaVerify(url, env)` — `src/index.js:47-53`. Checks
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`src/index.js`:
+- **Subscription verify (GET):** `metaVerify(url, env)` — `src/index.js`. Checks
   `hub.mode === "subscribe"` && `hub.verify_token === env.META_VERIFY_TOKEN`, echoes `hub.challenge`, else 403.
-- **Signature (reuse signed-webhook-intake):** `timingSafeEqualHex` `src/index.js:54-59`; `verifySig`
-  `src/index.js:60-72` — imports the app secret as an HMAC key, signs the raw body text, compares
+- **Signature (reuse signed-webhook-intake):** `timingSafeEqualHex` `src/index.js`; `verifySig`
+  `src/index.js` — imports the app secret as an HMAC key, signs the raw body text, compares
   `sha256=<hex>` to `x-hub-signature-256`. **Fail-closed:** no `META_APP_SECRET` ⇒ auth is OFF only when the
-  explicit off-by-default dev flag `JV_DEV_ALLOW_UNSIGNED === "1"` is set (`src/index.js:63`).
-- **leadgen_id resolution:** `fetchMetaLead(leadgenId, env)` — `src/index.js:74-81`. GETs
+  explicit off-by-default dev flag `JV_DEV_ALLOW_UNSIGNED === "1"` is set (`src/index.js`).
+- **leadgen_id resolution:** `fetchMetaLead(leadgenId, env)` — `src/index.js`. GETs
   `graph.facebook.com/v19.0/<leadgenId>?access_token=<META_PAGE_ACCESS_TOKEN>`; returns null if no token / not ok.
-- **field_data mapping:** `fromFieldData(fd)` — `src/index.js:82-90`. `g(k)` reads `fd.find(f=>f.name===k).values[0]`;
+- **field_data mapping:** `fromFieldData(fd)` — `src/index.js`. `g(k)` reads `fd.find(f=>f.name===k).values[0]`;
   composes `full_name` OR `first_name`+`last_name`; maps email/phone_number/company_name/city and a custom
   question to `message`.
-- **The POST loop:** `src/index.js:221-241` — for each `body.entry[].changes[]` where `ch.field === "leadgen"`,
+- **The POST loop:** `src/index.js` — for each `body.entry[].changes[]` where `ch.field === "leadgen"`,
   use inline `ch.value.field_data` if present, else resolve via Graph, else store a stub `leadgen_id <id>
   (resolve via Graph API)`; save with the `leadgen_id` as the idempotency key; count only newly-`inserted` rows.
 
 ## How to reapply
-- **Secrets** (Worker secrets, never in D1 or committed — see `wrangler.toml:12-16`): `META_VERIFY_TOKEN`,
+- **Secrets** (Worker secrets, never in D1 or committed — see `wrangler.toml`): `META_VERIFY_TOKEN`,
   `META_APP_SECRET`, `META_PAGE_ACCESS_TOKEN`.
 - **Route:** one path, both verbs. `GET` → `metaVerify`; `POST` → read body **as text first**
   (`await req.text()`) so the signature is computed over the exact bytes, verify, THEN `JSON.parse`.
 - **Idempotency (schema):** store the provider event id and collapse replays with a *partial* unique index —
-  `schema.sql:26`: `CREATE UNIQUE INDEX ... ON leads(event_id) WHERE event_id IS NOT NULL`, written via
-  `INSERT OR IGNORE` (`src/index.js:31-42`). Landing-page leads pass `event_id = NULL` and stay unconstrained;
+  `schema.sql`: `CREATE UNIQUE INDEX ... ON leads(event_id) WHERE event_id IS NOT NULL`, written via
+  `INSERT OR IGNORE` (`src/index.js`). Landing-page leads pass `event_id = NULL` and stay unconstrained;
   only Meta rows dedup. `changes` (`meta.changes`) tells you if the row was actually new.
 - **Meta app wiring:** point the Meta app's **Webhooks → Page → `leadgen`** subscription at `/webhook/meta`
   with verify token = `META_VERIFY_TOKEN`; grant a **Page access token** so `leadgen_id` resolves to fields.
 
 ## Gotchas (from the code)
 - **Verify the raw body, parse after.** Reading JSON first and re-stringifying will change bytes and break the
-  HMAC. `src/index.js:224-226` reads text, verifies, then parses.
+  HMAC. `src/index.js` reads text, verifies, then parses.
 - **A `leadgen_id` alone is not the lead.** Meta often sends only the id; without a Page token you can't
-  resolve it — the code stores a resolvable stub rather than dropping it (`src/index.js:234`).
+  resolve it — the code stores a resolvable stub rather than dropping it (`src/index.js`).
 - **Fail closed on a missing secret.** A missing `META_APP_SECRET` must NOT silently disable auth — the only
-  bypass is an explicit, off-by-default local dev flag (`src/index.js:63`).
+  bypass is an explicit, off-by-default local dev flag (`src/index.js`).
 - **Replays are normal.** Meta redelivers; the partial-unique `event_id` + `INSERT OR IGNORE` makes a replay a
   no-op. Count `meta.changes > 0`, not "the POST arrived."
 - **First-party only.** Seed Custom Audiences / Lookalikes from *opted-in* leads captured here; never from
   scraped/appended third-party PII. Never echo the internal score back in the public form response
-  (`src/index.js:217`).
+  (`src/index.js`).

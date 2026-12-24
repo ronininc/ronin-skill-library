@@ -1,12 +1,13 @@
 ---
 name: cold-email-stack
-description: The vetted open-source cold-email stack (from github.com/topics/cold-email) and the house rules for any cold outreach Ronin, Solomon, or a client CRM sends. Use WHENEVER a task involves cold email or outbound: building or fixing an outreach campaign, finding or verifying lead emails, a bounce/deliverability problem, warmup, writing cold copy, reply handling, an AI SDR/GTM agent, or "use the cold-email repos". Covers which repo does what, its licence posture (MIT/Apache usable, AGPL run-only, unlicensed reference-only), and the non-negotiables: verify every mailbox before the first send, keep bounces under 2-3% with a breaker at 8%, authenticate the sending domain, warm new senders, and never send what the operator has not released.
+description: >-
+  The vetted open-source cold-email stack (from github.com/topics/cold-email) and the house rules for any cold outreach a person, an assistant or a CRM sends. Use WHENEVER a task involves cold email or outbound: building or fixing an outreach campaign, finding or verifying lead emails, a bounce/deliverability problem, warmup, writing cold copy, reply handling, an AI SDR/GTM agent, or "use the cold-email repos". Covers which repo does what, its licence posture (MIT/Apache usable, AGPL run-only, unlicensed reference-only), and the non-negotiables: verify every mailbox before the first send, keep bounces under 2-3% with a breaker at 8%, authenticate the sending domain, warm new senders, and never send what the operator has not released.
 ---
 
 # Cold-email stack
 
 Sourced from https://github.com/topics/cold-email (418 repos, vetted 2026-09-25 by licence, activity and fit).
-Measured reason this exists: Ronin's outreach bounced **87 of 182 sends (48%)** on addresses scraped from
+Measured reason this exists: your outreach bounced **87 of 182 sends (48%)** on addresses scraped from
 business websites whose domains *did* have mail servers. Mailbox-level verification was missing, and a
 sender that bounces like that gets blocklisted.
 
@@ -21,7 +22,7 @@ sender that bounces like that gets blocklisted.
 5. **Release per batch.** The operator releases outbound; nothing auto-sends on an agent's say-so.
 6. **Honour opt-outs instantly** and include a postal address + unsubscribe (CAN-SPAM).
 
-**Port 25 is blocked** on Cloudflare Workers and on most home ISPs (confirmed on Robbie's), so SMTP
+**Port 25 is blocked** on Cloudflare Workers and on most home ISPs, so SMTP
 mailbox probing cannot run there. Verify through an HTTPS verification API instead.
 
 ## Repos by role
@@ -33,7 +34,7 @@ mailbox probing cannot run there. Verify through an HTTPS verification API inste
 | GTM agent (CLI + dashboard) | oneshot-agent/oneshot-gtm (TS) | MIT | Reference for receipt-backed, pay-per-result outbound agents. |
 | AI SDR pipeline | iPythoning/b2b-sdr-agent-template | MIT | 10-stage pipeline + cron layout to compare against the CRM's autopilot. |
 | Claude/Codex GTM skills | explorium-ai/gtm-skills | MIT | Enrichment/prospecting skill patterns. |
-| Sales MCP + skills | LaGrowthMachine/gtm-system | MIT | MCP-server pattern for campaigns + reply handling; mirrors the CRM's /mcp/solomon. |
+| Sales MCP + skills | LaGrowthMachine/gtm-system | MIT | MCP-server pattern for campaigns + reply handling; mirrors the CRM's /mcp/operator. |
 | Autonomous sales agent | ethanplusai/harvey (Python) | MIT | Find → write → send → reply → book loop, for comparison. |
 | Lead gen / ICP scoring | buildingopen/opengtm | MIT | Clay/Apollo-style ICP scoring ideas. |
 | Cold copy | felixleezd/cold-message-writer | MIT | Short, specific, human, easy-yes copy for email/LinkedIn/X. |
@@ -42,7 +43,7 @@ mailbox probing cannot run there. Verify through an HTTPS verification API inste
 | Trade/B2B assistant | chefroger/smart-trade-ai | **AGPL-3.0** | Run locally only. Never copy code into a private repo. |
 | Playbooks / GTM OS / autogtm / openleads | weilun88313/B2B-Playbook, markster/markster-os, cmn-labs/autogtm, Samyrrrrrr990/openleads | no licence | **Reference only**: read for ideas, copy nothing. |
 
-## Where it is wired in Ronin
+## Where to wire it in
 
 - **CRM pre-send gate** (`worker/outreach.ts` → `worker/mailbox-verify.ts`): local junk rules (image
   filenames, placeholder/no-reply/site-builder addresses) always; mailbox check through the operator's
@@ -50,7 +51,7 @@ mailbox probing cannot run there. Verify through an HTTPS verification API inste
   and `EMAIL_VERIFY_KEY` are set as Worker secrets. Verdicts are cached per address. Bounce breaker included.
   Proof: `npm run proof:mailbox`.
 - **Discovery** (`worker/lead-generation.ts`): pages past businesses already checked (`lead_discovery_seen`).
-- **Solomon**: sees this skill through the CRM Skill Library (`list_skills` / `get_skill` over MCP).
+- **The assistant**: sees this skill through the CRM Skill Library (`list_skills` / `get_skill` over MCP).
 
 ## Cold copy, in one screen
 

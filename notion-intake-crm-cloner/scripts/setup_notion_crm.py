@@ -2,7 +2,7 @@
 """Clone a client-owned lead CRM into a client's OWN Notion workspace via the Notion API.
 
 Two shapes from one script:
-  --shape marketplace  (default) : two-sided case-matching marketplace (e.g. Case Plug) —
+  --shape marketplace  (default) : two-sided case-matching marketplace —
                                    Consumer Leads -> Match -> Attorney Partners + Billing + Marketing ROI.
   --shape firm                   : single-firm intake CRM (Leads + Marketing + Referral + Signed Cases).
 

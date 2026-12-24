@@ -24,17 +24,19 @@ composition **donut** and a time-series **area+line**. No library, no CDN (so a
 tight CSP can't break them), palette-driven so they match the theme. Use for
 overview tiles on a dashboard; not for heavy interactive analytics.
 
-## Reference implementation
-`~/Projects/clients/wavelygth/portal/index.html` (patterns only, no client data):
-- **L1129-1156** — `renderDash()`: the surrounding tile (fills a positions table, then calls both charts). Shows the intended data shape: an array of items each with `{kind, value, label, symbol, …}`.
-- **L1158-1178** — `renderDonut()`: the donut.
-- **L1180-1203** — `renderLine()`: the async area+line NAV chart (fetches history, autoscales, degrades).
-- **L688** — `PALETTE = ['#38e6d0','#5b8cff','#a884ff','#e7c78a','#8b97a6']` (the accent ramp both charts index into).
-- CSS holders: `portal-design-system` L119-123 (`.donutRow`, `.legend`, `#lineChart{width:100%;height:190px}`).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`portal/index.html` (patterns only, no client data):
+- `renderDash()`: the surrounding tile (fills a positions table, then calls both charts). Shows the intended data shape: an array of items each with `{kind, value, label, symbol, …}`.
+- `renderDonut()`: the donut.
+- `renderLine()`: the async area+line NAV chart (fetches history, autoscales, degrades).
+- `PALETTE = ['#38e6d0','#5b8cff','#a884ff','#e7c78a','#8b97a6']` (the accent ramp both charts index into).
+- CSS holders: `portal-design-system` (`.donutRow`, `.legend`, `#lineChart{width:100%;height:190px}`).
 
 ## The two primitives
 
-**Donut — stroke-dasharray arithmetic on a stacked circle (L1158-1178):**
+**Donut — stroke-dasharray arithmetic on a stacked circle:**
 The trick: a `<circle r="15.9">` has a circumference of ~100 units, so a slice
 is literally its percentage. Each slice is one `<circle>` with
 `stroke-dasharray="pct (100-pct)"` and a running `stroke-dashoffset`.
@@ -58,7 +60,7 @@ function renderDonut(entries) {           // entries: [ [label, value], … ]
 ```
 Markup: `<svg id="donut" viewBox="0 0 42 42"></svg>` + a `#donutLegend` element.
 
-**Area+line — autoscaled NAV chart (L1180-1203):**
+**Area+line — autoscaled NAV chart:**
 ```js
 async function renderLine(series) {        // series: [ {total:Number}, … ]
   const svg = $('lineChart'); svg.innerHTML = '';

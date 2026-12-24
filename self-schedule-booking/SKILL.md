@@ -38,21 +38,23 @@ any consult/appointment booking a client CRM should own end-to-end.
   skill is the destination page + `scheduleBook` claim it drives.
 - **crm-build-standard** — supplies `contacts` and `meetings`.
 
-## Reference implementation (ronininc — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - `worker/autopilot.ts`
-  - **L123–149** timezone slot math: `zonedTimestamp()` (two-pass wall-clock→epoch for any IANA tz, DST-correct), `isoWeekday()`, `slotLabel()`.
-  - **L151–182** `openSlots()` — the core generator: pulls already-`booked` meetings, walks the window day-by-day resolving local Y-M-D per offset, skips slots inside the near-term buffer, off-days, and any that **overlap** an existing booking; returns `{start, label}[]` capped at `max`.
-  - **L184–248** `createMeetEvent()` (Calendar event + `conferenceData.createRequest` → Meet link, `sendUpdates=all`), the in-thread Gmail send used to deliver the link, and `bookingToken()` (two concatenated uuids → 64 hex).
-  - **L256–303** booking-link send (`ensureBookingToken`, `sendBookingFor`, `sendBookingByMeeting`).
-  - **L314–377** the public self-schedule surface:
-    - **L321–327** `meetingByToken()` — validates the token against `/^[a-f0-9]{64}$/i` **before** any query.
-    - **L329–340** `scheduleInfo()` — returns booked-state or open slots for the token.
-    - **L342–377** `scheduleBook()` — re-derives slots and rejects a `start` not in the current open set, creates the Meet event, then the **race-safe claim** (L366–372): `UPDATE meetings SET status='booked',... WHERE booking_token=? AND status='proposed'`; `if (!claim.meta.changes)` it lost the race → returns the already-booked result. Writes an activity + heartbeat on success.
-- `worker/business-apps.ts` **L96–135** `bookMeeting()` — the admin one-click variant (operator books a specific meeting directly).
-- `migrations/0020_autopilot.sql` **L50–55** — `meetings` ALTERs (`booking_token`, `booking_sent_at`, `duration_min`) + **partial UNIQUE index** `WHERE booking_token IS NOT NULL`.
-- `worker/index.ts` **L51–56** — public routes: `GET /api/schedule?t=` (open slots) and `POST /api/schedule?t=` (claim), the POST guarded by `sameOrigin`.
+  - timezone slot math: `zonedTimestamp()` (two-pass wall-clock→epoch for any IANA tz, DST-correct), `isoWeekday()`, `slotLabel()`.
+  - `openSlots()` — the core generator: pulls already-`booked` meetings, walks the window day-by-day resolving local Y-M-D per offset, skips slots inside the near-term buffer, off-days, and any that **overlap** an existing booking; returns `{start, label}[]` capped at `max`.
+  - `createMeetEvent()` (Calendar event + `conferenceData.createRequest` → Meet link, `sendUpdates=all`), the in-thread Gmail send used to deliver the link, and `bookingToken()` (two concatenated uuids → 64 hex).
+  - booking-link send (`ensureBookingToken`, `sendBookingFor`, `sendBookingByMeeting`).
+  - the public self-schedule surface:
+    - `meetingByToken()` — validates the token against `/^[a-f0-9]{64}$/i` **before** any query.
+    - `scheduleInfo()` — returns booked-state or open slots for the token.
+    - `scheduleBook()` — re-derives slots and rejects a `start` not in the current open set, creates the Meet event, then the **race-safe claim**: `UPDATE meetings SET status='booked',... WHERE booking_token=? AND status='proposed'`; `if (!claim.meta.changes)` it lost the race → returns the already-booked result. Writes an activity + heartbeat on success.
+- `worker/business-apps.ts` `bookMeeting()` — the admin one-click variant (operator books a specific meeting directly).
+- `migrations/0020_autopilot.sql` — `meetings` ALTERs (`booking_token`, `booking_sent_at`, `duration_min`) + **partial UNIQUE index** `WHERE booking_token IS NOT NULL`.
+- `worker/index.ts` — public routes: `GET /api/schedule?t=` (open slots) and `POST /api/schedule?t=` (claim), the POST guarded by `sameOrigin`.
 - `public/schedule/index.html` + `public/schedule/schedule.js` — the standalone page (noindex, reads `?t=`, groups slots by day, disables all slots while claiming, refreshes on "no longer available").
-- `public/admin/admin.js` **L1578–1591** — the booking-queue card (Send link / Copy link / booked+Meet states).
+- `public/admin/admin.js` — the booking-queue card (Send link / Copy link / booked+Meet states).
 
 ## How to reapply it
 **1. Migration.** On your `meetings` table add `booking_token TEXT`, `booking_sent_at INTEGER`, `duration_min INTEGER`, and a **partial unique index**:

@@ -32,22 +32,24 @@ qualified thread into a contact + deal), **outbound-compliance-gate** (honor `st
 channels), and **crm-mcp-server** (expose `list_social_conversations` / `send_social_reply` to an operator
 brain — read/write behind token scopes). The AI draft step uses a pluggable brain helper.
 
-## Reference implementation (ronininc — read these)
-- **Everything** — `worker/social-messaging.ts:1-346`. Key parts:
-  - `handleMetaWebhook` (`:191-212`) — the signed intake (defer to signed-webhook-intake for the crypto).
-  - `processMetaWebhook` (`:137-189`) — the ingest: classify → upsert conversation → `INSERT OR IGNORE`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Everything** — `worker/social-messaging.ts`. Key parts:
+  - `handleMetaWebhook` — the signed intake (defer to signed-webhook-intake for the crypto).
+  - `processMetaWebhook` — the ingest: classify → upsert conversation → `INSERT OR IGNORE`
     the message → maybe auto-reply.
-  - `classifyIntent` (`:60-74`) — the dependency-free buying-signal / opt-out classifier.
-  - `sendSocialReply` (`:81-126`) — the window-gated, opt-out-checked send via the Graph API.
-  - `draftSocialReply` (`:274-305`) — AI drafts, never sends.
-  - `personalizedReply` (`:76-79`) — template with `{{message}}`.
-  - `connected` (`:24-26`) — the honest "is this actually wired?" gate.
+  - `classifyIntent` — the dependency-free buying-signal / opt-out classifier.
+  - `sendSocialReply` — the window-gated, opt-out-checked send via the Graph API.
+  - `draftSocialReply` — AI drafts, never sends.
+  - `personalizedReply` — template with `{{message}}`.
+  - `connected` — the honest "is this actually wired?" gate.
 - **Schema** — `migrations/0017_social_messaging.sql` (three tables + the seed channel row + the unique
   indexes that make ingest idempotent).
-- **Router** — `worker/index.ts:80` (`/api/integrations/meta/webhook`, public, NOT under the admin gate).
-- **Admin dispatch** — `worker/admin.ts:298-302` (`social`, `social/settings`, `social/send`,
+- **Router** — `worker/index.ts` (`/api/integrations/meta/webhook`, public, NOT under the admin gate).
+- **Admin dispatch** — `worker/admin.ts` (`social`, `social/settings`, `social/send`,
   `social/draft`, `social/conversation`).
-- **Inbox UI** — `public/admin/admin.js:1316-1370` (thread list, window pill, Draft-with-AI, Reply).
+- **Inbox UI** — `public/admin/admin.js` (thread list, window pill, Draft-with-AI, Reply).
 
 ## How to reapply it
 1. **Migration** — copy the three tables: `social_channels` (per-account config + `auto_reply_template`),

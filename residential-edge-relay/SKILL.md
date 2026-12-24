@@ -46,29 +46,31 @@ on the serve side — a relay that stops should surface as stale, not silent), `
 circuit-breaker` (fail-closed on the Worker's own outbound), and `text-campaign-platform` (the
 outbound-send sibling: same claim-once/heartbeat contract pointed the other way).
 
-## Reference implementation — exact source (lift the proven code)
-Cleanest PUSH relay — `~/ronin-osint/flight-relay.py`:
-- Why-it-exists docstring (edge 429/403 → home IP → push to `feed_cache`, no serve-path change) —
-  `flight-relay.py:7-30`.
-- `SOURCES` list of free mirrors tried in order until one answers — `flight-relay.py:52-56`.
-- `fetch_aircraft()` — fetch + normalize into the EXACT GeoJSON feature shape the Worker serves,
-  incl. the airline-vs-private classifier — `flight-relay.py:67-107`.
-- `push(features)` — `POST … Authorization: Bearer {TOKEN}` of the FeatureCollection —
-  `flight-relay.py:110-117`.
-- `one_cycle()` + `main()` — `--once` / `--dry-run` / loop, and a loop that stays alive across
-  transient upstream errors — `flight-relay.py:120-148`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-CLAIM relay — `~/ronin-osint/dm-relay.py`:
-- `api(path, payload)` first-party bearer POST — `dm-relay.py:93-98`.
-- `cycle()` — `claim` a job → `handle()` → `result` — `dm-relay.py:392-398`.
-- Loop paces tight when it worked a job, backs off when idle — `dm-relay.py:425-431`.
+Cleanest PUSH relay — `flight-relay.py`:
+- Why-it-exists docstring (edge 429/403 → home IP → push to `feed_cache`, no serve-path change) —
+  `flight-relay.py`.
+- `SOURCES` list of free mirrors tried in order until one answers — `flight-relay.py`.
+- `fetch_aircraft()` — fetch + normalize into the EXACT GeoJSON feature shape the Worker serves,
+  incl. the airline-vs-private classifier — `flight-relay.py`.
+- `push(features)` — `POST … Authorization: Bearer {TOKEN}` of the FeatureCollection —
+  `flight-relay.py`.
+- `one_cycle()` + `main()` — `--once` / `--dry-run` / loop, and a loop that stays alive across
+  transient upstream errors — `flight-relay.py`.
+
+CLAIM relay — `dm-relay.py`:
+- `api(path, payload)` first-party bearer POST — `dm-relay.py`.
+- `cycle()` — `claim` a job → `handle()` → `result` — `dm-relay.py`.
+- Loop paces tight when it worked a job, backs off when idle — `dm-relay.py`.
 
 Other proven instances of the same contract:
-- `browser-relay.py:49-62` — claim a read job, render locally, post text/err back.
-- `runner.py:20-57` — claim → shell out to `enrich.py` → post dossier/err (subprocess variant).
-- `kronos-relay.py:208-220` — **dual-cadence** variant: a fast on-demand request lane
-  (`claim_requests`/`serve_requests`, `:140-183`) plus a slow full-sweep cadence.
-- `ronin-miner.py:200-216` — a **report** relay whose Worker reply carries the arm-gate
+- `browser-relay.py` — claim a read job, render locally, post text/err back.
+- `runner.py` — claim → shell out to `enrich.py` → post dossier/err (subprocess variant).
+- `kronos-relay.py` — **dual-cadence** variant: a fast on-demand request lane
+  (`claim_requests`/`serve_requests`) plus a slow full-sweep cadence.
+- `data-relay.py` — a **report** relay whose Worker reply carries the arm-gate
   (`halted` → "arm the rig in the app to record stats").
 
 ## How to reapply — the wiring + THE INVARIANT
@@ -77,16 +79,16 @@ Other proven instances of the same contract:
    job (atomic claim), `POST /api/<x>/result` records the outcome.
 2. **Auth = one shared bearer** (`scoped-bearer-token`). Set it as a Worker secret; export the same
    string on the home box. `printf '%s' "$SECRET" | npx wrangler secret put <NAME>` (see
-   `flight-relay.py:31-33`).
+   `flight-relay.py`).
 3. **Arm-gate** on the serve/accept side: a boolean the operator flips in the app. The Worker
-   IGNORES pushes (or refuses to serve) when disarmed and tells the relay so (`ronin-miner.py:209`).
+   IGNORES pushes (or refuses to serve) when disarmed and tells the relay so (`data-relay.py`).
    A stopped relay then reads as "no data / stale", never an error page.
 4. **Loop hygiene:** `--once` and `--dry-run` for testing; the long loop catches transient
-   upstream/network errors, logs, and continues (`flight-relay.py:143-148`); jitter/backoff on
+   upstream/network errors, logs, and continues (`flight-relay.py`); jitter/backoff on
    sources that rate-limit (see grounded-llm-extraction for the rotation).
 5. **Cost/sovereignty guard:** if the relay claims to be "free," assert its model/service host is
-   localhost so it can't silently start billing a remote — `dm-relay.py:401-409`,
-   `geospy-relay.py:41-44`.
+   localhost so it can't silently start billing a remote — `dm-relay.py`,
+   `geospy-relay.py`.
 
 **THE INVARIANT:** the relay does the work the edge *can't* and hands the Worker a value in the
 schema it *already serves* — so the serve path is unchanged and unaware. The edge stays the source
@@ -96,15 +98,15 @@ compute) INTO the operator's OWN Worker.
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **Datacenter-IP blocks are the whole reason.** Don't "fix" it by fetching from the Worker — that
-  is the thing that 429s. The residential IP is load-bearing (`flight-relay.py:50-51`).
-- **Match the served schema exactly.** `flight-relay.py:92-105` builds features the serve route
+  is the thing that 429s. The residential IP is load-bearing (`flight-relay.py`).
+- **Match the served schema exactly.** `flight-relay.py` builds features the serve route
   already expects; a mismatched push silently renders nothing. Validate with `--dry-run` first.
 - **Idempotency on CLAIM.** The claim must be atomic (one relay gets one job) and results dedup;
   re-posts must be harmless. `runner.py` posts either `{dossier}` or `{error}` so a job always
-  closes (`runner.py:53-57`).
+  closes (`runner.py`).
 - **Keep the loop alive.** One bad upstream response must not kill a 24/7 relay — every loop here
-  wraps the cycle in `try/except` and sleeps (`flight-relay.py:143-148`, `dm-relay.py:425-431`).
-- **Frugal by design:** one D1 upsert per push, nothing persisted to R2 (`flight-relay.py:17-18`).
+  wraps the cycle in `try/except` and sleeps (`flight-relay.py`, `dm-relay.py`).
+- **Frugal by design:** one D1 upsert per push, nothing persisted to R2 (`flight-relay.py`).
 - **Liveness is host-bound:** the feature is live only while the home box + relay run — the same
   constraint the memory notes flag for the flight relay. Pair with `money-feed-health-monitor` so
   the app shows staleness honestly.

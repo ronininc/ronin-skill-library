@@ -1,7 +1,7 @@
 # Keys & Connectors — turnkey onboarding list
 
-Every third-party key the Ronin-OS CRM (`ronininc-site`) can consume, grounded from
-the live worker (`grep env.<KEY>` across `worker/` + `wrangler.jsonc`, 2026-09-19).
+Every third-party key the CRM can consume, grounded from
+the live worker (`grep env.<KEY>` across `worker/` + `wrangler.jsonc`).
 This is the "plug your keys in and it's live" surface for reselling.
 
 **Design principle — inert until keyed.** Every connector reads its `env.X` and
@@ -137,11 +137,6 @@ credentials: `OPEN_DATA`, `OPEN_DATA_IMPORT`, `DOMAIN_PROBES`, `NEED_PROBE`,
 `BUSINESS_ENRICHMENT`. `LEAD_GENERATION` / `MAPTILES` are R2 bindings (create the
 bucket, no key). Confirm each usage before treating as a key.
 
-## Not yet wired
-- `CJ_API_KEY` — appeared in an earlier key dump but is **not read by current code**.
-  No plumbing exists yet; adding the secret does nothing until a connector reads it.
-
----
 
 ### One-glance count
 5 bindings · 5 vars (+3 undeclared to add) · ~40 secrets across 12 capability groups.

@@ -22,33 +22,35 @@ A debounced, multi-type record search with an inline results panel, and a CSV ex
 matching set. Drop it into any admin/operator console where the operator needs to locate a record
 fast across several tables and occasionally pull the matches into a spreadsheet.
 
-## Reference implementation (Wavelygth — lift from here)
-- **Client** — `~/Projects/clients/wavelygth/portal/index.html` L1206-1253
-  - Debounce L1206-1212: `input` handler clears a timer, ignores `<2` chars, fires `runSearch(q)`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Client** — `portal/index.html`
+  - Debounce: `input` handler clears a timer, ignores `<2` chars, fires `runSearch(q)`
     after **220 ms**.
-  - `runSearch(q)` L1213-1234: fetches `/api/admin/search?q=`; **stale-response guard** L1217 —
+  - `runSearch(q)`: fetches `/api/admin/search?q=`; **stale-response guard** —
     `if (input.value.trim() !== d.query) return` (the server echoes the query back, so a slow
     earlier request can't clobber a newer result); renders `group()`/`row()` helpers into typed
     sections, each row carrying a contextual action button via `data-*`.
-  - Result click delegation L1235-1245: `data-pf` → switch to the statement tab + select that
+  - Result click delegation: `data-pf` → switch to the statement tab + select that
     record; `data-reinvite` → fire the re-invite flow. (Pattern: navigate, don't reload.)
-  - CSV export L1247-1253: a `≥2`-char check, then build `<a href="/api/admin/search/export?q=…">`,
+  - CSV export: a `≥2`-char check, then build `<a href="/api/admin/search/export?q=…">`,
     `document.body.appendChild → click → remove`. **Same-origin GET carries the session cookie**,
     so no token goes in the URL.
-- **Server** — `~/Projects/clients/wavelygth/worker/index.js`
-  - `likeArg(q)` L1550 — escapes `\ % _` and wraps in `%…%`; every LIKE uses `ESCAPE '\'` (L1554).
-  - `recordSearch(env, q, LIM)` L1552-1592 — one query per record type, each `… WHERE col LIKE ?
+- **Server** — `worker/index.js`
+  - `likeArg(q)` — escapes `\ % _` and wraps in `%…%`; every LIKE uses `ESCAPE '\'`.
+  - `recordSearch(env, q, LIM)` — one query per record type, each `… WHERE col LIKE ?
     ESCAPE '\' OR id = ? … LIMIT ?`; returns `{ results: {typeA, typeB, …}, total }`. (In
-    Wavelygth some types are fanned out across shards then labelled — that's the commerce-spine
+    an investor-portal build some types are fanned out across shards then labelled — that's the commerce-spine
     shard router; on a single DB it's just N queries.)
-  - `handleAdminSearch(env, url)` L1594-1599 — trims `q`, returns empty on `<2` chars, else
+  - `handleAdminSearch(env, url)` — trims `q`, returns empty on `<2` chars, else
     `recordSearch(env, q, 25)` and echoes `{ query: q, … }`.
-  - `csvCell(v)`/`csvRows(rows)` L1603-1607 — RFC-4180 quoting (wrap + double any `"` when the cell
+  - `csvCell(v)`/`csvRows(rows)` — RFC-4180 quoting (wrap + double any `"` when the cell
     has `",\r\n`).
-  - `handleSearchExport(env, url)` L1611-1631 — `recordSearch(env, q, 2000)`, flattens every type
+  - `handleSearchExport(env, url)` — `recordSearch(env, q, 2000)`, flattens every type
     into rows with a leading `type` column, prepends a **UTF-8 BOM** (`﻿`) so Excel reads it right,
     returns `text/csv` + `content-disposition: attachment; filename="records-<date>.csv"`.
-  - Routes L3227-3228, behind the single admin gate L3172.
+  - Routes, behind the single admin gate.
 
 ## How to reapply it
 1. **Server:** copy `likeArg` + the `ESCAPE '\'` convention. Write `recordSearch(env, q, LIM)` with

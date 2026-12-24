@@ -28,28 +28,30 @@ storage and zero card on file. Reach for it on any free-tier build that needs im
 crossed the threshold where R2 is worth it — then graduate to commerce-spine's R2 offload later
 without changing the serving URL.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/media.js`:
-- `MAX_IMAGE_BYTES = 650_000` L10 — the cap that keeps base64 under D1's row/response limit.
-- `serveImage(env, id)` L26–35 — decode base64 → `Response(bytes)` with `Content-Type`, `ETag`, and
+- `MAX_IMAGE_BYTES = 650_000` — the cap that keeps base64 under D1's row/response limit.
+- `serveImage(env, id)` — decode base64 → `Response(bytes)` with `Content-Type`, `ETag`, and
   `Cache-Control: public, max-age=86400`.
-- `storeImage(env, productId, ct, bytes, source)` L37–50 — `INSERT … ON CONFLICT(product_id) DO UPDATE`
+- `storeImage(env, productId, ct, bytes, source)` — `INSERT … ON CONFLICT(product_id) DO UPDATE`
   upsert into `product_images`, then flag the owner row (`products.image_key='db'`, `image_source`) so
   the catalog query can emit an `image_url` WITHOUT selecting the bytes.
-- `uploadImage` L53–60 — manual staff upload path (raw bytes → D1), rejects empty / over-cap.
-- `syncItemImage` / `syncAllImages` L63–90 — mirror a POS/Clover item image into D1 (the "train tracks").
-- `topOrderedProductIds` L97–108 + `syncTopImages` L111–124 — DEMAND-ranked auto-populate: pull photos
-  for the top-N most-ordered mapped items; `syncImageByCloverItem` L127–131 is the webhook-driven re-pull.
+- `uploadImage` — manual staff upload path (raw bytes → D1), rejects empty / over-cap.
+- `syncItemImage` / `syncAllImages` — mirror a POS/Clover item image into D1 (the "train tracks").
+- `topOrderedProductIds` + `syncTopImages` — DEMAND-ranked auto-populate: pull photos
+  for the top-N most-ordered mapped items; `syncImageByCloverItem` is the webhook-driven re-pull.
 - **Schema:** `worker/migrations/0010_image_store_d1.sql` — `product_images(product_id PK, content_type,
   data_b64, bytes, etag, source, updated_at)`, its own table so bytes never ride along.
-- Base64 helpers L12–23 chunk `String.fromCharCode` (0x8000) to avoid arg-length limits on big buffers.
+- Base64 helpers chunk `String.fromCharCode` (0x8000) to avoid arg-length limits on big buffers.
 
 ## How to reapply
 1. Migration: a dedicated `<entity>_images` table (PK = owner id) holding `data_b64` + `content_type` +
    `etag` + `bytes` + `source`; add an image flag/columns to the owner table for lean list queries.
-2. Route: `GET /api/media/<id>` → `serveImage` (see `worker/index.js` L119); `POST …/image` → `uploadImage`
-   (L1074) with the raw body + its `Content-Type`.
-3. Optional POS mirror + demand-ranked top-N sync on a cron / admin button (L1021).
+2. Route: `GET /api/media/<id>` → `serveImage` (see `worker/index.js`); `POST …/image` → `uploadImage`
+ with the raw body + its `Content-Type`.
+3. Optional POS mirror + demand-ranked top-N sync on a cron / admin button.
 
 ## Gotchas (from the code)
 - Enforce the cap on BOTH paths (upload AND mirror) and REJECT over-cap with a clear message — never

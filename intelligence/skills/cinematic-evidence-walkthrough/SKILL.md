@@ -52,37 +52,38 @@ the per-asset cinematic walk, use this.
 GIF/MP4 of its screens. This is the opposite: a hand-authored player the *visitor* drives through
 pre-shot footage of a physical space. Different tool, don't cross them.
 
-## Reference implementation (lift the proven code)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 The proven player is a single file, byte-identical in two places under
-`~/Projects/clients/wavelygth/`:
-- `walkthrough/index.html` — the standalone hosting package (467 lines).
+- `walkthrough/index.html` — the standalone hosting package.
 - `public/camelback/index.html` — the same file served inside the portal build. **Diff-identical**
   to the above; lift either. `walkthrough/README.md` documents deploy + editing; `walkthrough/_headers`
   is the Cloudflare cache rule.
 
 Map of the one file (`index.html`):
-- **Manifest (edit this per asset):** `L250–308`
-  - `ESTATE` (the dossier object): `name`, `badge`, `ledger` = array of `[label, value, source, status]` — **L250–261**
-  - `SCENES` (one entry per room/stop): **L262–306** — each `{ id, key, wing, name, pc, dc, desc, spots[] }`
-  - `MEDIA` (key → media map): **L308** — `{ "<key>": { v:"assets/x.webm", p:"assets/x.jpg" }, … }`
-- **Engine (leave alone; it's generic):** `L310–464`
-  - Preloaded, primed video pool for zero-latency travel — **L318–328**
-  - Thumbnail rail build — **L330–337**
-  - Drag progress scrubber (pointer capture + index-from-x math) — **L339–348**
-  - Evidence tags: `sideFor(x,y)` auto-placement + `renderSpots(scene)` — **L350–362**
-  - Inspect card: `inspect(k)`, `chip(status)`, `positionCardAt(spotEl)`, `closeInspect()` — **L363–395**
-  - Dossier card: `openDossier()` — **L376–386**
-  - Travel: `go(idx)` — swaps front/leaving scene, sets per-scene `--pc/--dc`, updates caption/rail/scrubber, re-renders spots — **L397–414**
-  - Controls (prev/next/dossier/cinema/tags buttons) — **L416–425**
-  - Auto-tour (7.2 s tick) — **L427–431**
-  - Keyboard (←/→, Esc, `e` tags, `d` dossier, Space play/pause, `1–9` jump) — **L433–441**
-  - Swipe-to-walk — **L443–446**
-  - Depth **parallax that keeps tags pinned** (stage + spots share ONE translate) — **L448–454**
-  - Boot (prime scene 0, first caption, render spots) — **L456–464**
-- **CSS (the whole look):** `L40–201` — spots/tags/connectors **L70–103**, inspect card **L105–132**,
-  HUD **L134–149**, caption **L151–164**, arrows **L166–169**, dock (scrubber + rail) **L171–194**,
-  mobile block **L196–200**.
-- **Body shell + `data-mode`:** `L203–247` (`<body data-mode="estate-walk">`; the other mode is `showroom`).
+- **Manifest (edit this per asset):**
+  - `ESTATE` (the dossier object): `name`, `badge`, `ledger` = array of `[label, value, source, status]`
+  - `SCENES` (one entry per room/stop): — each `{ id, key, wing, name, pc, dc, desc, spots[] }`
+  - `MEDIA` (key → media map): — `{ "<key>": { v:"assets/x.webm", p:"assets/x.jpg" }, … }`
+- **Engine (leave alone; it's generic):**
+  - Preloaded, primed video pool for zero-latency travel
+  - Thumbnail rail build
+  - Drag progress scrubber (pointer capture + index-from-x math)
+  - Evidence tags: `sideFor(x,y)` auto-placement + `renderSpots(scene)`
+  - Inspect card: `inspect(k)`, `chip(status)`, `positionCardAt(spotEl)`, `closeInspect()`
+  - Dossier card: `openDossier()`
+  - Travel: `go(idx)` — swaps front/leaving scene, sets per-scene `--pc/--dc`, updates caption/rail/scrubber, re-renders spots
+  - Controls (prev/next/dossier/cinema/tags buttons)
+  - Auto-tour (7.2 s tick)
+  - Keyboard (←/→, Esc, `e` tags, `d` dossier, Space play/pause, `1–9` jump)
+  - Swipe-to-walk
+  - Depth **parallax that keeps tags pinned** (stage + spots share ONE translate)
+  - Boot (prime scene 0, first caption, render spots)
+- **CSS (the whole look):** — spots/tags/connectors, inspect card,
+  HUD, caption, arrows, dock (scrubber + rail),
+  mobile block.
+- **Body shell + `data-mode`:** (`<body data-mode="estate-walk">`; the other mode is `showroom`).
 
 ## The manifest contract (the whole editable surface)
 Everything a new build changes lives in three JS objects near the top of the `<script>`. The engine
@@ -113,7 +114,7 @@ below them never needs to change.
 
 ## The player mechanics (what the engine gives you for free)
 - **Zero-latency travel.** All clips are created up front, `.load()`ed, and each is play→pause primed
-  on a stagger so the first frame is decoded before the visitor arrives (`L318–328`). Travel just
+  on a stagger so the first frame is decoded before the visitor arrives. Travel just
   toggles `.front`/`.leaving` classes with a cross-dissolve+scale; it never waits on the network.
 - **Five ways to walk, one `go(idx)`.** Drag scrubber, rail thumbnails, prev/next arrows, `←/→`,
   number keys `1–9`, and swipe all resolve to `go(idx)` (wraps modulo length). `go` also swaps the
@@ -121,9 +122,9 @@ below them never needs to change.
 - **Auto-tour.** The ▶ button (or Space) starts a 7.2 s-per-scene hands-off tour; any manual nav
   stops it (`stopTour()` is called by every control).
 - **Tags pinned by shared parallax.** On `mousemove` the stage AND the spots layer get the **same**
-  translate (`L448–454`), so tags appear glued to their objects as the frame drifts. This is why the
+  translate, so tags appear glued to their objects as the frame drifts. This is why the
   pin illusion holds — do not parallax them separately.
-- **Auto tag placement.** `sideFor(x,y)` (`L351`) picks whether a tag flips up/down/left/right based
+- **Auto tag placement.** `sideFor(x,y)` picks whether a tag flips up/down/left/right based
   on where the spot sits, so tags never run off-frame. The inspect card then positions itself beside
   the selected spot via `positionCardAt` (clamped to the viewport).
 - **Inspect + dossier are the same card element**, re-templated: a spot opens `inspect(k)` (label +
@@ -140,12 +141,12 @@ below them never needs to change.
 2. **Drop in footage.** Put one looping clip + one poster per stop in `assets/` (short clips — the
    reference rooms are 1–3 MB `.webm`, all well under Cloudflare's 25 MiB/file cap; total ~15 MB).
    Prefer descriptive, ordered names (`01_terrace.webm` / `.jpg`).
-3. **Rewrite the three manifest objects only** (`L250–308`):
+3. **Rewrite the three manifest objects only**:
    - `SCENES`: one entry per stop, in walk order; set `key` to the media key, `wing`/`name`/`desc`,
      the per-scene `pc`/`dc` accents, and the `spots` with **`x`/`y` in percent** over the frame.
    - `MEDIA`: map each `key` to its `{ v, p }` paths.
    - `ESTATE`: the asset name/badge + the `ledger` tuples for the dossier.
-   - Update `<title>`, the brand crest SVG/wordmark, and the readout copy (`L210–222`) to the client.
+   - Update `<title>`, the brand crest SVG/wordmark, and the readout copy to the client.
 4. **Place the spots by eye.** Load the page, watch a room, and nudge each spot's `x`/`y` percent
    until the pin sits on its object at the clip's resting frame. (There's no editor UI — this is a
    hand-authored tour; placement is a manual pass. Budget time for it.)
@@ -174,7 +175,7 @@ the slots, keep this player as the render.
   composition. If the footage is re-shot or re-cropped, the pins drift — re-check placement. Autoplay
   loops mean "resting frame" is approximate; place spots where they read across the loop.
 - **Parallax must move stage and spots together.** The pinned-tag illusion depends on `stage` and
-  `#spots` receiving the identical translate (`L452–453`). Split them and the tags float off their
+  `#spots` receiving the identical translate. Split them and the tags float off their
   objects.
 - **iOS/Safari video quirks are already handled — keep them.** Clips are `muted`, `playsInline`
   (both the property and the two `playsinline` attributes), `loop`, `preload="auto"`; `.play()` is

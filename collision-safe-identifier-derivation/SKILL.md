@@ -40,7 +40,9 @@ tag/category systems, tab or route slugs, menu-item keys. Composes with **spec-c
 (its `normalize_spec` step), **agnostic-import-parser** (header→column mapping), **d1-migration-recipes** /
 **commerce-spine** / **crm-build-standard** (the target schemas), and **single-source-data-embed**.
 
-## Reference implementation (apps/appforge — a prompt→app builder; OPEN these)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **In-scope uniqueness + idempotence** — `apps/appforge/backend/app/forge/spec.py`:
   - `slug(text)` (129-130) — the base normalizer: lowercase, non-alphanumerics → `_`, trim, and a
     non-empty fallback (`"item"`) so an all-symbol name never yields an empty key.
@@ -60,7 +62,7 @@ tag/category systems, tab or route slugs, menu-item keys. Composes with **spec-c
 - **Proof (hermetic)** — `apps/appforge/backend/tests/test_spec_slug_collision.py`: entity + field
   collisions disambiguated (15-44), the Supabase migration emits no duplicate quoted identifier (47-67),
   and disambiguation is idempotent across two `normalize_spec` runs (70-82).
-  `apps/appforge/backend/tests/test_baas_reserved_columns.py:46-65`: fields named "id"/"owner id"/"created
+  `apps/appforge/backend/tests/test_baas_reserved_columns.py`: fields named "id"/"owner id"/"created
   at" never re-emit a reserved column (owner_id → `owner_id_1`, id/created_at skipped), and no column name
   is defined twice in the whole migration.
 

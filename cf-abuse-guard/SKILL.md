@@ -29,20 +29,21 @@ public form.
 **Extends `cf-identity`.** It wires directly into cf-identity's `handleLogin` / `handleRegister`. Build
 cf-identity first; this hardens it.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
-- **Helpers:** `worker/index.js` **L145–197**
-  - `clientIp(req)` — `cf-connecting-ip` → `x-forwarded-for` → `'unknown'` — L153–155
-  - Tunable constants `LOGIN_WINDOW_SEC` / `LOGIN_MAX_IP` / `LOGIN_MAX_ACCOUNT` — L157–159
-  - `loginLockState(env, ip, email)` — read-only; one query SUM-CASEs both scopes; locked if either over budget — L163–175
-  - `recordLoginFailure(env, ip, email)` — a `env.DB.batch([...])` inserting both an ip: and an email: row — L176–181
-  - `clearLoginFailures(env, email)` — delete the account's rows on success — L182–184
-  - `rateLimit(env, key, limit, windowSec)` — fixed window; returns true when ALLOWED — L188–197
-- **Login wiring:** `worker/index.js` **L289–328** — lock gate BEFORE the password (L292–296), record on wrong
-  password (L302), record on a wrong MFA code too (L320), clear on success (L326).
-- **Rate-limit call sites:** register L261, signup L963, forgot L501, public capture L2115.
-- **Cron reaper:** `reapRateLimits(env)` L3055–3064, invoked from `scheduled()` L3292–3301 via
-  `ctx.waitUntil(...)`; `wrangler.jsonc` cron triggers L73–76.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Helpers:** `worker/index.js`
+  - `clientIp(req)` — `cf-connecting-ip` → `x-forwarded-for` → `'unknown'`
+  - Tunable constants `LOGIN_WINDOW_SEC` / `LOGIN_MAX_IP` / `LOGIN_MAX_ACCOUNT`
+  - `loginLockState(env, ip, email)` — read-only; one query SUM-CASEs both scopes; locked if either over budget
+  - `recordLoginFailure(env, ip, email)` — a `env.DB.batch([...])` inserting both an ip: and an email: row
+  - `clearLoginFailures(env, email)` — delete the account's rows on success
+  - `rateLimit(env, key, limit, windowSec)` — fixed window; returns true when ALLOWED
+- **Login wiring:** `worker/index.js` — lock gate BEFORE the password, record on wrong
+  password, record on a wrong MFA code too, clear on success.
+- **Rate-limit call sites:** register, signup, forgot, public capture.
+- **Cron reaper:** `reapRateLimits(env)`, invoked from `scheduled()` via
+  `ctx.waitUntil(...)`; `wrangler.jsonc` cron triggers.
 - **Migration:** `worker/migrations/0005_hardening.sql` — `login_failures` (+ `ix_login_failures_scope`) and
   `rate_counters` (composite PK `(rkey, window_start)`).
 

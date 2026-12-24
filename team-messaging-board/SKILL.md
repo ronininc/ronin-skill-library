@@ -24,30 +24,32 @@ encrypted bodies, on plain D1 with a polling read model. Members are **cf-identi
 rights lean on **clearance-rbac** role rank; bodies use **field-encryption-at-rest**. It is the
 staff-side mirror of **social-dm-inbox** (which owns external, webhook-driven customer DMs).
 
-## Reference implementation — exact source (all in `worker/index.js`, schema in `worker/migrations/`)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **Schema:** `0001_init.sql` — `conversations(kind: group|dm|support|announcement)`,
   `conversation_members(…, last_read_at)`, `messages(body encrypted)`, `message_mentions`. `0008_whole_team.sql`
-  adds `kind='team'`. Two fixed conversation ids seeded: `ANNOUNCE_ID` / `WHOLE_TEAM_ID` (`index.js:50-51`).
-- **Reads:** `listConversations` (`:877`, pinned-first ordering via `pinRank`), `getMessages` (`:914`).
-- **Writes:** `createConversation` (`:1026`), `postMessage` (`:1068`), `addMembers` (`:1122`),
-  `markRead` (`:1152`), `getOrCreateSupport` (`:1161`).
-- **Auto-membership:** `addToAnnouncements` (`:663`), `addToWholeTeam` (`:670`), `joinAllSupportLines` /
-  `leaveOthersSupportLines` (`:677`/`:688`) — called from the account-approval flow.
+  adds `kind='team'`. Two fixed conversation ids seeded: `ANNOUNCE_ID` / `WHOLE_TEAM_ID` (`index.js`).
+- **Reads:** `listConversations` (pinned-first ordering via `pinRank`), `getMessages`.
+- **Writes:** `createConversation`, `postMessage`, `addMembers`,
+  `markRead`, `getOrCreateSupport`.
+- **Auto-membership:** `addToAnnouncements`, `addToWholeTeam`, `joinAllSupportLines` /
+  `leaveOthersSupportLines` — called from the account-approval flow.
 
 ## How to reapply
 - **Kinds & membership model:** `announcement` (post gated to managers, everyone auto-joined),
   `team` (anyone posts, auto-joined, nobody can be manually added/removed), `support` (a private line a
   crew member has with the owners — created on demand, owners auto-added), `dm` (exactly two members,
-  reused if one already exists — `:1042`), `group` (ad-hoc). Seed the announcement/team rows with FIXED
+  reused if one already exists), `group` (ad-hoc). Seed the announcement/team rows with FIXED
   ids so the Worker can address them like constants.
-- **Posting rules (`postMessage`, `:1068`):** membership check first (403 if not in it); announcement
-  posting requires `canManage` (`:1076`); encrypt the body (`encField`) before insert; bump
+- **Posting rules (`postMessage`):** membership check first (403 if not in it); announcement
+  posting requires `canManage`; encrypt the body (`encField`) before insert; bump
   `conversations.last_at`; return the PLAINTEXT the sender wrote, never the ciphertext.
-- **Mentions only add on GROUP threads (`:1099`):** a mention pulls someone into a `group` thread, but on
+- **Mentions only add on GROUP threads:** a mention pulls someone into a `group` thread, but on
   a `dm`/`support`/`announcement` a mention of a non-member is ignored (never a back-door in). Because
   history has no cutoff, letting a mention add someone to a private line would expose everything said
   before they arrived.
-- **Polling read model (`getMessages`, `:914`):** client passes `after` = the last `created_at` it has;
+- **Polling read model (`getMessages`):** client passes `after` = the last `created_at` it has;
   query `created_at >= ?` (NOT `>`) and de-dupe on message id client-side. First open returns the
   NEWEST 500 (`SELECT … ORDER BY created_at DESC LIMIT 500` wrapped and re-sorted ASC), not the oldest.
 - **Read receipts:** `markRead` stamps `conversation_members.last_read_at`; the unread indicator is
@@ -60,9 +62,9 @@ staff-side mirror of **social-dm-inbox** (which owns external, webhook-driven cu
 - **No foreign keys in D1** → every `member_ids`/`mention_ids` entry must be checked
   `SELECT 1 FROM users WHERE id=? AND active=1` before insert, or you write junk rows nothing cleans up
   (`createConversation:1036`, `addMembers:1135`, `postMessage:1106`).
-- **`>=` cursor, not `>`** (`:919`): two posts in the same millisecond gave two rows with equal
+- **`>=` cursor, not `>`**: two posts in the same millisecond gave two rows with equal
   timestamps; `>` advanced the cursor past one and it was never delivered to anyone. Re-sending the
   boundary is free because the client de-dupes on id.
-- **Empty `addMembers` must not flip a DM to a group** (`:1145`): only promote `dm→group` when
+- **Empty `addMembers` must not flip a DM to a group**: only promote `dm→group` when
   `added>0`, else an empty call silently converts a private DM to a "group," re-opening the mention path.
-- `support`/`announcement`/`team` reject manual `addMembers` (`:1126`) — their membership is auto-managed.
+- `support`/`announcement`/`team` reject manual `addMembers` — their membership is auto-managed.

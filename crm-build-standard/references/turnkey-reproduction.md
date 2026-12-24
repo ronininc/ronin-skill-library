@@ -1,7 +1,7 @@
-# Turnkey reproduction — cloning the full Ronin OS for a client
+# Turnkey reproduction — cloning the full CRM OS for a client
 
 This is how `crm-build-standard` reproduces the **whole product** (not just a bespoke
-mini-CRM) so it sells en masse: **clone the de-branded Ronin OS template, parameterize
+mini-CRM) so it sells en masse: **clone the de-branded CRM OS template, parameterize
 it to the client, deploy, and let the client plug in keys.**
 
 ## Two reproduction modes — pick the right one
@@ -9,27 +9,16 @@ it to the client, deploy, and let the client plug in keys.**
 | Mode | When | How |
 |---|---|---|
 | **A · Bespoke-from-guts** | A client wants a *small, custom* CRM with their own record model | Compose `commerce-spine` + `cf-identity` + `cf-forms` + `cf-functions` from `references/starter-schema.sql` (the rest of this skill). Regenerates a minimal CRM. |
-| **B · Clone-the-OS (turnkey)** | "use our website and CRM skills for &lt;client&gt;" — the full Ronin OS, sold as a plan | **This file.** Clone the maintained template; do NOT regenerate a 77-module OS from references. |
+| **B · Clone-the-OS (turnkey)** | "use our website and CRM skills for &lt;client&gt;" — the full CRM OS, sold as a plan | **This file.** Clone the maintained template; do NOT regenerate a 77-module OS from references. |
 
-You cannot regenerate the Ronin OS (77 worker modules, 72+ migrations, a 359 KB admin
+You cannot regenerate the CRM OS (77 worker modules, 72+ migrations, a 359 KB admin
 SPA, PWA, cron autopilot, 3 MCP servers) from a skill. Mode B **clones and parameterizes**.
 
-## Canonical source of truth
+## Source of truth
 
-- **Product/template:** `~/Projects/ronininc-site`. `main` **is what's deployed** (prod
-  Worker `9d86b00c`); live work happens in `.claude/worktrees/*` and merges to `main` via
-  PR. Deploy is **one shared Worker, last-write-wins, from consolidated `main` only.**
-- **Migration head:** `0072_telephony` (main); `0073_tasks` in flight (PR #13). A fresh
-  clone targets the current head. Migrations are **additive-only ("Mode A"), sequential,
-  D1 FKs enforced local + remote.**
-- **Template hygiene to fix before cloning en masse:** migration numbers **0033 and 0034
-  are each used twice** (0033_clearances + 0033_deal_finder; 0034_deal_closer +
-  0034_inbox_labeler) and **0064 is missing**. Duplicate prefixes make `wrangler d1
-  migrations apply` ordering ambiguous — renumber to a clean sequence in the template.
-- **The client-facing marketing site under `public/` is Ronin's own content** — a turnkey
-  build does NOT ship it. It is regenerated per client by `website-build-standard` +
-  `business-profile-recon` (step 2 of the chain). The template contributes the **`/admin`
-  app, `/m` PWA, `worker/`, and `migrations/`** — the CRM, not Ronin's brochure pages.
+- Keep **one maintained CRM template** whose `main` branch is what is deployed. Merge by pull request and deploy only from `main`.
+- Keep migrations **additive-only, sequential and uniquely numbered**. Duplicate or missing prefixes make the apply order ambiguous, so fix the numbering before cloning.
+- The template contributes the **`/admin` app, `/m` PWA, `worker/` and `migrations/`**. It does not include a marketing site: that is built per client by `website-build-standard` + `business-profile-recon` (step 2 of the chain).
 
 ## The turnkey chain (Mode B, full OS)
 
@@ -37,36 +26,35 @@ SPA, PWA, cron autopilot, 3 MCP servers) from a skill. Mode B **clones and param
    pull the client's REAL facts + media + brand palette/logo. Start from truth.
 2. **Site — `website-build-standard`** (or a vertical): build the client's public site from
    those facts. **Emit a theme-token set** (palette, accent, logo) — this feeds step 4's reskin.
-3. **Clone the OS template** — copy the CRM half of `ronininc-site` (`worker/`, `migrations/`,
+3. **Clone the OS template** — copy the CRM half of the reference CRM (`worker/`, `migrations/`,
    `public/admin/`, `public/m/`, `public/portal/`, `wrangler.jsonc`) into the client project.
-4. **Parameterize (de-brand)** — run the checklist below so nothing says "Ronin".
+4. **Parameterize (de-brand)** — run the checklist below so nothing says "the operator".
 5. **Deploy — `cf-deploy`** — create D1, apply migrations **remotely (scoped API token, see
    below)**, deploy, bind the custom domain. Operator-approved. Verify login is unchanged.
 6. **Set the tier** — `POST /api/admin/instance/tier {tier:N}` (Good/Better/Best); above-tier
-   apps lock into the upsell automatically. Keep `re_vertical` **OFF** (Ronin-only).
+   apps lock into the upsell automatically. Keep `re_vertical` **OFF** (owner-only).
 7. **Plug in keys** — the client adds their secrets; every feature is **inert until its
    secret exists**, so it comes alive key-by-key with no redeploy.
 
-## De-brand parameterization checklist (every Ronin literal → a client variable)
+## De-brand parameterization checklist (every the operator literal → a client variable)
 
-**Config (`wrangler.jsonc`):** `name`, `account_id` (currently the operator's personal CF
-account, hardcoded), D1 `database_name` + `database_id`, R2 `bucket_name`, `GOOGLE_REDIRECT_URI`,
+**Config (`wrangler.jsonc`):** `name`, `account_id`, D1 `database_name` + `database_id`, R2 `bucket_name`, `GOOGLE_REDIRECT_URI`,
 `GOOGLE_OUTREACH_EMAIL`, `VAPID_PUBLIC` (regenerate a keypair per client), and every
-`www.ronininc.org` URL → all become per-client values.
+`www.example.com` URL → all become per-client values.
 
 **Admin shell branding** (the seam exists — `instance_config.client_name` + `brand_color`,
 applied by `applyInstanceBrand()` in `public/admin/admin.js` — but the shell doesn't fully
 consume it yet):
-- `public/admin/index.html` — the logo images (`/assets/ronin-logo*.png`) and literal
-  "RONIN INC" text → drive from `instance_config` + a per-client logo in `public/assets/`.
-- `public/admin/admin.js` — hardcoded copy strings ("Ronin CRM", proposal title, campaign
-  default name/sender, wire beneficiary "Ronin Inc / Sovereign Systems") → read from config.
-- `worker/plaid.ts` (`client_name:'Ronin Inc'`), `worker/partners.ts` (`ronininc.org/r/...`).
+- `public/admin/index.html` — the logo images (`/assets/<your-logo>*.png`) and literal
+  company-name text → drive from `instance_config` + a per-client logo in `public/assets/`.
+- `public/admin/admin.js` — hardcoded copy strings ("the CRM", proposal title, campaign
+  default name/sender, wire beneficiary "<Your Company>") → read from config.
+- `worker/plaid.ts` (`client_name:'<Your Company>'`), `worker/partners.ts` (`example.com/r/...`).
 
 **Logo/favicon assets:** swap the PNGs in `public/assets/`.
 
-**Verify de-brand:** `grep -ri "ronin" public/admin worker | grep -v node_modules` returns
-nothing but variable *names* — no user-visible "Ronin" string survives.
+**Verify de-brand:** `grep -ri "<template-brand>" public/admin worker | grep -v node_modules` returns
+nothing but variable *names* — no user-visible "the operator" string survives.
 
 ## Theme-token layer — "the CRM matches their site" (the one NET-NEW piece)
 
@@ -99,7 +87,7 @@ back-compat. `website-build-standard` derives these from the client's real brand
 palette pulled in recon) so the CRM ships already wearing the client's colors — the operator
 tunes them in **System → Setup & Connectors** with no redeploy.
 
-**Implementation (in the `ronininc-site` template, coordinated via the CRM/OS chat):**
+**Implementation (in the reference CRM template):**
 1. Migration (additive Mode A, next free number): `ALTER TABLE instance_config ADD COLUMN
    theme_tokens TEXT;`
 2. `worker/app-store.ts`: extend `GET/POST /api/admin/instance/config` to carry + hex-validate
@@ -108,12 +96,7 @@ tunes them in **System → Setup & Connectors** with no redeploy.
    (color inputs or a pasted-palette field).
 4. Proof: `worker/lib/_proof/` round-trip (save tokens → read back → assert applied).
 
-**STATUS: BUILT** — merged to `main` (PR #15, merge commit `b5717c7`): migration `0074`
-(`instance_config.theme_tokens`), the extended config API, `applyInstanceBrand` applying the
-token set, and the Setup paste-palette field; proven `theme-tokens.test.mjs` 8/8 + typecheck
-clean. **Cloning `main` now gives a resold CRM this reskin.** (Remote D1 apply of `0074` is
-pending the scoped `CLOUDFLARE_API_TOKEN`; until then the deployed CRM runs fine and the
-palette GET degrades to null — only *saving* a palette 500s.)
+If the migration has not been applied to the remote database yet, reading a palette should fall back to the default; only saving one should fail.
 
 ## Plug-in-keys surface (inert-until-keyed — the turnkey enabler)
 
@@ -140,7 +123,7 @@ migrations apply <db> --remote` → `wrangler deploy` → bind the custom domain
 
 **Known blocker:** remote D1 migrations **fail under a `wrangler login` OAuth token (7403)** —
 use a **scoped Cloudflare API token** (D1 edit + Workers scripts) via `CLOUDFLARE_API_TOKEN`
-instead (see the `wrangler-oauth-token-cannot-query-d1-7403` memory). A one-command
+instead. A one-command
 fresh-client provision script (create → migrate → deploy → domain) is a **turnkey gap**; today
 it's manual and token-gated.
 
@@ -151,12 +134,11 @@ Data-driven and proven, not a promise: `app_store` (catalog of apps with `is_cor
 × `applyTier()` in `worker/app-store.ts`, proven by `worker/lib/_proof/tiers.test.mjs`.
 Set the sold tier once; above-tier apps show "Upgrade to unlock". `re_vertical`
 (`pipeline_settings`) gates the RE-wholesale vertical **OFF by default for resold instances**
-(generic `planCore` runs) — it is Ronin-only, opt-in.
+(generic `planCore` runs) — it is owner-only, opt-in.
 
 ## App manifest — the 37 engines → tier (authoritative min_tier lives in `0035_app_store.sql`)
 
-The full inventory + per-app source files is `~/Projects/ronininc-site/docs/CRM_SKILLS_CATALOG.md`
-(37 net-new skills, each with its `worker/*.ts` + migration). Tier groupings:
+Tier groupings:
 
 - **Tier 1 · Good "Core CRM":** contacts/companies/deals/pipeline/activities, capture,
   cf-identity auth + clearances (RBAC), dialer + DNC, tasks, delivery/get-paid
@@ -168,27 +150,23 @@ The full inventory + per-app source files is `~/Projects/ronininc-site/docs/CRM_
   engine), `sales-force-roster-distribution` + rep coaching, `content-studio-publisher` +
   `pluggable-publisher-backend` + `auto-blog-network`, `pipeline-autopilot` +
   `reply-intent-triage` + `self-schedule-booking`, `social-dm-inbox`,
-  `governed-operator-console` (Solomon console), the intelligence layer
+  `governed-operator-console` (operator console), the intelligence layer
   (`references/intelligence/` scoring/forecast/assist), `pluggable-draft-brain`,
   `graduated-autonomy-tiers`, `dormant-reactivation`.
-- **Tier 3 · Best "Full Ronin OS":** `crm-mcp-server` + `governance-diode` (Solomon/Kingmaker
+- **Tier 3 · Best "CRM OS":** `crm-mcp-server` + `governance-diode` (the assistant
   MCP + oversight), the Ops Map, `opportunity-markets-bid-desk`, the commerce/dropship
   engines (`order-pnl-fund-gate-fulfillment`, `capital-leak-breaker`, `mystery-box-balancer`,
   `digital-product-kit`, `shopify-order-bridge`, `installment-financing-intent`,
   `money-feed-health-monitor`), `partner-referral-program`, `ventures-portfolio-rollup`,
   semantic search (`references/intelligence/semantic*`), the governed power dialer
-  (`references/power-dialer.md`), and the RE-wholesale vertical (Ronin-only, `re_vertical` opt-in).
+  (`references/power-dialer.md`), and the RE-wholesale vertical (owner-only, `re_vertical` opt-in).
 
 Because the gate is `min_tier` in `app_store`, selling a plan = setting `instance_config.tier`;
 the manifest above is the human-readable view of that data.
 
-## Honest turnkey gaps (do NOT claim these until built)
+## Check before you promise turnkey
 
-1. ~~Theme-token reskin~~ — **BUILT + merged** (PR #15 / migration `0074`, commit `b5717c7`). Only remaining step: apply `0074` to remote D1 (scoped token) to activate palette *saving*.
-2. **One-command fresh-client provision** — manual, and 7403-blocked on remote D1 (scoped
-   token fix above).
-3. **Connector seams ≠ wired workflows** — Stripe not wired to proposals/subscriptions; the
-   agnostic `sendEmail` is only called by the test button; custom fields saved-but-not-shown
-   (being fixed). A resold instance's "connected" ≠ "workflow complete" for these.
-4. **Scoped-token / secret onboarding UX** — per-key `wrangler secret put`, no batch UX.
-5. **Migration renumber** (dup 0033/0034, missing 0064) — fix in the template before mass cloning.
+1. **Provisioning** — is create → migrate → deploy → domain one command, or still manual?
+2. **Connectors versus workflows** — a connected payment, email or custom-field setting is not the same as a finished workflow. Test each one end to end.
+3. **Secret onboarding** — secrets are set one at a time with `wrangler secret put` unless you build a batch flow.
+4. **Migration numbering** — sequential, with no duplicates or gaps.

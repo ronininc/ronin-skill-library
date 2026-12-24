@@ -1,19 +1,7 @@
 ---
 name: sports-website-standard
 description: >-
-  The house standard for building SPORTS-TEAM websites — arena/football/basketball/soccer clubs,
-  leagues, athletic programs, and fan/ticketing sites. EXTENDS website-build-standard with the
-  sports animation & interaction system: a physics "Wall Crash" page loader, a 3D WebGL helmet
-  configurator, a neon ribbon-board marquee, a parallax mascot/logo breakdown, a 3D virtual seat
-  viewer, arcade scoreboard counters, live-game tickers, impact-frame player cards, 50-yard
-  scrollytelling, ironman offense/defense toggles, kinetic jersey swappers, and confetti-blast cart
-  micro-interactions. Use this WHENEVER building, redesigning, or drafting a website for a sports
-  team, club, league, athletic program, arena, or a fan/ticket/roster/schedule site — on top of, not
-  instead of, website-build-standard. Trigger on "sports site", "team website", "arena football
-  site", "fan site", "ticket page", "roster/stats page", "make a site for [team]", or a team name
-  (e.g. Valley Titans). Arena/stadium reference model is the Arizona Rattlers' real home, Desert
-  Diamond Arena (Glendale, AZ). Do NOT use for a non-sports business site (use website-build-standard
-  alone) or non-web work.
+  The house standard for building SPORTS-TEAM websites — arena/football/basketball/soccer clubs, leagues, athletic programs, and fan/ticketing sites. EXTENDS website-build-standard with the sports animation & interaction system: a physics "Wall Crash" page loader, a 3D WebGL helmet configurator, a neon ribbon-board marquee, a parallax mascot/logo breakdown, a 3D virtual seat viewer, arcade scoreboard counters, live-game tickers, impact-frame player cards, 50-yard scrollytelling, ironman offense/defense toggles, kinetic jersey swappers, and confetti-blast cart micro-interactions. Use this WHENEVER building, redesigning, or drafting a website for a sports team, club, league, athletic program, arena, or a fan/ticket/roster/schedule site — on top of, not instead of, website-build-standard. Trigger on "sports site", "team website", "arena football site", "fan site", "ticket page", "roster/stats page", "make a site for [team]", or a team name . Arena/stadium reference model is the Arizona Rattlers' real home, Desert Diamond Arena (Glendale, AZ). Do NOT use for a non-sports business site (use website-build-standard alone) or non-web work.
 ---
 
 # Sports Website Standard
@@ -35,7 +23,7 @@ fallback, and nothing fakes live data.
 When a feature needs a real indoor arena — the seat viewer, the ribbon-board marquee, the LED
 ring, the 50-yard field — model it on **Desert Diamond Arena, Glendale, AZ**, the Arizona
 Rattlers' real 2026 home (indoor arena, LED ring/ribbon boards, arena-football 50-yard field).
-This is the house arena reference for AZ arena-football clients (incl. Valley Titans, who have
+This is the house arena reference for AZ arena-football clients (including teams that have
 no venue of their own). Details + the seat-map / field data model live in
 `references/arena-reference.md`. Never present the client team as *playing* there unless it's
 true — it is a **visual/spatial reference model**, not a factual claim about the team's schedule.
@@ -107,7 +95,7 @@ Do not fake capability. Tag each build item:
   base (10–20s, ~<15MB) still applies; 3D scenes cap texture/poly weight and pause when off-screen.
 - **Builder-only vs viewer** (from base): Edit Media stays builder-only; the 3D viewers/inspectors are
   viewers, so they stay on for visitors.
-- **Brand-driven:** all neon/confetti/ribbon accents pull from the site palette (Valley Titans:
+- **Brand-driven:** all neon/confetti/ribbon accents pull from the site palette (for example:
   green `#137a3b` / orange `#ff6a1a` / white on dark `#070c08`). Use the client's real logos/crest.
 
 ## Workflow (applying this standard on a build)

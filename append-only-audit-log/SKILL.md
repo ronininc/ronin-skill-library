@@ -33,12 +33,14 @@ logging service and no way for a log write to take down a real request. Use it o
 any build with auth, admin actions, money-adjacent operations, or a regulatory
 need to answer "who did what, when."
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/index.js`
-  - **L138–143** the `audit()` helper (the whole thing).
-  - **L58–60** the id/time helpers it uses (`uid = crypto.randomUUID()`, `iso = new Date().toISOString()`).
-  - Call sites across auth + admin (illustrating the conventions): **L280** `bootstrap_admin`, **L294** `login_locked`, **L303** `login_failed`, **L321** `login_mfa_failed`, **L327** `login`, **L356/366** `mfa_enabled`/`mfa_disabled`, **L410** `password_changed`, **L491** `invite_accepted`, **L510** `password_reset_requested`, **L530** `password_reset`, **L800/833** `agent_created`/`agent_activated`|`agent_suspended`, **L894–912** `clearance_created`/`clearance_updated`/`clearance_deleted`, **L977–1000** `signup_pending`/`signup_approved`/`signup_rejected`, **L1311/1321** `google_connected`/`google_disconnect`, **L2653/2661** `companion_token_revoked`/`companion_token_minted`, **L2704** `email_config_set` (masked).
-- `~/Projects/clients/wavelygth/worker/migrations/0001_init.sql` **L75–81** — the `audit_log` table (note `user_id TEXT` is a plain nullable column, NOT a foreign key).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/index.js`
+  - the `audit()` helper (the whole thing).
+  - the id/time helpers it uses (`uid = crypto.randomUUID()`, `iso = new Date().toISOString()`).
+  - Call sites across auth + admin (illustrating the conventions): `bootstrap_admin`, `login_locked`, `login_failed`, `login_mfa_failed`, `login`, `mfa_enabled`/`mfa_disabled`, `password_changed`, `invite_accepted`, `password_reset_requested`, `password_reset`, `agent_created`/`agent_activated`|`agent_suspended`, `clearance_created`/`clearance_updated`/`clearance_deleted`, `signup_pending`/`signup_approved`/`signup_rejected`, `google_connected`/`google_disconnect`, `companion_token_revoked`/`companion_token_minted`, `email_config_set` (masked).
+- `worker/migrations/0001_init.sql` — the `audit_log` table (note `user_id TEXT` is a plain nullable column, NOT a foreign key).
 
 ## How to reapply it
 **1. Schema** — append-only by shape; `user_id` deliberately not a FK:

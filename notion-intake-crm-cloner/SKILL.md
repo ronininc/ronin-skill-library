@@ -14,7 +14,7 @@ attorney needs a CRM", or packaging lead-gen as a per-client owned node. Full de
 (`PI Intake CRM — Blueprint`).
 
 ## What it builds (two shapes, one script)
-- **`--shape marketplace`** (default) — a two-sided case-matching marketplace (e.g. **Case Plug**):
+- **`--shape marketplace`** (default) — a two-sided case-matching marketplace:
   **Consumer Leads → Matches → Attorney Partners** + Billing/Invoices + Marketing Channels + Tasks + Staff.
   Compliance fields baked in: Sourcing (Inbound/Purchased/Unknown), Consent/TCPA, Already-Represented
   (auto-disqualify), Partner Payment Model (default Flat-per-lead) + Fee-agreement-on-file.

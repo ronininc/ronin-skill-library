@@ -1,7 +1,7 @@
 # Workforce productivity — real-time "who's working, who's not" (optional)
 
 Gives the CRM **admin** a live dataset of employee productivity, grounded ONLY in real CRM work that
-already flows through the system. Same feature Solomon's own dashboard ships; this is the per-client-CRM
+already flows through the system. Same feature the assistant's own dashboard ships; this is the per-client-CRM
 port (its own D1, its own Worker endpoint, the SAME shared view core).
 
 ## Doctrine (non-negotiable — do not drift into surveillance)
@@ -15,9 +15,9 @@ port (its own D1, its own Worker endpoint, the SAME shared view core).
 - Live status by recency of the last work event: active ≤15 min, idle ≤120 min, else offline (tunable).
 - The `crm_activity_events` ledger is **append-only** — never edit/delete, so the record can't be quietly rewritten.
 
-## Files to copy (build once — these mirror TSS's canonical source)
+## Files to copy (build once — these mirror the host system's canonical source)
 - `references/workforce-compute.mjs` → `worker/lib/workforce-compute.mjs` (pure engine).
-- `references/workforce-panel.mjs`   → `public/workforce-panel.mjs` (framework-neutral view; same core as TSS `workforce-panel.ts`).
+- `references/workforce-panel.mjs`   → `public/workforce-panel.mjs` (framework-neutral view; same core as the host system `workforce-panel.ts`).
 
 ## 1. D1 schema (also in `starter-schema.sql`)
 ```sql
@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS idx_crm_activity_time ON crm_activity_events(occurred
 CREATE INDEX IF NOT EXISTS idx_crm_activity_emp  ON crm_activity_events(employeeId, occurredAt);
 ```
 Note: a client CRM is single-tenant (one D1 per site), so there is NO tenantId column — the database IS
-the tenant boundary. (TSS's server table has tenantId because it is multi-tenant.)
+the tenant boundary. (The host system's server table has tenantId because it is multi-tenant.)
 
 ## 2. Log activity on the CRM's write paths (best-effort — never fail the real action)
 ```js

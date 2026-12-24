@@ -37,31 +37,33 @@ there's no sales history yet so price has to come from competitors. Compose with
 `commerce-spine` (sell/deliver), `order-pnl-fund-gate-fulfillment` (fund gate), `sales-history-price-learning`
 (later, once you have your own sales), and run it on a `station-engine-floor` belt.
 
-## Reference implementation (exact)
-- Comp pricing from the official API: `worker/station/pack-comps.ts:77` `evaluateComps()` (pure filter +
-  median-per-icon × target, floor/ceiling clamp), icon-count parser `:45` `parseIconCount()` (reads "48 icons",
-  "set of 45"; ignores "300 DPI"/"1024x1024"), live fetch `:129` `fetchComps()` (Etsy `listings/active`,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Comp pricing from the official API: `worker/station/pack-comps.ts` `evaluateComps()` (pure filter +
+  median-per-icon × target, floor/ceiling clamp), icon-count parser `parseIconCount()` (reads "48 icons",
+  "set of 45"; ignores "300 DPI"/"1024x1024"), live fetch `fetchComps()` (Etsy `listings/active`,
   `x-api-key` from `ETSY_API_KEY`, `MIN_COMPS=5`, offline stub via `STATION_COMPS_STUB`), evidence saved
-  `:155` `saveComps()`. The brand/franchise exclusion regex `:24`.
+ `saveComps()`. The brand/franchise exclusion regex.
 - The belt (demand → brief+price → make → review gate → list → sell): stages
-  `worker/station/asset-packs.ts:491` `assetPackStages`; demand ranks OWN store sales first, else least-made
-  theme `:100`; brief prices from comps or operator, else BLOCKS `:146` (`:161` "the belt never invents a price").
-- Durable generation Workflow: `worker/station/pack-maker.ts:16` `PackMakerWorkflow` (batches of `MAKE_BATCH`,
-  retries, calls `advance()` when done); one icon all sizes, done-row LAST `worker/station/asset-packs.ts:212`
-  `makeIcon()`; batch step re-checks kill switch + desk/gear `:279` `makeIconBatch()`; plan purges stale takes
-  `:261` `planMake()`.
-- Image model + Cloudflare Images transform: `worker/station/asset-packs.ts:191` `generateImage()`, `:201`
+  `worker/station/asset-packs.ts` `assetPackStages`; demand ranks OWN store sales first, else least-made
+  theme; brief prices from comps or operator, else BLOCKS ("the belt never invents a price").
+- Durable generation Workflow: `worker/station/pack-maker.ts` `PackMakerWorkflow` (batches of `MAKE_BATCH`,
+  retries, calls `advance()` when done); one icon all sizes, done-row LAST `worker/station/asset-packs.ts`
+  `makeIcon()`; batch step re-checks kill switch + desk/gear `makeIconBatch()`; plan purges stale takes
+ `planMake()`.
+- Image model + Cloudflare Images transform: `worker/station/asset-packs.ts` `generateImage()`,
   `imagesTransform()` (`segment:'foreground'` background removal + resize); honest output degrade (no IMAGES
-  binding → 1024 JPEG on a solid bg, not transparent) `:48` `packOutput()`.
-- Metered cost → ledger (list price, rounded UP, one line per paid service per make): `:306` `bookMakeCost()`.
-- Originality gate: `worker/station/asset-packs.ts:62` `BLOCKLIST` + `:63` `originalityProblem()`, enforced on
-  every prompt in the brief `:155`; the license + AI disclosure `:72` `PACK_LICENSE`.
-- The approved MANIFEST (what the operator's hash binds): `worker/station/asset-packs.ts:360` (title,
+  binding → 1024 JPEG on a solid bg, not transparent) `packOutput()`.
+- Metered cost → ledger (list price, rounded UP, one line per paid service per make): `bookMakeCost()`.
+- Originality gate: `worker/station/asset-packs.ts` `BLOCKLIST` + `originalityProblem()`, enforced on
+  every prompt in the brief; the license + AI disclosure `PACK_LICENSE`.
+- The approved MANIFEST (what the operator's hash binds): `worker/station/asset-packs.ts` (title,
   description, price + basis, license sha, every file hash) → saved as a `pack` artifact.
-- Delivery/sell (revenue line only when paid+funded, refund reverses + revokes): `:448` `syncPackSales()`,
-  streamed ZIP `:532` `serveDownload()`. Operator reprice at the gate voids the approval `:400` `setPackPrice()`.
-- The trademark-free catalog + manual fallback band: `worker/station/pack-catalog.ts:13` `THEMES`, `:126`
-  `MANUAL_BAND`. Wiring: Workflow exported `worker/index.ts:88`; public preview/download routes `:76`.
+- Delivery/sell (revenue line only when paid+funded, refund reverses + revokes): `syncPackSales()`,
+  streamed ZIP `serveDownload()`. Operator reprice at the gate voids the approval `setPackPrice()`.
+- The trademark-free catalog + manual fallback band: `worker/station/pack-catalog.ts` `THEMES`,
+  `MANUAL_BAND`. Wiring: Workflow exported `worker/index.ts`; public preview/download routes.
   Migrations `0151_station_asset_packs.sql`, `0155_station_pack_comps.sql`.
 
 ## How to reapply
@@ -88,17 +90,17 @@ there's no sales history yet so price has to come from competitors. Compose with
 ## Gotchas (from the code)
 - **The icon-count parser is where comparability lives or dies** — it must read "48 icons"/"set of 45" but
   reject dimensions ("300 DPI", "1024 x 1024") and units, or a resolution gets priced as a quantity
-  (`pack-comps.ts:41-63`). Keep the NOUN/UNIT/GROUP token rules.
+  (`pack-comps.ts`). Keep the NOUN/UNIT/GROUP token rules.
 - **No comps is a STOP, not a guess.** The brief blocks with the comps reason + a manual band for context; the
-  belt waits for the operator to set a price (`asset-packs.ts:161`). A one-click "use the suggestion" is fine;
+  belt waits for the operator to set a price (`asset-packs.ts`). A one-click "use the suggestion" is fine;
   an auto-invented price is not.
 - **The "done" row is the make's commit.** Writing the asset row last (after R2 puts + per-size file rows) makes
   a Workflow retry idempotent; `planMake()` purges files from a superseded `make_key` (R2 + rows) so a changed
-  brief never ships stale icons (`asset-packs.ts:210-212,261`).
+  brief never ships stale icons (`asset-packs.ts`).
 - **Keep `asset-packs.ts` off the `cloudflare:workers` path** — the store/commerce code imports it, so the
-  Workflow lives in `pack-maker.ts` and `pack-comps.ts` uses the shared `safeFetch`/egress guard (`:11,139`).
+  Workflow lives in `pack-maker.ts` and `pack-comps.ts` uses the shared `safeFetch`/egress guard.
 - **Only preview images are public; the rest are paid-only**, downloads are token-gated with an expiry + max-use
-  claim, and a refund revokes the grant and reverses the ledger line (`asset-packs.ts:38,465,540`).
+  claim, and a refund revokes the grant and reverses the ledger line (`asset-packs.ts`).
 - **Validated** by the `STATION_COMPS_STUB`/`STATION_IMAGE_STUB` offline proofs (Etsy-shaped responses +
   deterministic images so the real filter/pricing/metering run without network) and commit
-  "Station asset packs: competitive 48-icon transparent packs, priced from real comps (#54)".
+  "Station asset packs: competitive 48-icon transparent packs, priced from real comps".

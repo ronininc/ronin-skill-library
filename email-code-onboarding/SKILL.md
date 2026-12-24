@@ -1,5 +1,5 @@
 ---
-name: Email-Code Onboarding Flow
+name: email-code-onboarding
 description: Use this when building, auditing, or wiring a self-service email-verification-code, password-setup, and illustrated welcome-tutorial email onboarding flow for an app, with post-quantum cryptography (PQC) enabled by default.
 ---
 

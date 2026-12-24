@@ -34,25 +34,27 @@ can still be gated dark by a secret/paywall — check that first), and an extern
 (share `armSafeDaemons` / `disarmControllableDaemons` so the AI and the admin button flip the exact same
 flags).
 
-## Reference implementation — EXACT source
-`ronininc-site/worker/daemons.ts` (a Cloudflare Worker + D1 CRM):
-- The tier type + daemon record shape — `worker/daemons.ts:27` (`type Tier`), `:28-37` (`type Daemon`).
-- **The fleet registry** (the heart): `worker/daemons.ts:40-57` — one object per daemon with `table` (its
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/daemons.ts` (a Cloudflare Worker + D1 CRM):
+- The tier type + daemon record shape — `worker/daemons.ts` (`type Tier`), (`type Daemon`).
+- **The fleet registry** (the heart): `worker/daemons.ts` — one object per daemon with `table` (its
   singleton `*_settings` table, or `null` for always-on/connector-gated), `tier`, and an operator-facing
   `note`.
-- Uniform singleton toggle over each daemon's own settings table — `worker/daemons.ts:62-73`
+- Uniform singleton toggle over each daemon's own settings table — `worker/daemons.ts`
   (`readEnabled` / `writeEnabled`; `INSERT … ON CONFLICT(id) DO NOTHING` seeds the `id='default'` row).
-- **Resilient run-recorder** — `worker/daemons.ts:76-90` (`recordDaemonRun` upserts one `daemon_runs` row
+- **Resilient run-recorder** — `worker/daemons.ts` (`recordDaemonRun` upserts one `daemon_runs` row
   per daemon; `track(env,id,fn)` runs a daemon, records ok/error, and NEVER rejects).
-- Status endpoint `GET /api/admin/autopilot/status` — `worker/daemons.ts:93-116` (joins the registry with
+- Status endpoint `GET /api/admin/autopilot/status` — `worker/daemons.ts` (joins the registry with
   live `enabled` + last-run; computes `safe_armable`).
-- Toggle `POST /api/admin/autopilot/toggle {id,on}` — `worker/daemons.ts:119-128`.
-- **Arm-all-safe** `POST /api/admin/autopilot/arm-safe` + shared `armSafeDaemons` — `worker/daemons.ts:131-144`
+- Toggle `POST /api/admin/autopilot/toggle {id,on}` — `worker/daemons.ts`.
+- **Arm-all-safe** `POST /api/admin/autopilot/arm-safe` + shared `armSafeDaemons` — `worker/daemons.ts`
   (turns on ONLY `tier==='safe'` controllable daemons).
-- Shared kill-switch `disarmControllableDaemons` — `worker/daemons.ts:149-155`.
-- Wiring: routes/imports in `worker/admin.ts:3`; the cron uses `track` (`worker/index.ts:22`, e.g.
-  `worker/index.ts:370`); the "run the day" path + kill-switch reuse the shared helpers
-  (`worker/run-day.ts:18`, `worker/revenue-control.ts:7`).
+- Shared kill-switch `disarmControllableDaemons` — `worker/daemons.ts`.
+- Wiring: routes/imports in `worker/admin.ts`; the cron uses `track` (`worker/index.ts`, e.g.
+  `worker/index.ts`); the "run the day" path + kill-switch reuse the shared helpers
+  (`worker/run-day.ts`, `worker/revenue-control.ts`).
 
 ## How to reapply — the wiring + THE INVARIANT
 1. Declare the registry: one row per scheduled job — `{ id, label, category, table, tier, note }`. `table`
@@ -70,15 +72,15 @@ flags).
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **A missing/never-migrated settings table must read as "off/unknown", not throw.** `readEnabled` catches
-  and returns `null` (`worker/daemons.ts:66`), and `autopilotStatus` tolerates a missing `daemon_runs`
-  table (`worker/daemons.ts:99`) — the panel renders on a half-migrated DB instead of 500ing.
+  and returns `null` (`worker/daemons.ts`), and `autopilotStatus` tolerates a missing `daemon_runs`
+  table (`worker/daemons.ts`) — the panel renders on a half-migrated DB instead of 500ing.
 - **Seed the singleton before flipping it.** `writeEnabled` does `INSERT … ON CONFLICT(id) DO NOTHING`
-  then `UPDATE` (`worker/daemons.ts:71-72`) — a daemon that has never been saved still toggles.
+  then `UPDATE` (`worker/daemons.ts`) — a daemon that has never been saved still toggles.
 - **`table` is interpolated into SQL** (`SELECT enabled FROM ${table}`) — it is safe ONLY because every
   value comes from the hard-coded registry, never user input. Keep it that way; never let a request pick
   the table name.
 - **Always-on daemons are shown but not toggled here.** `autopilotToggle` refuses a `table:null` daemon
-  (`worker/daemons.ts:124`); those are stopped at their own source (connector/revenue-control), so the
+  (`worker/daemons.ts`); those are stopped at their own source (connector/revenue-control), so the
   panel stays honest about what it can and can't switch.
 - Validated by the operator seeing the fleet light up: after "arm all safe", the `safe` daemons report
   `enabled:true` and, on the next 5-minute tick, a fresh `last_run_at` — the proof the machine is alive.
