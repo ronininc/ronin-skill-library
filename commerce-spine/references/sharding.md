@@ -53,7 +53,7 @@ D1 **cannot join across databases.** The whole design exists to make that never 
 ```js
 import { createShardRouter } from './lib/crm-shard-router.mjs';
 // reads AND writes for a customer-scoped entity go through the router:
-const router = createShardRouter(env);                 // env.DB, env.DB_1, … + registry in DB
+const router = createShardRouter(env);                // env.DB, env.DB_1, … + registry in DB
 const db = await router.dbFor('customers', { customer_id, tenant_id });
 await db.prepare('INSERT INTO customers (...) VALUES (...)').bind(...).run();
 // a cross-shard list:

@@ -59,10 +59,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // BSD-safe (macOS): `xargs -r` does NOT exist on BSD — use while-read.
 const killPort = () => spawnSync('sh', ['-c', `lsof -ti tcp:${PORT} | while read p; do kill -9 $p; done`], { stdio: 'ignore' });
 
-killPort();                                                                    // free the port BEFORE
+killPort();                                                                   // free the port BEFORE
 spawnSync('rm', ['-rf', join(ROOT, '.wrangler', 'state', 'v3', 'd1')], { stdio: 'ignore' }); // fresh DB
 spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'DB', '--local'], { cwd: ROOT, stdio: 'ignore' });
-spawnSync('sh', ['scripts/build-public.sh'], { cwd: ROOT, stdio: 'ignore' });  // if the app has a build step
+spawnSync('sh', ['scripts/build-public.sh'], { cwd: ROOT, stdio: 'ignore' }); // if the app has a build step
 // Seed by writing a .sql file and executing it (CLI can't take bind params cleanly):
 writeFileSync(join(ROOT, '.wrangler', 'seed.sql'), `INSERT INTO … VALUES (…);`);
 spawnSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--file', join(ROOT, '.wrangler', 'seed.sql')], { cwd: ROOT, stdio: 'ignore' });
@@ -77,9 +77,9 @@ try {
 } catch (e) { console.error('proof error:', e); failed = true; }
 finally {
   try { process.kill(-dev.pid, 'SIGKILL'); } catch {}   // kill the GROUP: wrangler → workerd child
-  killPort();                                            // and sweep the port AFTER
+  killPort();                                           // and sweep the port AFTER
 }
-process.exit(failed ? 1 : 0);                            // non-zero exit on any failed assertion
+process.exit(failed ? 1 : 0);                           // non-zero exit on any failed assertion
 ```
 Then add `"proof:x": "node worker/lib/_proof/x.test.mjs"` to `package.json` scripts.
 
@@ -97,8 +97,8 @@ outbound base URL is overridable; that seam is what makes the flow provable.
 
 **Offline unit tests** — the D1 shim lets a `lib/*.mjs` run against a real file:
 ```js
-import { openD1 } from './d1-node-sqlite-shim.mjs';       // node >= 22.5
-const db = openD1(':memory:');                            // or a temp .db path
+import { openD1 } from './d1-node-sqlite-shim.mjs';      // node >= 22.5
+const db = openD1(':memory:');                           // or a temp .db path
 db.exec('CREATE TABLE t(id TEXT PRIMARY KEY, n INTEGER)');
 // db.prepare(sql).bind(...).first() / .all() / .run() — the subset of D1 the module uses.
 ```

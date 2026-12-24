@@ -244,7 +244,7 @@ else {
   const check = json(hf('check', '--json'));
   add('vendor gate `check` passes', check?.ok === true, { ok: check?.ok });
   const t = Math.min(1, want.duration / 2 || 1);
-  const shot = (n) => { const d = path.join(proofDir, `hf-snap-${n}`); fs.rmSync(d, { recursive: true, force: true });   // never hash a file left by an earlier run
+  const shot = (n) => { const d = path.join(proofDir, `hf-snap-${n}`); fs.rmSync(d, { recursive: true, force: true });  // never hash a file left by an earlier run
     const r = hf('snapshot', '--at', String(t), '--no-end', '--keep', '-o', d);
     const f = r.status === 0 && fs.existsSync(d) ? fs.readdirSync(d).filter((x) => x.endsWith('.png')).map((x) => path.join(d, x))[0] : null;
     return f ? crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') : null; };

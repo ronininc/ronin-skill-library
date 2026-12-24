@@ -54,7 +54,7 @@ export default {
       try { return await api(req, env, url); }
       catch (e) { return json({ error: 'Server error' }, 500); }
     }
-    return env.ASSETS.fetch(req);           // static site
+    return env.ASSETS.fetch(req);          // static site
   },
 };
 ```

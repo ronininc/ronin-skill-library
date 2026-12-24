@@ -51,10 +51,10 @@ GSAP is free including commercial use and every plugin (SplitText, MorphSVG, Dra
 Imports that are current:
 
 ```js
-import gsap from "gsap";                       // plugins: import { SplitText } from "gsap/SplitText"; gsap.registerPlugin(SplitText)
-import { animate, createTimeline, stagger } from "animejs";   // v4: named ES imports, no default export
-import { motion } from "motion/react";         // not "framer-motion"
-import { animate } from "motion";              // vanilla JS
+import gsap from "gsap";                      // plugins: import { SplitText } from "gsap/SplitText"; gsap.registerPlugin(SplitText)
+import { animate, createTimeline, stagger } from "animejs";  // v4: named ES imports, no default export
+import { motion } from "motion/react";        // not "framer-motion"
+import { animate } from "motion";             // vanilla JS
 ```
 
 ## GSAP for video, in brief
@@ -64,7 +64,7 @@ const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
 tl.fromTo("#title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8 }, 0.2)   // third argument = start time in seconds
   .fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.out" }, 0.5)
   .addLabel("outro", 4);
-tl.time(1.25);   // seek
+tl.time(1.25);  // seek
 ```
 
 - Place tweens at absolute seconds. Relative forms exist (`"+=0.5"`, `"<"` same start as the previous tween, `"<0.2"`), but absolute times survive edits.
@@ -99,7 +99,7 @@ npx hyperframes render --quality draft -o out.mp4    # then: looks, delivery
 <script>
   const tl = gsap.timeline({ paused: true });
   tl.fromTo("#title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8 }, 0.2);
-  window.__timelines["main"] = tl;   // register after the tweens are added
+  window.__timelines["main"] = tl;  // register after the tweens are added
 </script>
 ```
 

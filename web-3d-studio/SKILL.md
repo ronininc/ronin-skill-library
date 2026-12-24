@@ -32,7 +32,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const W = 1280, H = 720;
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1);                       // live site: Math.min(devicePixelRatio, 2)
+renderer.setPixelRatio(1);                      // live site: Math.min(devicePixelRatio, 2)
 renderer.setSize(W, H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
@@ -56,7 +56,7 @@ scene.add(product, floor);
 // Everything on screen comes from t (seconds). No clock, no delta.
 window.DURATION = 4;
 window.renderAt = (t) => {
-  const a = (t / window.DURATION) * Math.PI * 2;           // one full orbit
+  const a = (t / window.DURATION) * Math.PI * 2;          // one full orbit
   camera.position.set(Math.sin(a) * 5, 2.2, Math.cos(a) * 5);
   camera.lookAt(0, 1.2, 0);
   product.rotation.y = t * 0.6;
@@ -96,7 +96,7 @@ import { Suspense, useRef } from "react";
 function Model() {
   const ref = useRef();
   const { scene } = useGLTF("/model.glb");
-  useFrame((state, delta) => { ref.current.rotation.y += delta * 0.4; });   // mutate the ref; never setState here
+  useFrame((state, delta) => { ref.current.rotation.y += delta * 0.4; });  // mutate the ref; never setState here
   return <primitive ref={ref} object={scene} />;
 }
 

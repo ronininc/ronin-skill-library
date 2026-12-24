@@ -8,9 +8,9 @@ Detailed API for `@cloudflare/sandbox`. For full docs: https://developers.cloudf
 getSandbox(binding: DurableObjectNamespace<Sandbox>, sandboxId: string, options?: SandboxOptions): Sandbox
 
 interface SandboxOptions {
-  sleepAfter?: string;     // Duration before auto-sleep (default: "10m")
-  keepAlive?: boolean;     // Prevent auto-sleep (default: false)
-  normalizeId?: boolean;   // Lowercase IDs for preview URLs (default: false)
+  sleepAfter?: string;    // Duration before auto-sleep (default: "10m")
+  keepAlive?: boolean;    // Prevent auto-sleep (default: false)
+  normalizeId?: boolean;  // Lowercase IDs for preview URLs (default: false)
 }
 
 await sandbox.destroy(): Promise<void>  // Immediately terminate and delete all state
@@ -22,17 +22,17 @@ await sandbox.destroy(): Promise<void>  // Immediately terminate and delete all 
 await sandbox.exec(command: string, options?: ExecOptions): Promise<ExecResult>
 
 interface ExecOptions {
-  cwd?: string;           // Working directory
-  env?: Record<string, string>;  // Environment variables
-  timeout?: number;       // Timeout in ms (no default; runs without timeout if unset)
-  stdin?: string;         // Input to command
+  cwd?: string;          // Working directory
+  env?: Record<string, string>; // Environment variables
+  timeout?: number;      // Timeout in ms (no default; runs without timeout if unset)
+  stdin?: string;        // Input to command
 }
 
 interface ExecResult {
   stdout: string;
   stderr: string;
   exitCode: number;
-  success: boolean;       // exitCode === 0
+  success: boolean;      // exitCode === 0
 }
 ```
 
@@ -42,24 +42,24 @@ interface ExecResult {
 await sandbox.createCodeContext(options?: CreateContextOptions): Promise<CodeContext>
 
 interface CreateContextOptions {
-  language?: 'python' | 'javascript' | 'typescript';  // default: 'python'
-  cwd?: string;           // Working directory (default: '/workspace')
+  language?: 'python' | 'javascript' | 'typescript'; // default: 'python'
+  cwd?: string;          // Working directory (default: '/workspace')
   envVars?: Record<string, string>;
-  timeout?: number;       // Request timeout in ms (default: 30000)
+  timeout?: number;      // Request timeout in ms (default: 30000)
 }
 
 await sandbox.runCode(code: string, options?: RunCodeOptions): Promise<ExecutionResult>
 
 interface RunCodeOptions {
-  context?: CodeContext;  // Reuse context for state persistence
+  context?: CodeContext; // Reuse context for state persistence
   language?: 'python' | 'javascript' | 'typescript';
-  timeout?: number;       // Execution timeout in ms (default: 60000)
+  timeout?: number;      // Execution timeout in ms (default: 60000)
 }
 
 interface ExecutionResult {
   code: string;
   logs: { stdout: string[]; stderr: string[] };
-  results: RichOutput[];  // text, html, png, json, etc.
+  results: RichOutput[]; // text, html, png, json, etc.
   error?: { name: string; value: string; traceback: string[] };
   executionCount: number;
 }
@@ -108,6 +108,6 @@ For `runCode()`, check `result.error` instead of catching:
 ```typescript
 const result = await sandbox.runCode('1/0', { language: 'python' });
 if (result.error) {
-  console.error(result.error.name);  // "ZeroDivisionError"
+  console.error(result.error.name); // "ZeroDivisionError"
 }
 ```

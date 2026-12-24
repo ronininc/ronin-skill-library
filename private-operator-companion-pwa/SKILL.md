@@ -60,7 +60,7 @@ Static PWA under `public/companion/` + one gate in the Worker; a private operato
 - **Manifest** — `public/companion/manifest.webmanifest`. `display:standalone`, `orientation:portrait`,
   `scope`/`start_url` = `/companion/`, maskable + apple-touch icons — installable to the home screen.
 - **Client** — `public/companion/companion.js`:
-  - **Demo mode** — `?demo=1` → `exampleData()` (`:197+`) renders a **labelled** example payload
+  - **Demo mode** — `?demo=1` → `exampleData()` renders a **labelled** example payload
     (`#demo-tag` shown) so the app demos with no live session; the 45s poll is disabled in demo.
   - **Alarm plumbing** — `arm()` lazily creates/resumes an `AudioContext` **on a user gesture**
     and vibrates; `siren()` synthesizes a rising square-wave klaxon via WebAudio (no audio file);

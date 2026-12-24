@@ -73,8 +73,8 @@ Start from `CRM_SKILLS_CATALOG.md`, then read:
 ```ts
 export async function runAutopilot(env: Env): Promise<void> {
   const s = await autopilotSettings(env);
-  if (!s.enabled) return;                       // ships dark; no-op until flipped
-  if (s.reply_triage === 'auto') await triageReplies(env);   // reply-intent-triage
+  if (!s.enabled) return;                      // ships dark; no-op until flipped
+  if (s.reply_triage === 'auto') await triageReplies(env);  // reply-intent-triage
   if (s.auto_booking !== 'off') await runBookingStage(env, s.auto_booking);
 }
 ```

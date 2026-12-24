@@ -66,12 +66,12 @@ async function audit(env, userId, action, detail) {
 
 **3. Call it after every privileged action:**
 ```js
-await audit(env, me.id, 'position_created', `${label} → ${pf.id}`);   // actor = the admin
-await audit(env, row.id, 'invite_accepted', null);                    // actor = the affected user (self-serve)
-await audit(env, 'system', 'google_connected', email);               // automated / callback actor
-await audit(env, null, 'login_locked', email);                       // pre-identity: unknown/anonymous
-await audit(env, u.id, 'login_failed', email);                       // log FAILURES, not just successes
-await audit(env, me.id, 'email_config_set', maskFrom(from));         // mask anything sensitive in detail
+await audit(env, me.id, 'position_created', `${label} → ${pf.id}`);  // actor = the admin
+await audit(env, row.id, 'invite_accepted', null);                   // actor = the affected user (self-serve)
+await audit(env, 'system', 'google_connected', email);              // automated / callback actor
+await audit(env, null, 'login_locked', email);                      // pre-identity: unknown/anonymous
+await audit(env, u.id, 'login_failed', email);                      // log FAILURES, not just successes
+await audit(env, me.id, 'email_config_set', maskFrom(from));        // mask anything sensitive in detail
 ```
 
 **4. Read it back** in an admin view (`SELECT … FROM audit_log ORDER BY ts DESC LIMIT n`) —

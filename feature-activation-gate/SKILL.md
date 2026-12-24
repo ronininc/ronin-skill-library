@@ -56,13 +56,13 @@ CREATE TABLE IF NOT EXISTS app_settings (
 ```js
 async function readSettings(env) {
   const { results } = await env.DB.prepare('SELECT key, value FROM app_settings')
-    .all().catch(() => ({ results: [] }));            // DB hiccup ⇒ {} ⇒ feature OFF
+    .all().catch(() => ({ results: [] }));           // DB hiccup ⇒ {} ⇒ feature OFF
   const out = {}; for (const r of (results || [])) out[r.key] = r.value; return out;
 }
 async function featureEnabled(env) {
-  if (env.FEATURE_ENABLED === '1') return true;       // the paywall: the operator-set secret
+  if (env.FEATURE_ENABLED === '1') return true;      // the paywall: the operator-set secret
   const s = await readSettings(env).catch(() => ({}));
-  return s.feature_enabled === '1';                   // operator-flippable convenience
+  return s.feature_enabled === '1';                  // operator-flippable convenience
 }
 ```
 
@@ -91,7 +91,7 @@ async function serviceConfig(env) {
   const s = await readSettings(env).catch(() => ({}));
   const id = env.SERVICE_CLIENT_ID || s.service_client_id;
   const secret = env.SERVICE_CLIENT_SECRET || s.service_client_secret;
-  if (!id || !secret) return null;                    // not configured ⇒ gate says 402
+  if (!id || !secret) return null;                   // not configured ⇒ gate says 402
   return { id, secret /*, endpoints… */ };
 }
 // handler: const cfg = await serviceConfig(env);

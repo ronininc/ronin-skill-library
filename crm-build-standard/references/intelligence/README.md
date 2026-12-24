@@ -43,14 +43,14 @@ attempts) are exactly the feature store these models read.
 
 ```js
 import { Scorer, extractFeatures } from './lib/crm-intelligence/score.mjs';
-const scorer = new Scorer(WEIGHTS);           // WEIGHTS = shipped weights.json
+const scorer = new Scorer(WEIGHTS);          // WEIGHTS = shipped weights.json
 const features = extractFeatures(lead, {      // extractors read YOUR schema
   days_old:   (l) => (Date.now() - l.created_at) / 86400000,
   touches:    (l) => l.attempt_count,
   has_phone:  (l) => !!l.phone,
   high_intent:(l) => l.source === 'web_form',
 });
-const { p, topFactors } = scorer.score(features);   // p = 0..1 + the reasons
+const { p, topFactors } = scorer.score(features);  // p = 0..1 + the reasons
 
 // semantic + assist need bindings in wrangler.jsonc:
 //   "ai": { "binding": "AI" }

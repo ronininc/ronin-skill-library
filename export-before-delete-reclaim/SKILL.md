@@ -135,13 +135,13 @@ if (body.confirm !== true) return bad('Confirmation required.');
 // 3. add the OWNING PARENT rows to ndjson (chunked IN (...) of 100) — complete "their records"
 // 4. append manifest.csv, records.ndjson ({"_t","r"} lines), _summary.json (with re-import note)
 
-const zip = makeZip(entries);            // <-- ARCHIVE FIRST (sovereign-store-zip-writer). throws => nothing deleted.
+const zip = makeZip(entries);           // <-- ARCHIVE FIRST (sovereign-store-zip-writer). throws => nothing deleted.
 
-for (const k of purgeKeys) await env.R2.delete(k).catch(()=>{});   // <-- PURGE only after
+for (const k of purgeKeys) await env.R2.delete(k).catch(()=>{});  // <-- PURGE only after
 for (const chunk of chunksOf(purgeIds,50))
   await env.DB.prepare(`DELETE FROM child WHERE id IN (${qs})`).bind(...chunk).run();
 
-await audit(env, me.id, 'reclaim_purge', `${files}/${freed}B, ${remaining} left`);  // append-only-audit-log
+await audit(env, me.id, 'reclaim_purge', `${files}/${freed}B, ${remaining} left`); // append-only-audit-log
 return new Response(zip, { headers:{ 'content-type':'application/zip',
   'content-disposition':`attachment; filename="<app>-reclaim-${date}.zip"`, /* x-reclaim-* */ }});
 ```

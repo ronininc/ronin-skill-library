@@ -105,7 +105,7 @@ binding name, the key prefixes, and the entity/record model when you reapply.
 ### 1. Env
 No migration for the guard itself — it reads the live bucket. Add to your `Env`:
 ```ts
-BUCKET?: R2Bucket;        // your R2 binding — optional so the Worker boots without R2
+BUCKET?: R2Bucket;       // your R2 binding — optional so the Worker boots without R2
 R2_BUDGET_BYTES?: string; // soft ceiling; default below leaves 1 GB headroom under 10 GB
 ```
 
@@ -136,7 +136,7 @@ if ((await r2UsedBytes(env, budget)) + (declared || 0) > budget)
 const put = await env.BUCKET.put(key, req.body, { httpMetadata: { contentType } });
 const size = (put && put.size) || declared || 0;
 if (!declared && (await r2UsedBytes(env, budget + size)) > budget) {
-  await env.BUCKET.delete(key).catch(() => {});       // undeclared size crossed → roll back
+  await env.BUCKET.delete(key).catch(() => {});      // undeclared size crossed → roll back
   return bad('Storage budget reached — free up space or raise R2_BUDGET_BYTES.', 507);
 }
 ```
