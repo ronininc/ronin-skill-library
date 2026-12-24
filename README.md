@@ -10,10 +10,13 @@ AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md
 
 - `<name>/SKILL.md`: skill instructions and, in some directories, supporting references, templates, or helpers.
 - [CRM_COMPOSITION_INDEX.md](CRM_COMPOSITION_INDEX.md): composition guides for assembling skills into larger projects.
+- [PALACE.md](PALACE.md): a memory-palace map of every skill, for browsing.
 - [skill-catalog.json](skill-catalog.json): the generated catalog for discovery. The tracked skill files are the source of truth when the catalog and tree differ.
 - [skill-harvest/](skill-harvest/): the catalog-building workflow and its generator.
 
 ## Skill index
+
+**Browsing?** Start with [the Skill Palace](PALACE.md): the same skills arranged as rooms in a building, with a one-line plain description of each.
 
 **197 skills**, grouped by type. Every skill appears exactly once, under the group matching its primary job.
 

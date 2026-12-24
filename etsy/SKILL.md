@@ -1,3 +1,8 @@
+---
+name: etsy
+description: "Manage the store's Etsy shop through Open API v3 - listings, inventory, orders and receipts. Use for anything involving the Etsy shop, such as checking orders, reviewing listings or stock, or pulling receipts. Read-only by default; creating, updating or deleting a listing needs the owner's explicit approval. Commands run through muse.exec."
+---
+
 # Etsy
 
 Manage Robbie's Etsy shop through Open API v3. Listings, inventory, orders, and receipts.

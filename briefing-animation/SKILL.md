@@ -1,3 +1,8 @@
+---
+name: briefing-animation
+description: "Generate a validated character animation loop from an avatar image and ordered page directions. Use when a reel, presentation or PWA onboarding needs an animated character briefing. Takes a JSON request; the command runs through muse.exec."
+---
+
 # Briefing Animation
 
 Generate validated pickup briefing character loops from structured page directions. Character animation for content.
