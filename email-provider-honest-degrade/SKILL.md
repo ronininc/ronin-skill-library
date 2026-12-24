@@ -24,28 +24,30 @@ so every caller can record a real "skipped" outcome instead of pretending. Use i
 leg under any Worker that emails. It is provider-shaped like Resend (`{from,to,subject,html,
 text}` POST) but works with any Resend-compatible endpoint.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/index.js`:
 
-- **`escHtml(s)`** L1713–1715 — escapes `& < > " '`; merge values pass through it so a body can
+- **`escHtml(s)`** — escapes `& < > " '`; merge values pass through it so a body can
   never inject markup.
-- **`emailConfig(env)`** L1719–1723 — the resolution order: **(1)** `env.EMAIL_API_KEY +
+- **`emailConfig(env)`** — the resolution order: **(1)** `env.EMAIL_API_KEY +
   env.EMAIL_FROM` (secrets — most secure, `source:'secret'`); **(2)** a config the operator
   saved in the portal → `app_settings` (`email_api_key`/`email_from`, `source:'saved'`, so email
   connects with no terminal); **(3)** neither ⇒ `null`. `EMAIL_API_URL` defaults to
   `https://api.resend.com/emails`.
-- **`emailProvider(env)`** L1725 — returns `'rest'` or `null`; the one-liner every caller checks
+- **`emailProvider(env)`** — returns `'rest'` or `null`; the one-liner every caller checks
   first.
-- **`sendOneEmail(env, msg)`** L1726–1738 — resolves config; if none, returns
+- **`sendOneEmail(env, msg)`** — resolves config; if none, returns
   `{ok:false, reason:'no_provider'}`; else POSTs `{from,to:[to],subject,html,text}` with a
   `Bearer` header; maps a non-2xx to `{ok:false, reason:'http_<status>'}` and a throw to a
   truncated `reason`. Never throws to the caller.
-- **`sendInviteEmail` / `sendResetEmail`** L1743–1771 — honest-degrade wrappers: if
+- **`sendInviteEmail` / `sendResetEmail`** — honest-degrade wrappers: if
   `!emailProvider(env)` they return `{sent:false, reason:'no_provider'}` and send nothing. The
   invite caller then still returns the link so an admin can deliver it by hand; the reset link is
   delivered ONLY by email (never handed back to an unauthenticated caller) — that asymmetry is
   the security detail.
-- **`renderEmailBody(body, r, inviteLink, unsubLink)`** L1775–1794 — admin-written plain text →
+- **`renderEmailBody(body, r, inviteLink, unsubLink)`** — admin-written plain text →
   escaped HTML (`\n`→`<br>`) + a parallel text part; fills `{{name}}`, `{{email}}`,
   `{{invite_link}}`, `{{unsubscribe_link}}`; appends the CAN-SPAM footer when an unsub link is
   passed. (The footer/unsubscribe policy itself belongs to `outbound-compliance-gate`.)

@@ -31,20 +31,22 @@ NOT own money collection — pair it with service-invoice-ledger (schedules + pa
 that. Reach for it whenever the deliverable is the invoice/receipt ARTIFACT itself, especially when
 the source order can come from either your own DB or a POS.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/invoices.js`:
-- `nextInvoiceNumber(db)` L16–20 — **race-safe numbering**: `UPDATE counters SET value = value + 1
+- `nextInvoiceNumber(db)` — **race-safe numbering**: `UPDATE counters SET value = value + 1
   WHERE name='invoice' RETURNING value`, zero-padded. The single statement is the lock; no SELECT-max.
-- `createInvoiceForLocalOrder(db, order, business, …)` L52–76 — idempotent on `order_id`; snapshots
+- `createInvoiceForLocalOrder(db, order, business, …)` — idempotent on `order_id`; snapshots
   `order_lines` into `invoice_lines` (name, qty_text, unit + line cents).
-- `createInvoiceFromCloverOrder(db, cloverOrder, business, …)` L79–108 — idempotent on `clover_order_id`;
+- `createInvoiceFromCloverOrder(db, cloverOrder, business, …)` — idempotent on `clover_order_id`;
   maps POS `lineItems.elements` (unitQty/1000 → qty_text) into the SAME `invoice_lines` shape, and
   preserves the real sale date (`issued_at` from the POS order's `createdTime`) for historical backfill.
-- `insertInvoice` L29–49 — writes the invoice header + snapshotted lines in order (`sort_order`).
-- `setInvoiceStatus(db, id, status)` L130–135 — `issued|paid|void`, stamps `paid_at`.
-- `renderInvoiceHTML({invoice, lines})` L140–220 — self-contained branded HTML: `:root` tokens,
-  `@media print` + `@page` rules L177–184, a `noprint` Print button, an optional "Pay online" button
-  when `invoice.pay_url` + status `issued` L212–215, and an auto-print script on `?auto=1` L218
+- `insertInvoice` — writes the invoice header + snapshotted lines in order (`sort_order`).
+- `setInvoiceStatus(db, id, status)` — `issued|paid|void`, stamps `paid_at`.
+- `renderInvoiceHTML({invoice, lines})` — self-contained branded HTML: `:root` tokens,
+  `@media print` + `@page` rules, a `noprint` Print button, an optional "Pay online" button
+  when `invoice.pay_url` + status `issued`, and an auto-print script on `?auto=1`
   (the "make me a PDF" hook).
 - **Schema:** `counters` + `invoices` + `invoice_lines` in `worker/migrations/0008_invoices.sql`;
   `pay_url` added in `worker/migrations/0018_invoice_paylink.sql`.

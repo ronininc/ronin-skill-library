@@ -38,38 +38,39 @@ inbound half of a two-way phone bridge.
   `outbound-compliance-gate` / the shared DNC (STOP handling), `quick-capture-inbox` (a matched text
   can graduate to a capture/task), and `crm-build-standard` (the contact/timeline spine).
 
-## Reference implementation — exact source (lift the proven code)
-`~/ronin-osint/imessage-relay.py`:
-- **The privacy contract, in words:** docstring `imessage-relay.py:11-16` — only texts whose number
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`imessage-relay.py`:
+- **The privacy contract, in words:** docstring `imessage-relay.py` — only texts whose number
   matches a CRM contact ever leave the Mac; one-on-one only; never sends or changes a message.
-- **Salted-hash scoping (THE INVARIANT):** the relay GETs `{salt, keys[]}` (`:227-229`), then for
+- **Salted-hash scoping (THE INVARIANT):** the relay GETs `{salt, keys[]}`, then for
   each row computes `sha256(salt + e164_number)` and pushes only on a set membership hit —
-  `imessage-relay.py:181`. Numbers themselves are never uploaded to decide membership; the hash is.
-- **E.164 normalization (must match the CRM's):** `e164(raw)` — `imessage-relay.py:75-87` (drops
+  `imessage-relay.py`. Numbers themselves are never uploaded to decide membership; the hash is.
+- **E.164 normalization (must match the CRM's):** `e164(raw)` — `imessage-relay.py` (drops
   iMessage-by-email; US-default +1).
-- **Apple-time → unix:** `unix_time()` handles ns (modern) and s (old) — `imessage-relay.py:90-93`.
+- **Apple-time → unix:** `unix_time()` handles ns (modern) and s (old) — `imessage-relay.py`.
 - **typedstream body decode (the macOS-13+ gotcha):** `decode_attributed_body(blob)` pulls text from
   the `attributedBody` when `message.text` is NULL, with a printable-run fallback that filters class
-  names — `imessage-relay.py:96-116`.
+  names — `imessage-relay.py`.
 - **One-on-one, real messages only:** `QUERY` — `c.style = 45 AND m.item_type = 0 AND
-  COALESCE(m.associated_message_type,0)=0` (no groups, no tapbacks) — `imessage-relay.py:156-165`.
-- **Read-only DB open:** `open_db()` uses `mode=ro` URI — `imessage-relay.py:143-144`.
+  COALESCE(m.associated_message_type,0)=0` (no groups, no tapbacks) — `imessage-relay.py`.
+- **Read-only DB open:** `open_db()` uses `mode=ro` URI — `imessage-relay.py`.
 - **Watermark idempotency:** push new rows since the stored ROWID, advance the watermark ONLY after a
-  successful push, batch to the server cap — `imessage-relay.py:168-200`,`232-235`; first-run
-  baseline / optional `--backfill-days` — `imessage-relay.py:147-152`,`215-219`.
-- **Secret from the login Keychain (not a plist):** `imessage-relay.py:53-61`.
+  successful push, batch to the server cap — `imessage-relay.py`,`232-235`; first-run
+  baseline / optional `--backfill-days` — `imessage-relay.py`,`215-219`.
+- **Secret from the login Keychain (not a plist):** `imessage-relay.py`.
 
 ## How to reapply — the wiring + THE INVARIANT
 1. **Keys endpoint:** the Worker exposes `GET /api/relay/texts/keys` → `{salt, keys:[sha256(salt+
-   number)]}`, refreshed on a TTL (`imessage-relay.py:65`,`227-229`). The salt rotates the hashes so
+   number)]}`, refreshed on a TTL (`imessage-relay.py`,`227-229`). The salt rotates the hashes so
    the key list isn't a reversible phone book.
 2. **Local match, then push:** read new rows past the watermark, `e164`-normalize each number, hash
    with the salt, and push ONLY set members to `POST /api/relay/texts` in batches
-   (`imessage-relay.py:179-197`).
+   (`imessage-relay.py`).
 3. **Advance the watermark only on success** so a failed push re-tries the same rows next cycle
-   (`imessage-relay.py:232-235`) — this is what makes "store each text once" true.
-4. **STOP → DNC:** an inbound opt-out flips the shared do-not-call, same as a carrier text (docstring
-   `:21-22`; the server counts `opt_outs` in its reply `:197`).
+   (`imessage-relay.py`) — this is what makes "store each text once" true.
+4. **STOP → DNC:** an inbound opt-out flips the shared do-not-call, same as a carrier text (docstring; the server counts `opt_outs` in its reply).
 
 **THE INVARIANT:** the operator's full message history never leaves the machine — only a message
 whose number hashes to a known CRM contact is transmitted, and even the matching is done against
@@ -78,20 +79,20 @@ history, it never sends or edits a text.
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **`message.text` is NULL on modern macOS.** You MUST decode `attributedBody`
-  (`imessage-relay.py:96-116`) or you'll push empty bodies. The length-prefix parse (0x81/0x82 wide
+  (`imessage-relay.py`) or you'll push empty bodies. The length-prefix parse (0x81/0x82 wide
   forms) is the fiddly part; the printable-run fallback saves the rest.
 - **Full Disk Access is mandatory.** chat.db is TCC-protected; without granting the running terminal
   FDA the open fails with "unable to open database file" — the relay catches this and says exactly
-  what to fix (`imessage-relay.py:220-222`).
+  what to fix (`imessage-relay.py`).
 - **Groups and tapbacks pollute a timeline.** The `style=45` + `item_type=0` +
   `associated_message_type=0` filter is deliberate; loosen it and you'll ingest reactions and group
-  spam (`imessage-relay.py:156-165`).
+  spam (`imessage-relay.py`).
 - **E.164 must match the CRM's normalizer exactly**, or a real contact's hash never matches and
-  nothing pushes (`imessage-relay.py:75-87`). Test with `--once --dry-run`, which shows matched vs
-  skipped counts without sending (`imessage-relay.py:189-193`).
+  nothing pushes (`imessage-relay.py`). Test with `--once --dry-run`, which shows matched vs
+  skipped counts without sending (`imessage-relay.py`).
 - **Backfill once, carefully.** `--backfill-days` on the FIRST run sets the baseline into the past;
   after that the watermark drives everything. Deleting the state file re-backfills
-  (`imessage-relay.py:215`).
+  (`imessage-relay.py`).
 - **Ships dark by operator policy.** Per the operator's own notes the phone-text relay is currently
   DISABLED as a business decision (not a bug) — capture the technique; don't assume it's running. An
   arm-gate on the accept side makes that safe.

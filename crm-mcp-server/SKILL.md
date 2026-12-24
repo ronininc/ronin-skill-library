@@ -2,9 +2,9 @@
 name: crm-mcp-server
 description: >-
   Turn any Cloudflare Worker + D1 client CRM into a remote MCP SERVER an external brain can drive — a
-  bearer-gated, role-scoped set of Zod-typed tools mounted at their own routes (e.g. /mcp, /mcp/solomon,
-  /mcp/kingmaker) so an AI operator can READ and ACT on the CRM under governance. Use WHENEVER a build
-  needs to be "operable/observable by an AI", "give Solomon/Claude/an agent MCP access to the CRM", "let
+  bearer-gated, role-scoped set of Zod-typed tools mounted at their own routes (e.g. /mcp, /mcp/operator,
+  /mcp/oversight) so an AI operator can READ and ACT on the CRM under governance. Use WHENEVER a build
+  needs to be "operable/observable by an AI", "give the assistant/an agent MCP access to the CRM", "let
   my assistant run the pipeline", "expose CRM tools over MCP", "a remote MCP endpoint", or "an operator
   brain that works while I'm out." This is the SERVER layer only — it COMPLEMENTS scoped-bearer-token
   (which mints/hashes/revokes the tokens — reuse it, don't reissue tokens here) and clearance-rbac (the
@@ -16,7 +16,7 @@ description: >-
 ---
 # crm-mcp-server — your CRM as a governed remote MCP surface
 
-The Model Context Protocol lets an external brain (Claude Desktop, an agent, Solomon) call typed tools over
+The Model Context Protocol lets an external brain (Claude Desktop, an agent, the assistant) call typed tools over
 HTTP. This skill is the pattern for hosting that server INSIDE the CRM's own Worker: same D1, same auth
 table, no separate service. Each tool is Zod-typed, annotated with real read/write hints, and — for writes
 — gated on the calling token's scopes. Different roles get different tool sets at different routes.
@@ -33,21 +33,23 @@ scope vocabulary a tool checks, e.g. `crm:write`, `social:read`). It is the tran
 role). Individual tools wrap existing CRM functions — the MCP layer adds typing, scoping, and annotations,
 not business logic.
 
-## Reference implementation (ronininc — read these)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **A capability-scoped connector server** — `worker/opportunity-mcp.ts` (whole file, 1-138). Shows
   `McpServer` + `registerTool` with Zod input schemas + `annotations`, and per-tool scope checks
-  (`allowed.has('social:read')` at `:100-102`, `social:write` at `:110`). The route handler
-  `handleOpportunityMcp` (`:118-137`) does the host/Origin allowlist and calls `createMcpHandler`.
-- **A broad operator server** — `worker/solomon-mcp.ts` (whole file, 1-353). Same shape at scale: ~20
-  tools, a single `guardWrite()` (`:53`) applied to every mutating tool, and a role gate in the handler
-  (`:346` requires `crm:read`).
-- **Auth + roles** — `worker/opportunity-markets.ts:297-369`: `hashToken` (`:297-299`), `MCP_ROLE_SCOPES`
-  + `roleFromScopes` (`:305-315`), `issueMcpToken` (`:317-333`), `listMcpTokens` (`:336-346`),
-  `revokeMcpToken` (`:348-355`), and `authenticateMcp` (`:357-369`) — the one function every MCP handler
+  (`allowed.has('social:read')`, `social:write`). The route handler
+  `handleOpportunityMcp` does the host/Origin allowlist and calls `createMcpHandler`.
+- **A broad operator server** — `worker/operator-mcp.ts` (whole file, 1-353). Same shape at scale: ~20
+  tools, a single `guardWrite()` applied to every mutating tool, and a role gate in the handler
+  (requires `crm:read`).
+- **Auth + roles** — `worker/opportunity-markets.ts`: `hashToken`, `MCP_ROLE_SCOPES`
+  + `roleFromScopes`, `issueMcpToken`, `listMcpTokens`,
+  `revokeMcpToken`, and `authenticateMcp` — the one function every MCP handler
   calls first.
-- **Routing** — `worker/index.ts:151-162` (mount `/mcp`, `/mcp/solomon`, `/mcp/kingmaker` before ASSETS,
+- **Routing** — `worker/index.ts` (mount `/mcp`, `/mcp/operator`, `/mcp/oversight` before ASSETS,
   wrap in `withSecurity`, per-path handler dispatch).
-- **Token admin UI** — `public/admin/admin.js:683-730` (issue Solomon/Kingmaker token, show the secret
+- **Token admin UI** — `public/admin/admin.js` (issue the assistant token, show the secret
   ONCE, list + revoke).
 - Deps: `@modelcontextprotocol/server` (`McpServer`), `agents/mcp/server` (`createMcpHandler`, the
   Cloudflare Agents SDK), `zod`.

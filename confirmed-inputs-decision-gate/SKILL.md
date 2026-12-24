@@ -34,25 +34,27 @@ disposition step downstream). It is a different axis from `graduated-autonomy-ti
 (off/draft/auto per stage) and `governed-operator-console` (propose→confirm→execute for ACTIONS) —
 you can and often should use all three together.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Cloudflare Worker + D1, `worker/acquisitions.ts` (a wholesaling pipeline). The atom is three spots —
 read them, ignore the surrounding RE-specific stages:
-- **Enrichment that never fabricates** — `enrichDeal` L73-106. The prompt (L86-91) states: "From
+- **Enrichment that never fabricates** — `enrichDeal`. The prompt states: "From
   ONLY the facts below … DO NOT invent numbers, comps, or an ARV. If a value is not supported by the
-  facts, use null and set confidence 'low'." The system message (L93) repeats "You never fabricate …
+  facts, use null and set confidence 'low'." The system message repeats "You never fabricate …
   Unknown means null + low confidence." Output is parsed defensively (slice `{...}` out of the
-  response L95, validate the confidence enum L97) and stored as `enrichment_json` + `sources_json`
+  response, validate the confidence enum) and stored as `enrichment_json` + `sources_json`
   (citations) with `confidence` — the SUGGESTED value is recorded, not applied.
-- **The pure-math decider** — `computeMao` L112-115: `if (arvCents == null || repairCents == null)
+- **The pure-math decider** — `computeMao`: `if (arvCents == null || repairCents == null)
   return null;` then the formula. It returns **null**, not 0, on a missing input. `underwriteDeal`
-  L117-128: when `computeMao` returns null it PARKS the record (advances the stage marker but writes
+: when `computeMao` returns null it PARKS the record (advances the stage marker but writes
   no numbers, returns `reason: 'Needs a confirmed ARV and repair estimate…'`); only with real inputs
   does it write the computed value.
-- **The operator confirm action** — `advanceDeal` action `'set'` L226-230: writes the operator's
+- **The operator confirm action** — `advanceDeal` action `'set'`: writes the operator's
   ARV/repair via `COALESCE(?, existing)` and sets `confidence='high'`. This is the ONLY path that
   promotes a value to trusted; the LLM can never write `high`.
-- **Schema** — `migrations/0028_acquisitions.sql` L37: `confidence TEXT DEFAULT 'low' CHECK
-  (confidence IN ('low','medium','high'))`; L38 `enrichment_json`, `sources_json` (the synthesis
+- **Schema** — `migrations/0028_acquisitions.sql`: `confidence TEXT DEFAULT 'low' CHECK
+  (confidence IN ('low','medium','high'))`; `enrichment_json`, `sources_json` (the synthesis
   output + citations); the value columns (`arv_cents`, `repair_cents`) are nullable so "not yet
   confirmed" is representable as NULL.
 

@@ -5,7 +5,7 @@ A closed vertical POS (Toast) is always a `PeerPlatform` and never gets a `Payme
 
 The contract below is the **operator-approved default capability set** (surcharge/cash-discount,
 tips, gateway-vault saved-card, partial capture, void, multi-currency-ready, + a first-class refund
-lifecycle). Adapters reuse the TSS runtime: `stripe-checkout-adapter.ts`, `storefront-order-store.ts`,
+lifecycle). Adapters reuse the host system runtime: `stripe-checkout-adapter.ts`, `storefront-order-store.ts`,
 `payment-account-data-boundary.ts`, `capability-readiness.ts`, and `clover-*` connectors.
 
 ## PaymentProcessor (driver)

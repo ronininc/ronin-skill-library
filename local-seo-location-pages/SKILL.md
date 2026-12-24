@@ -36,20 +36,21 @@ to rank everywhere.
   artifact; that's a different concern from the page fan-out.
 - Distinct from `geo-directory-prospecting` (inbound lead mining) and `auto-blog-network` (blog content network).
 
-## Reference implementation — exact source
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **Node generator (clean canonical form):** `clients/berry-divine/build-locations.mjs`
   - `LOCATIONS[]` (array of `{slug, name, area, street, city, tel, hours, tag?, blurb, noOrder?}`) + `page(l, i)`
-    (~line 46+) → `writeFileSync('./locations/<slug>.html', page(l,i))` in the trailing loop (~line 202).
-  - Per-page `application/ld+json` `Restaurant` node with `name/url/telephone/address(PostalAddress)` (~line 6+ of
+    (+) → `writeFileSync('./locations/<slug>.html', page(l,i))` in the trailing loop.
+  - Per-page `application/ld+json` `Restaurant` node with `name/url/telephone/address(PostalAddress)` (+ of
     the template) and a canonical URL `.../locations/<slug>.html`.
-  - `navDropdown()` / `otherLocationsLinks(current)` — the location switcher + sibling cross-links (~line 34–44).
+  - `navDropdown()` / `otherLocationsLinks(current)` — the location switcher + sibling cross-links.
   - Round-robin hero image pool so each page looks distinct (`HEROES[i % HEROES.length]`).
 - **Python generator (adds a map hub + per-location commerce routing):** `clients/fiesta-mexicana/build/build_site.py`
   - `LOCATIONS` list of dicts (`slug, city, state, region, zip, lat, lng, hours, hero`) → one
-    `mexican-restaurants/<slug>/index.html` per location (`out.write_text(body)`, ~line 472) + the hub `index.html`
-    (~line 575).
-  - `mapdata = json.dumps([{slug, city, lat, lng, href} …])` (~line 506) — the store-finder pin map on the hub.
-  - `order_url(l)` / `has_online_order(l)` (~line 253) — per-location ordering link routing (present vs link-out),
+    `mexican-restaurants/<slug>/index.html` per location (`out.write_text(body)`, ~) + the hub `index.html`.
+  - `mapdata = json.dumps([{slug, city, lat, lng, href} …])` — the store-finder pin map on the hub.
+  - `order_url(l)` / `has_online_order(l)` — per-location ordering link routing (present vs link-out),
     the honest-degrade seam for locations without online ordering.
 
 ## How to reapply

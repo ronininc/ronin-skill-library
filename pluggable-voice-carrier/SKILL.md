@@ -28,18 +28,20 @@ config change, not a rewrite. Same shape as the payment-processor seam in `prepa
   (the `fromPool` DID passed to `placeCall`), `signed-webhook-intake` (this is the carrier-specific verify layer),
   `hfp-dialer-companion` (the native SIM-dialer alternative to a paid carrier), `append-only-audit-log`.
 
-## Reference implementation (exact source)
-- Factory (per-name, test-injectable via `env.__carriers`): `/Users/robbiebrown/Projects/case-plug/src/carriers/index.js` (whole).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Factory (per-name, test-injectable via `env.__carriers`): `src/carriers/index.js` (whole).
 - Twilio adapter (AccessToken JWT for the Voice JS SDK softphone, REST originate, Conference monitor/whisper/
   barge, **X-Twilio-Signature HMAC-SHA1** verify, status→event normalize): `src/carriers/twilio.js` (whole);
-  token mint `:31-48`, `placeCall` `:74-88`, `superviseConference` `:113-128`, `verifySignature` `:132-140`,
-  `parseWebhook` `:142-157`.
+  token mint, `placeCall`, `superviseConference`, `verifySignature`,
+  `parseWebhook`.
 - Telnyx adapter (proves the seam — identical interface, **Ed25519** webhook verify, call-control):
-  `src/carriers/telnyx.js` (whole); `placeCall` `:34-41`, `verifySignature` `:57-65`, `parseWebhook` `:67-85`.
+  `src/carriers/telnyx.js` (whole); `placeCall`, `verifySignature`, `parseWebhook`.
 - Mock adapter (fully test-exercised): `src/carriers/mock.js`.
-- Cockpit usage (never touches a carrier directly — always via `getCarrier`): `src/calls.js` — token `:63-69`,
-  dial `:71-98`, supervise `:179-189`, carrier webhook → `call_events` `:111-126`.
-- Schema: `calls`, `call_events`, `campaigns.carrier` `schema.sql:222-242`.
+- Cockpit usage (never touches a carrier directly — always via `getCarrier`): `src/calls.js` — token,
+  dial, supervise, carrier webhook → `call_events`.
+- Schema: `calls`, `call_events`, `campaigns.carrier` `schema.sql`.
 
 ## How to reapply
 1. **Define the interface** exactly: `issueAgentToken(agentId)`, `placeCall({to, fromPool, campaignId, amd})`,
@@ -57,7 +59,7 @@ config change, not a rewrite. Same shape as the payment-processor seam in `prepa
    telephony-credential token). The page logs in with that token; outbound dial logic lives in the carrier's app.
 
 ## Gotchas (from the code)
-- **CRITICAL — the webhook handler does NOT call `verifySignature` yet.** `calls.js:111-126` trusts the posted
+- **CRITICAL — the webhook handler does NOT call `verifySignature` yet.** `calls.js` trusts the posted
   events with only a `// PROD: verify the carrier's HMAC signature here` comment; the `verifySignature` methods
   exist in each adapter but are unwired. **Binding to add before production**: in `/webhooks/carrier`, read the
   raw body + the signature header (`X-Twilio-Signature`, or Telnyx `Telnyx-Signature-Ed25519` + `Telnyx-Timestamp`),

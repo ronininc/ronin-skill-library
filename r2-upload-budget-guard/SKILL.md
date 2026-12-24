@@ -58,26 +58,28 @@ own entity model.
 Do NOT re-author the backup or reclaim mechanics here — the two siblings own them. This skill owns
 only the account-wide budget refusal, the usage readout, and the edge-cache-instead-of-R2 rule.
 
-## Reference implementation (proven, shipped + tested — lift the proven code from here)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 A Cloudflare Worker + R2 + D1 CRM baseline. R2 is exposed as an OPTIONAL bucket binding
 (`env.<BUCKET>`, optional so the Worker still type-checks and boots without R2); genericize the
 binding name, the key prefixes, and the entity/record model when you reapply.
 
 - **The budget refusal (the load-bearing part)** — `worker/attachments.ts`
-  - `r2Budget(env)` **L30-33** — read `R2_BUDGET_BYTES` env, default `9 * 1024**3` (1 GB headroom
+  - `r2Budget(env)` — read `R2_BUDGET_BYTES` env, default `9 * 1024**3` (1 GB headroom
     under the 10 GB cap).
-  - `r2UsedBytes(env, stopAt)` **L34-43** — the **early-stopping running sum**: page the whole
+  - `r2UsedBytes(env, stopAt)` — the **early-stopping running sum**: page the whole
     bucket with `.list({ limit: 1000, cursor })`, add each object's `.size`, and `return` the
     instant `used >= stopAt`. Costs a full bucket list only while there's still room; once over, it
     bails on the first page that crosses.
-  - Upload handler **L79-99** — the actual refusal: pre-check `r2UsedBytes(env, budget) + declared > budget`
+  - Upload handler — the actual refusal: pre-check `r2UsedBytes(env, budget) + declared > budget`
     → `507`; after the `.put`, re-check with the **true** returned size (`put.size`) and, when
     Content-Length was absent, roll the object back (`.delete`) if it crossed. Also enforces a
     per-file byte cap independent of the account budget.
 - **The usage readout** — `worker/usage.ts`
-  - Free-cap constants **L12-17** — `R2_FREE = 10 GB` (commented ACCOUNT-wide), `D1_FREE = 5 GB`,
+  - Free-cap constants — `R2_FREE = 10 GB` (commented ACCOUNT-wide), `D1_FREE = 5 GB`,
     same `r2Budget` default.
-  - `usageReport(env)` **L19-66** — R2: page the bucket, sum bytes, and **group by key-prefix**
+  - `usageReport(env)` — R2: page the bucket, sum bytes, and **group by key-prefix**
     (`backups/`, `uploads/…`, `.pmtiles`, other) so the readout shows *what* is using space (the
     `backups/` line is written by the logical-backup-ndjson-r2 sibling; here it's read-only display);
     compute `headroom_bytes` + `over_budget`. D1: real size from `d1Bytes(db)` — the
@@ -85,14 +87,14 @@ binding name, the key prefixes, and the entity/record model when you reapply.
     ONLY when meta has no size (local Miniflare) — plus a `size_source` field
     (`size_after`|`pragma`|`unavailable`) and per-table `COUNT(*)` for the top tables. Returns a plain-English `note` naming
     the account-wide caveat and the mitigations.
-- **Edge-cache third-party imagery, NOT R2** — `worker/sattiles.ts` **L15-37** — a same-origin proxy
+- **Edge-cache third-party imagery, NOT R2** — `worker/sattiles.ts` — a same-origin proxy
   that serves hot third-party raster tiles from `caches.default` (`cache.match` → on miss `fetch`
   upstream → `cache.put(key, out.clone())` via `ctx.waitUntil`), with a long immutable
   `Cache-Control`. Repeat hits never re-fetch and are never written to R2.
-- **Env contract** — `worker/types.ts` **L12-18** — optional bucket binding + `R2_BUDGET_BYTES?`,
+- **Env contract** — `worker/types.ts` — optional bucket binding + `R2_BUDGET_BYTES?`,
   with the account-wide caveat documented inline.
-- **Route + UI** — `worker/admin.ts` **L397** (`GET usage`), **L664-666** (upload / list / serve);
-  `public/admin/admin.js` **L3472-3491** — fetch `/api/admin/usage`, render R2 vs budget with a
+- **Route + UI** — `worker/admin.ts` (`GET usage`), (upload / list / serve);
+  `public/admin/admin.js` — fetch `/api/admin/usage`, render R2 vs budget with a
   headroom line and a "Budget reached" pill when `over_budget`.
 - **Proof** — `worker/lib/_proof/attachments.test.mjs` — upload → list → serve → tenancy 404s against
   a real Worker + D1 harness; the budget refusal is a pure function of `r2UsedBytes` + the
@@ -144,7 +146,7 @@ sibling — do not implement a purge here.
 ### 3. Usage readout handler → `GET /…/usage`
 Sum the bucket grouped by key-prefix; read D1 size from `(await db.prepare('SELECT 1').run()).meta.size_after`
 — **live D1 rejects `PRAGMA page_count` with `SQLITE_AUTH` (7500)**, and a `.catch(() => null)` around
-it silently reports 0 bytes in prod (the ronininc bug, verified 2026-09-24). Keep the PRAGMA product
+it silently reports 0 bytes in prod (the reference CRM bug, verified 2026-09-24). Keep the PRAGMA product
 only as the local-dev fallback when `size_after` is missing, and return which path answered
 (`size_source`) so a double failure reads `unavailable`, not a believable 0. Then per-table `COUNT(*)`; return `{ r2: { bytes, groups, budget_bytes, headroom_bytes, over_budget,
 limit_bytes }, d1: { bytes, size_source, rows, top_tables, limit_bytes }, note }`. Request/op COUNTS are
@@ -165,20 +167,20 @@ For repeatedly-fetched third-party assets (map tiles, remote thumbnails), proxy 
    crossed the budget, delete the object and refuse.
 
 ## Gotchas (real pitfalls from the code + how they're validated)
-- **The cap is not per-bucket.** The single most common wrong mental model. `usage.ts:12` and
-  `types.ts:12-18` document it inline precisely because it's the thing everyone gets wrong: 10 GB is
+- **The cap is not per-bucket.** The single most common wrong mental model. `usage.ts` and
+  `types.ts` document it inline precisely because it's the thing everyone gets wrong: 10 GB is
   shared across every bucket and every instance on the account.
 - **A naive "sum the bucket" is unbounded.** `r2UsedBytes` takes a `stopAt` and returns early
-  (`attachments.ts:39`) so the guard costs a full list only when there's room. Without early-stop, a
+  (`attachments.ts`) so the guard costs a full list only when there's room. Without early-stop, a
   large bucket makes every upload pay a full enumeration.
 - **Content-Length lies (or is absent).** The declared-size pre-check is necessary but not
-  sufficient; the post-put re-check with `put.size` and the rollback (`attachments.ts:96-99`) is what
+  sufficient; the post-put re-check with `put.size` and the rollback (`attachments.ts`) is what
   makes an undeclared-size upload unable to sneak past the budget.
 - **Third-party imagery in R2 is a self-inflicted overage.** Hot tiles/thumbnails belong in
-  `caches.default` (`sattiles.ts:19-35`), which is free and edge-local; storing them in R2 both eats
+  `caches.default` (`sattiles.ts`), which is free and edge-local; storing them in R2 both eats
   the budget and adds egress.
 - **Request/op counts aren't queryable from the Worker.** Don't fabricate them — the readout measures
-  storage directly and points to the dashboard for account-level op metrics (`usage.ts:6`, `:64`).
+  storage directly and points to the dashboard for account-level op metrics (`usage.ts`).
 - **Don't reclaim here.** When the budget is hit, the fix is the export-before-delete-reclaim sibling
   (archive-then-purge) and pruning old backups via logical-backup-ndjson-r2's keep-N — not a purge
   bolted onto this guard. Keeping the write-refusal and the space-reclaim in separate skills is what

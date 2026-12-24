@@ -38,22 +38,22 @@ anti-commoditization move: catch a rising sub-niche product *pre-saturation* rat
 crowded, already-dead hero SKU.
 
 ## Reference (design source — no implementation exists yet; this captures the verified design + bindings)
-- `drop-shipping-store/BUILD_AND_GTM.md:18` — the ranking formula: score
+- `drop-shipping-store/BUILD_AND_GTM.md` — the ranking formula: score
   `velocity × margin ÷ competition`, seeded on the chosen sub-niche, "to catch emerging products
   *pre-saturation*, not the crowded … hero."
-- `drop-shipping-store/BUILD_AND_GTM.md:25` — the composed signal stack: "**CJ open API** catalog
+- `drop-shipping-store/BUILD_AND_GTM.md` — the composed signal stack: "**CJ open API** catalog
   popularity + optional **Keepa API** external validation + **Google Trends API** (alpha, gated) …
   no API returns 'top high-margin products' — **composed**."
-- `drop-shipping-store/BUILD_AND_GTM.md:26` — "Margin · **computed**: retail − (CJ cost + shipping)
+- `drop-shipping-store/BUILD_AND_GTM.md` — "Margin · **computed**: retail − (CJ cost + shipping)
   · estimate; excludes ad/return cost."
-- `drop-shipping-store/BUILD_AND_GTM.md:35` — the endpoint shape: "`GET /research?niche=` → CJ
+- `drop-shipping-store/BUILD_AND_GTM.md` — the endpoint shape: "`GET /research?niche=` → CJ
   category query → compute margin → rank by velocity × margin ÷ competition → shortlist."
-- `drop-shipping-store/BUILD_AND_GTM.md:32` — the hard "don't": "**Do NOT** build research on scraping
+- `drop-shipping-store/BUILD_AND_GTM.md` — the hard "don't": "**Do NOT** build research on scraping
   Amazon / AliExpress / TikTok (ToS / copyright / PII)."
-- `drop-shipping-store/FEASIBILITY.md:31` — product-finder data reality: PA-API deprecating May 15
+- `drop-shipping-store/FEASIBILITY.md` — product-finder data reality: PA-API deprecating May 15
   2026 / no new signups → use **Keepa** (paid; compressed-array responses need parsing); this is a
   **paid data dependency**, not free.
-- `drop-shipping-store/BUILD_AND_GTM.md:42-44` — the named honest risks (research-with-margin is the
+- `drop-shipping-store/BUILD_AND_GTM.md` — the named honest risks (research-with-margin is the
   hardest part; hero SKUs are saturated; still must pass a live test).
 
 Sources: CJ https://developers.cjdropshipping.com/en/api/start/ · Keepa https://keepa.com/api-docs/
@@ -114,21 +114,21 @@ An operator "research" view: seed a sub-niche, see the ranked shortlist with the
 the provenance chips, select candidates to publish. Fits `governed-operator-console` / `ops-console`.
 
 ## Gotchas (from the source, real)
-- **Margin is an ESTIMATE and excludes ad + return cost** (`BUILD_AND_GTM.md:26`). A "high-margin"
+- **Margin is an ESTIMATE and excludes ad + return cost** (`BUILD_AND_GTM.md`). A "high-margin"
   score is gross; a product can still lose money after CAC and returns. Label it as gross margin, and
-  gate the real go/no-go on a live ad test, not on this score (`FEASIBILITY.md`/`BUILD_AND_GTM.md:47`).
-- **"Top high-margin products" is composed, never fetched** (`BUILD_AND_GTM.md:25`). Anyone expecting
+  gate the real go/no-go on a live ad test, not on this score (`FEASIBILITY.md`/`BUILD_AND_GTM.md`).
+- **"Top high-margin products" is composed, never fetched** (`BUILD_AND_GTM.md`). Anyone expecting
   one API call is wrong — the value of this skill is the composition + the divide-guarded formula.
-- **Keepa is a PAID data dependency** (`FEASIBILITY.md:31`) and returns compressed arrays that need
+- **Keepa is a PAID data dependency** (`FEASIBILITY.md`) and returns compressed arrays that need
   parsing; keep it optional and behind a flag so the engine runs free on CJ alone.
-- **Never scrape Amazon / AliExpress / TikTok for signals** (`BUILD_AND_GTM.md:32`) — ToS / copyright
+- **Never scrape Amazon / AliExpress / TikTok for signals** (`BUILD_AND_GTM.md`) — ToS / copyright
   / PII. Use the sanctioned APIs (CJ, Keepa, Google Trends) only. This is a hard boundary, not a perf
   choice.
-- **Saturation is the real enemy** (`BUILD_AND_GTM.md:18,43`). The whole point of the `÷ competition`
+- **Saturation is the real enemy** (`BUILD_AND_GTM.md`). The whole point of the `÷ competition`
   term and the sub-niche seed is to avoid the crowded hero SKU; if you ignore competition you just
   re-rank the same dead winners everyone sells.
 - **This scores; it does not decide.** The final decision is a cheap live test on ONE product
-  (`BUILD_AND_GTM.md:47`), because a good score is "odds-improving, not a guarantee"
-  (`BUILD_AND_GTM.md:44`). Don't let the score auto-publish at scale.
+  (`BUILD_AND_GTM.md`), because a good score is "odds-improving, not a guarantee"
+  (`BUILD_AND_GTM.md`). Don't let the score auto-publish at scale.
 - **Reuse the supplier connector's rate discipline.** CJ is QPS=1; drive every CJ read through
   `cj-dropshipping-connector`'s serialized queue, not a parallel fetch here.

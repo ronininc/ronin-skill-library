@@ -9,7 +9,7 @@ description: >
   want it on Cloudflare. Covers the one-Worker-serves-both pattern (ASSETS
   binding + /api router), method+path routing with plain JS, JSON helpers, D1
   access, secrets via env, and error handling. Working reference:
-  ~/Projects/clients/slik-team-board/src/index.js (standalone repo).
+  src/index.js (standalone repo).
 ---
 
 # cf-functions — your own serverless backend (Netlify Functions, cloned)
@@ -18,8 +18,8 @@ Netlify Functions = "drop a file in `/netlify/functions` and it's an endpoint."
 The Cloudflare equivalent is one small Worker that (a) serves your static files
 and (b) routes `/api/*` to your code. One deploy, one origin, no CORS.
 
-**Reference implementation:** `~/Projects/clients/slik-team-board/src/index.js` (router at the
-bottom) with `~/Projects/clients/slik-team-board/wrangler.jsonc` (the ASSETS + D1 bindings).
+**Reference implementation:** `src/index.js` (router at the
+bottom) with `wrangler.jsonc` (the ASSETS + D1 bindings).
 
 ## The pattern
 `wrangler.jsonc`:

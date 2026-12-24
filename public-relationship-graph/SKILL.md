@@ -35,34 +35,36 @@ ones first."
 - **Runs against entities from `az-cash-buyer-finder` / `geo-directory-prospecting`** and behind
   `residential-edge-relay` when a Worker CRM enqueues the lookup.
 
-## Reference implementation — exact source (lift the proven code)
-`~/ronin-osint/littlesis.py`:
-- **Edge taxonomy + warm set:** `CATEGORIES` (id → human label) `littlesis.py:25-29`; `WARM` = the
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`littlesis.py`:
+- **Edge taxonomy + warm set:** `CATEGORIES` (id → human label) `littlesis.py`; `WARM` = the
   category ids that signal an actionable business tie (Position, Membership, Professional, Ownership,
-  Hierarchy) `littlesis.py:31`.
-- **Polite API client:** `get()` sends an identifying User-Agent `littlesis.py:22`,`34-37`.
+  Hierarchy) `littlesis.py`.
+- **Polite API client:** `get()` sends an identifying User-Agent `littlesis.py`,`34-37`.
 - **Bounded, deduped, rate-limited resolver:** `resolve_names(ids, warnings, cap=60)` — de-dupes
   with `dict.fromkeys`, caps how many related entities it resolves, sleeps 0.12s between calls to be
-  a polite citizen of a non-profit API — `littlesis.py:48-58`.
-- **Subject resolution:** by id or by top search hit — `littlesis.py:74-86`.
+  a polite citizen of a non-profit API — `littlesis.py`.
+- **Subject resolution:** by id or by top search hit — `littlesis.py`.
 - **Warm-first ordering + cap:** sort relationships so WARM categories come first, then take the top
-  `--max-rel` — `littlesis.py:98-99`.
+  `--max-rel` — `littlesis.py`.
 - **Edge normalization (the key transform):** for each edge decide which side is the subject, emit
   `{category, our_role, their_role, related:{id,name,type,blurb}, is_current, description}` —
-  `littlesis.py:101-120`. This is the "our role / their role" symmetry that makes an undirected
+  `littlesis.py`. This is the "our role / their role" symmetry that makes an undirected
   filing readable as a warm path.
 - **Summary rollup:** count by category, collect `boards_positions`, split `connected_people` vs
-  `orgs` — `littlesis.py:121-131`.
+  `orgs` — `littlesis.py`.
 - **Envelope:** `…/relationships@1`, `confidence:"candidate"`, a "verify before acting / no personal
-  skip-tracing" note — `littlesis.py:133-146`.
+  skip-tracing" note — `littlesis.py`.
 
 ## How to reapply — the schema + THE INVARIANT
 1. **Two-hop pull:** resolve the subject entity, fetch its relationships, then batch-resolve the
-   *other* endpoint of each edge to a name/type/blurb (`littlesis.py:100-105`).
+   *other* endpoint of each edge to a name/type/blurb (`littlesis.py`).
 2. **Normalize each edge to the warm-path shape** with explicit `our_role`/`their_role` so direction
-   is legible regardless of how the source stored `entity1`/`entity2` (`littlesis.py:106-120`).
+   is legible regardless of how the source stored `entity1`/`entity2` (`littlesis.py`).
 3. **Rank warm-first** and cap volume so the output is a usable shortlist, not a data dump
-   (`littlesis.py:98-99`). Roll up a summary the UI can show at a glance (`littlesis.py:121-131`).
+   (`littlesis.py`). Roll up a summary the UI can show at a glance (`littlesis.py`).
 4. **Ship `…/relationships@1`** into the same `lead_dossiers` review→import path as the identity
    dossier; an operator confirms a tie before it's used for outreach.
 
@@ -73,15 +75,15 @@ upgrade a tie's certainty. Business relationship-mapping only.
 ## Gotchas — real pitfalls from the code + how it's validated
 - **Undirected edges.** The source stores a tie as `entity1`↔`entity2` with two role descriptions;
   you must pick the subject side to render "our role" vs "their role" correctly
-  (`littlesis.py:103-118`). Getting this backwards mislabels every relationship.
-- **Be a polite API citizen.** Cap the resolves and sleep between them (`littlesis.py:51`,`57`) — a
+  (`littlesis.py`). Getting this backwards mislabels every relationship.
+- **Be a polite API citizen.** Cap the resolves and sleep between them (`littlesis.py`,`57`) — a
   non-profit dataset will (rightly) throttle a hammer, and the tool identifies itself by UA
-  (`littlesis.py:22`).
+  (`littlesis.py`).
 - **Search picks the top hit only.** Name → entity uses the first search result
-  (`littlesis.py:81-84`); a common name can resolve to the wrong entity. Support `--id` to pin the
+  (`littlesis.py`); a common name can resolve to the wrong entity. Support `--id` to pin the
   exact entity, and treat a name-only resolution as lower confidence.
 - **Sparse graphs are normal.** Many small-business owners aren't in an accountability dataset at
   all — an empty graph is an honest "no public ties found," not a failure. Warnings capture partial
-  resolve failures without aborting (`littlesis.py:55-56`).
+  resolve failures without aborting (`littlesis.py`).
 - **Don't cross the line.** The point is board/ownership/professional escalation from public filings;
   it is explicitly not a personal skip-trace. Keep any new source on that side.

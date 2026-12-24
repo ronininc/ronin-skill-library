@@ -44,31 +44,32 @@ same-origin call to a hardcoded, trusted host with no credential — plain `fetc
 - **connector-egress-circuit-breaker** — wrap the calls this transport makes in that breaker so a
   hung/flapping provider fails closed instead of hanging.
 
-## Reference implementation (TSS-own source)
-`TSS/server/src/runtime/native-web-fetch.ts` — the whole pinned transport, all pure/testable:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`server/src/runtime/native-web-fetch.ts` — the whole pinned transport, all pure/testable:
 - Address classification (every SSRF encoding collapses at the resolved IP):
-  `classifyAddress` L238, `classifyIpv4` L139 (metadata/loopback/private/CGNAT/reserved), `classifyIpv6`
-  L192 (IPv4-mapped `::ffff:` L197, 6to4 `2002::/16` L213, IPv4-compatible L217, Teredo/ISATAP refused L222).
-- URL shape screen BEFORE any DNS (scheme allowlist L252, port allowlist L258, reject userinfo
-  credentials L283): `screenUrl` L265.
+  `classifyAddress`, `classifyIpv4` (metadata/loopback/private/CGNAT/reserved), `classifyIpv6`
+ (IPv4-mapped `::ffff:`, 6to4 `2002::/16`, IPv4-compatible, Teredo/ISATAP refused).
+- URL shape screen BEFORE any DNS (scheme allowlist, port allowlist, reject userinfo
+  credentials): `screenUrl`.
 - "ALL resolved addresses must be PUBLIC, else fail closed on the whole name; return the pinned address":
-  `screenResolvedAddresses` L308.
+  `screenResolvedAddresses`.
 - The socket **pin** — a custom `lookup` that always answers with the single validated IP so the socket
-  can never re-resolve (anti-rebind): `defaultTransport` L404, `pinnedLookup` L414-424.
-- Fresh per-request agent, `keepAlive:false` — no pooled socket reused for a host whose address changed:
-  L430-432. TLS `servername` = real hostname + `rejectUnauthorized:true`: L450-451.
+  can never re-resolve (anti-rebind): `defaultTransport`, `pinnedLookup`.
+- Fresh per-request agent, `keepAlive:false` — no pooled socket reused for a host whose address changed:. TLS `servername` = real hostname + `rejectUnauthorized:true`.
 - TOTAL-deadline timeout (Node's `timeout` is only an inactivity timer; a byte-per-second dribble never
-  trips it): `setTimeout(client.destroy(...))` L498-500. Byte cap + `res.destroy()` on overflow L457-467.
-  Partial-body guard (`res.complete`) L477-480. `accept-encoding: identity` to sidestep decompression
-  bombs L690-691, and refuse a server that compressed anyway L754-764.
-- Per-hop redirect re-validation, https→http downgrade refusal L723-730, and **credentialed
+  trips it): `setTimeout(client.destroy(...))`. Byte cap + `res.destroy()` on overflow.
+  Partial-body guard (`res.complete`). `accept-encoding: identity` to sidestep decompression
+  bombs, and refuse a server that compressed anyway.
+- Per-hop redirect re-validation, https→http downgrade refusal, and **credentialed
   cross-origin redirect refusal** (a bearer/API-key/POST-body is scoped to its origin and is never
-  replayed to a redirect target): `requestCarriesCredential` L565, refusal L737-744.
+  replayed to a redirect target): `requestCarriesCredential`, refusal.
 - Host-bound bearer read lane (a credential with no `allowedHosts` binding is refused; a credentialed
   read never follows a 3xx so the bearer cannot cross origins):
-  `TSS/server/src/runtime/connector-transports.ts` — `governedHttpRead` L230, `isHttpReadCredentialHostBound` L223, redirect refusal L295-297.
+  `server/src/runtime/connector-transports.ts` — `governedHttpRead`, `isHttpReadCredentialHostBound`, redirect refusal.
 
-Proof: `TSS/tests/native-web-fetch/run.ts` drives every SSRF encoding as an attack and asserts refusal.
+Proof: `tests/native-web-fetch/run.ts` drives every SSRF encoding as an attack and asserts refusal.
 
 ## How to reapply (in a CLIENT build)
 **Node / server backend (full technique):**

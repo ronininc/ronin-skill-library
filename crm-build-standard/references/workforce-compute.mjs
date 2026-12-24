@@ -1,5 +1,5 @@
 // WORKFORCE PRODUCTIVITY — pure compute (Worker/Node, zero deps).
-// Mirrors TSS server/src/runtime/crm-workforce-productivity.ts (the canonical source). Copy into the
+// Copy into the
 // client CRM's worker/lib/. Turns a flat list of REAL CRM work events into the admin's live
 // "who's working, who's not" dataset. Activity-derived only — NEVER keystroke/screen surveillance.
 

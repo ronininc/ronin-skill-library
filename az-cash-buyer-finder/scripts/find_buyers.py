@@ -18,7 +18,7 @@ Usage:
 import argparse, csv, datetime as dt, json, re, sys, urllib.parse, urllib.request
 
 URL = "https://gis.mcassessor.maricopa.gov/arcgis/rest/services/MaricopaDynamicQueryService/MapServer/3/query"
-UA = {"User-Agent": "RoninLeadEngine/0.1 (+leads@ronininc.org)"}
+UA = {"User-Agent": "LeadEngine/0.1 (+you@example.com)"}
 INSTITUTIONAL = ("OPENDOOR", "OFFERPAD", "PROGRESS RESIDENTIAL", "INVITATION HOMES", "FIRSTKEY", "AMHERST",
                  "TRICON", "VINEBROOK", "HOME PARTNERS", "AMERICAN HOMES 4 RENT", "AMH ", "RH PARTNERS",
                  "MONTPELIER", "ARMM", "DOORS HOLDINGS", "PRNL", "ALTO ", "CBAR", "BORROWER", "SPE ",

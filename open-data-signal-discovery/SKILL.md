@@ -13,7 +13,7 @@ description: >-
   plumbing) — this is the open-data-specific catalog + SoQL cursor + place-key dedup on top; and it
   pairs with geo-directory-prospecting (map-sourced prospects) as a second, event-driven source lane.
   CRITICAL CAVEAT — this ships COMPLETE and migration-backed but DISCONNECTED from cron/router in the
-  source (index.ts:183-185); the skill body includes the exact bindings, routes and cron wiring it
+  source (index.ts); the skill body includes the exact bindings, routes and cron wiring it
   needs. Injection-safety (allowlist-only identifiers) is the load-bearing guardrail — never relax it.
 ---
 # Open-Data Signal Discovery
@@ -31,37 +31,38 @@ map lane), `contact-enrichment-deliverability` + `website-need-scorer` (the down
 a raw `business` row into a contactable, prioritized lead — the whole Phase 1-3 spine chains). This
 skill owns **catalog + cursored ingestion + place-key dedup only**; it does not enrich, score, or send.
 
-## Reference implementation (ronininc)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All confirmed read. Files under `worker/discovery/`:
-- `catalog.ts` (~222 lines) — `DiscoverySource`/`SourceFields` types + `DISCOVERY_SOURCES` array. Each
-  entry is deliberately explicit: `domain/datasetId/dateField/idField/where/fields`. **The comment at
-  L39-40 is the whole security model:** "identifiers used in generated SoQL come only from this reviewed
+- `catalog.ts` — `DiscoverySource`/`SourceFields` types + `DISCOVERY_SOURCES` array. Each
+  entry is deliberately explicit: `domain/datasetId/dateField/idField/where/fields`. **The comment is the whole security model:** "identifiers used in generated SoQL come only from this reviewed
   list, never from an API request." Kinds: `socrata` (live pull), `bulk-download` (disabled; origin
   blocks Workers), `r2-ndjson` (off-edge-prepared).
-- `socrata.ts` (~196 lines) — `ingestSocrataSource()` L124-195: reads the saved cursor, builds the SoQL
-  URL (`queryUrl()` L94-114), pages ≤1000 rows, normalizes each (`normalize()` L43-67 via `readPath`
-  dotted-path resolver), stores, advances the cursor. `quote()` L18 is the ONLY value that gets
+- `socrata.ts` — `ingestSocrataSource()`: reads the saved cursor, builds the SoQL
+  URL (`queryUrl()`), pages ≤1000 rows, normalizes each (`normalize()` via `readPath`
+  dotted-path resolver), stores, advances the cursor. `quote()` is the ONLY value that gets
   interpolated and it's single-quote-escaped; field/dataset identifiers are never interpolated from
   input. Keyset pagination: `(dateField > D OR (dateField = D AND idField > tiebreak))` ordered
   `dateField ASC, idField ASC` — stable across pages, no OFFSET drift.
-- `store.ts` (~111 lines) — `storeBusinessSignal()` L54-110: computes a `placeKey` =
-  `SHA-256(normalizedName | lat,lon@4dp || address|city|state)` (`placeKey()` L40-52), upserts
+- `store.ts` — `storeBusinessSignal()`: computes a `placeKey` =
+  `SHA-256(normalizedName | lat,lon@4dp || address|city|state)` (`placeKey()`), upserts
   `businesses ON CONFLICT(tenant,place_key)` with COALESCE-keep-existing on every field, and
   `INSERT OR IGNORE` into `signals` (UNIQUE tenant/source/external_id/event_date). Returns true only
   when a NEW signal row was written — so replays are idempotent.
-- `service.ts` (~87 lines) — `runSocrataDiscovery()` (wraps one source in a `discovery_runs` row),
-  `runDiscoveryTick()` L36-51 (the cron entry: runs ONE due source per tick, cadence-gated), and
+- `service.ts` — `runSocrataDiscovery()` (wraps one source in a `discovery_runs` row),
+  `runDiscoveryTick()` (the cron entry: runs ONE due source per tick, cadence-gated), and
   `discoveryStatus()` / `triggerSocrataDiscovery()` (admin surfaces). Strips `fields` from the status
   payload so the reviewed catalog internals aren't exposed.
-- `r2-import.ts` (~185 lines) — `OpenDataImportWorkflow`: streams an NDJSON object from R2 in 512 KB
+- `r2-import.ts` — `OpenDataImportWorkflow`: streams an NDJSON object from R2 in 512 KB
   ranges, carries the partial trailing line between chunks (base64), enforces the object is under its
-  source's reviewed `r2Prefix` (L88, L162), and stores each line via the same `storeBusinessSignal`.
+  source's reviewed `r2Prefix`, and stores each line via the same `storeBusinessSignal`.
 - Schema: `migrations/0008_discovery_catalog.sql` — `lead_tenants`, `businesses`, `signals`,
   `source_cursors`, `discovery_runs`.
 
-⚠️ **DISCONNECTED in source.** `index.ts:183-185` states it outright: "The unfinished catalog/R2/KV
+⚠️ **DISCONNECTED in source.** `index.ts` states it outright: "The unfinished catalog/R2/KV
 discovery spine remains disconnected until its bindings and D1 migrations are explicitly provisioned."
-Verified: `OPEN_DATA` (R2) and `OPEN_DATA_IMPORT` (Workflow) are typed in `Env` (`types.ts:68,75`) but
+Verified: `OPEN_DATA` (R2) and `OPEN_DATA_IMPORT` (Workflow) are typed in `Env` (`types.ts`) but
 absent from `wrangler.jsonc`; no cron calls `runDiscoveryTick`; no admin route reaches
 `triggerSocrataDiscovery`/`discoveryStatus`/`triggerR2Import`. The code is done; the wiring is not.
 
@@ -104,7 +105,7 @@ absent from `wrangler.jsonc`; no cron calls `runDiscoveryTick`; no admin route r
   suffixes from the name; two distinct suites at one address without coords can merge, and a renamed
   business gets a new key. It's a heuristic, tuned to avoid duplicate outreach, not a legal identity.
 - **R2 chunk boundary bug class:** `r2-import` splits on the last `\n` in each range and carries the
-  remainder; a single NDJSON row larger than ~2×512 KB throws by design (L115) rather than silently
+  remainder; a single NDJSON row larger than ~2×512 KB throws by design rather than silently
   truncating. Keep rows small.
 - **Business facts only.** The schema intentionally stores no protected-person attributes (comment in
   `0008`). Keep it that way — this is a lawful-open-data spine, not a people database.

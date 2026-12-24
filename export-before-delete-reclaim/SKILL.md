@@ -53,46 +53,47 @@ ZIP encoder or the budget math. It sits at the seam between three neighbours:
 - **append-only-audit-log** — after a purge, log `reclaim_purge` (files / freed bytes / remaining)
   so the destructive act itself leaves an immutable trail.
 
-## Reference implementation — exact source file:line (lift the proven code)
-Proven + shipped in a Worker+D1 CRM baseline (`app-forge` worktree). Cite, don't copy verbatim —
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Proven + shipped in a Worker+D1 CRM baseline. Cite, don't copy verbatim —
 genericize entity names (`activities`/`contacts`), the R2 binding (`MAPTILES`), and the filename.
 
 **`worker/reclaim.ts` — the orchestration + the invariant (this skill's core)**
-- **L1–16** the doctrine comment: the invariant lives in ONE place (`reclaimExportPurge`) so it
+- the doctrine comment: the invariant lives in ONE place (`reclaimExportPurge`) so it
   holds for the button AND any auto-trigger; backups are deliberately EXCLUDED from scope (they
   self-prune and they ARE the recovery story).
-- **L25** `RECLAIM_MAX_BYTES = 30 * 1024 * 1024` — per-run in-memory budget (blobs held once + the
+- `RECLAIM_MAX_BYTES = 30 * 1024 * 1024` — per-run in-memory budget (blobs held once + the
   assembled ZIP copy stays well under the isolate's ~128 MB ceiling; bigger jobs = more runs).
-- **L28** `cutoffFrom(days)` — age cutoff, defaults 30d; **L29** `csv()` — RFC-4180 cell quoting.
-- **L33–38** `oldAttachments(env, cutoff)` — `SELECT … FROM activities WHERE type='attachment' AND
+- `cutoffFrom(days)` — age cutoff, defaults 30d; `csv()` — RFC-4180 cell quoting.
+- `oldAttachments(env, cutoff)` — `SELECT … FROM activities WHERE type='attachment' AND
   created_at < ? ORDER BY created_at ASC LIMIT 5000` (oldest-first, bounded).
-- **L39–41** `metaOf(body)` — parse the child row's JSON `body` into `{key,name,size,type}` (the R2
+- `metaOf(body)` — parse the child row's JSON `body` into `{key,name,size,type}` (the R2
   key + display metadata live on the child row).
-- **L44–58** `reclaimPreview` — **read-only** `GET …/reclaim/preview?days=`: returns
+- `reclaimPreview` — **read-only** `GET …/reclaim/preview?days=`: returns
   `{attachments:{count,bytes,oversize}, days, cutoff, per_run_cap_bytes, note}` and deletes nothing. The dry-run every
   destructive tool ships beside itself.
-- **L62–154** `reclaimExportPurge` — the destructive `POST …/reclaim/export-purge`:
-  - **L63** `if (!env.MAPTILES) return bad(…503)` — refuse when the store binding is absent.
-  - **L66** `if (b.confirm !== true) return bad('Confirmation required.')` — explicit intent gate.
-  - **L81–104** the assembly loop: **L85** a single blob larger than the per-run cap is pushed to
-    `skipped` (listed, never archived/truncated); **L86** stop adding once the run budget is hit and
-    `remaining++` for a later run; **L91** push the row's metadata into `ndjson` **before** the
+- `reclaimExportPurge` — the destructive `POST …/reclaim/export-purge`:
+  - `if (!env.MAPTILES) return bad(…503)` — refuse when the store binding is absent.
+  - `if (b.confirm !== true) return bad('Confirmation required.')` — explicit intent gate.
+  - the assembly loop: a single blob larger than the per-run cap is pushed to
+    `skipped` (listed, never archived/truncated); stop adding once the run budget is hit and
+    `remaining++` for a later run; push the row's metadata into `ndjson` **before** the
     `if (obj)` check — so a record with an already-missing blob is still represented (manifest kind
-    `attachment-missing-blob`, **L101**) and still deleted (**L103**); **L96–99** for a present blob
+    `attachment-missing-blob`) and still deleted for a present blob
     add its bytes as a `ZipEntry` + a manifest row + queue its R2 key & activity id for deletion.
-  - **L106–108** early return when nothing is older than the cutoff (deletes nothing).
-  - **L111–119** fetch the **owning parent rows** (`contacts`) in chunks of 100 and add them to
+  - early return when nothing is older than the cutoff (deletes nothing).
+  - fetch the **owning parent rows** (`contacts`) in chunks of 100 and add them to
     `ndjson`, so the archive is a complete "their records" export, not orphaned children.
-  - **L121–129** append `manifest.csv`, `records.ndjson`, `_reclaim-summary.json` as ZIP entries;
+  - append `manifest.csv`, `records.ndjson`, `_reclaim-summary.json` as ZIP entries;
     the summary carries the re-import instructions (the restore story travels with the archive).
-  - **L131–132 THE INVARIANT** — `const zip = makeZip(entries);` (imported from `./zip`,
-    L20) builds the whole archive FIRST. `makeZip` is synchronous: it returns the full buffer or
+  - ** THE INVARIANT** — `const zip = makeZip(entries);` (imported from `./zip`) builds the whole archive FIRST. `makeZip` is synchronous: it returns the full buffer or
     throws, so if assembly fails, execution never reaches the deletes below.
-  - **L134–139 THE PURGE** — only now: `for (k of purgeKeys) await env.MAPTILES.delete(k)`, then
+  - ** THE PURGE** — only now: `for (k of purgeKeys) await env.MAPTILES.delete(k)`, then
     `DELETE FROM activities WHERE id IN (…)` in chunks of 50.
-  - **L141–153** stream the ZIP back as `application/zip` + `content-disposition: attachment` +
+  - stream the ZIP back as `application/zip` + `content-disposition: attachment` +
     `x-reclaim-*` headers (files / activities / freed / remaining / skipped) for the UI to read.
-- Filename sanitization: **L95** maps `[^\w.\-]+ → _` and slices to 120 chars so a hostile
+- Filename sanitization: maps `[^\w.\-]+ → _` and slices to 120 chars so a hostile
   attachment name can't break the in-archive path.
 
 > The byte-level writer it calls (`worker/zip.ts`, `makeZip`, STORE method, CRC32/EOCD) is the
@@ -100,13 +101,13 @@ genericize entity names (`activities`/`contacts`), the R2 binding (`MAPTILES`), 
 > here.
 
 **Wiring (where it plugs in)**
-- **`worker/admin.ts` L72** `import { reclaimPreview, reclaimExportPurge } from './reclaim'`;
-  **L398–399** the two routes, reached **after `requireAdmin()`** (dispatcher note L385) and, for
-  the POST, behind a **CSRF `sameOrigin` gate** (L390).
-- **`worker/auth.ts` L248–266** `SUB_SECTION` map: **`reclaim` is deliberately absent**, so
+- **`worker/admin.ts`** `import { reclaimPreview, reclaimExportPurge } from './reclaim'`;
+ the two routes, reached **after `requireAdmin()`** (dispatcher note) and, for
+  the POST, behind a **CSRF `sameOrigin` gate**.
+- **`worker/auth.ts`** `SUB_SECTION` map: **`reclaim` is deliberately absent**, so
   `authorizeAdmin` gives a sub-clearance holder a 403 and only the **owner** can run reclaim.
 - **Schema:** no new migration — reclaim reuses existing tables (`activities` type='attachment'
-  child rows + their `contacts` parent, `migrations/0001_init.sql` L85 & L32). **No cron:** it is
+  child rows + their `contacts` parent, `migrations/0001_init.sql`). **No cron:** it is
   operator-triggered (button / limit-reached prompt), and the one-code-path invariant is exactly
   what makes wiring an auto-trigger later safe.
 
@@ -164,26 +165,26 @@ a **logical-backup-ndjson-r2** dump) and re-upload the matching files from `atta
 `manifest.csv`'s r2_key. State this in `_summary.json` so whoever holds the ZIP can undo the purge.
 
 ## Gotchas — real pitfalls from the code + how it's validated
-- **Order is the entire contract.** `makeZip(entries)` (reclaim.ts L132) MUST complete before the
-  first `.delete` / `DELETE` (L135–138). If archive assembly throws, no delete runs and the operator
+- **Order is the entire contract.** `makeZip(entries)` (reclaim.ts) MUST complete before the
+  first `.delete` / `DELETE`. If archive assembly throws, no delete runs and the operator
   retries with nothing lost. One handler, one path — do not let a button and a future auto-trigger
   take different routes to the delete.
-- **Archive the record even when the blob is already gone.** L91 pushes row metadata to `ndjson`
-  before the `if (obj)` check; a missing blob is logged `attachment-missing-blob` (L101) but the row
-  is still deleted (L103) and still represented. Otherwise a purge silently erases records whose
+- **Archive the record even when the blob is already gone.** pushes row metadata to `ndjson`
+  before the `if (obj)` check; a missing blob is logged `attachment-missing-blob` but the row
+  is still deleted and still represented. Otherwise a purge silently erases records whose
   bytes had already vanished.
-- **Include the parents, or the export is incomplete.** L111–119 pulls the owning `contacts` rows
+- **Include the parents, or the export is incomplete.** pulls the owning `contacts` rows
   into the archive. Exporting only the child blobs hands back an un-restorable set. Chunk the
   `IN (...)` (100 here) to respect SQLite's variable cap.
-- **Bound every run; report the remainder.** L86 stops once `RECLAIM_MAX_BYTES` is hit and counts
-  `remaining`; the response header tells the UI to run again. A single blob over the whole cap (L85)
+- **Bound every run; report the remainder.** stops once `RECLAIM_MAX_BYTES` is hit and counts
+  `remaining`; the response header tells the UI to run again. A single blob over the whole cap
   is *listed as skipped*, never truncated — handle those out of band. This is what keeps peak memory
   (blobs once + the ZIP copy) under the isolate ceiling.
-- **Never let reclaim eat the backups.** The doctrine (L11–13) excludes backups from purge scope on
+- **Never let reclaim eat the backups.** The doctrine excludes backups from purge scope on
   purpose. A "free space" feature that deletes its own recovery path defeats itself — leave
   logical-backup-ndjson-r2's `backups/` prefix untouched.
-- **Owner-only + confirm + same-origin.** Three independent gates: `confirm:true` (L66), CSRF
-  same-origin on the POST (admin.ts L390), and absence from `SUB_SECTION` (auth.ts) so only the
+- **Owner-only + confirm + same-origin.** Three independent gates: `confirm:true`, CSRF
+  same-origin on the POST (admin.ts), and absence from `SUB_SECTION` (auth.ts) so only the
   owner — not a delegated clearance holder — can trigger a destructive reclaim.
 - **Don't confuse "when to purge" with "how to purge safely."** The budget refusal and usage readout
   belong to r2-upload-budget-guard; the ZIP byte layout belongs to sovereign-store-zip-writer. This

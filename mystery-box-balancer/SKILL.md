@@ -31,32 +31,34 @@ server-side — this balancer is invoked from inside that order path), `order-pn
 `reconcileOrderFinance` sums into COGS), and `capital-leak-breaker` (which watches the resulting margins).
 This skill owns **contents composition + the margin/value/quality balance only** — nothing else.
 
-## Reference implementation (ronininc)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Confirmed read:
-- `worker/mystery.ts` L1-79 — the whole engine.
-  - `feeOf()` L22 — the card fee subtracted from the ceiling: `round(price·290/10000)+30` (2.90% + $0.30),
+- `worker/mystery.ts` — the whole engine.
+  - `feeOf()` — the card fee subtracted from the ceiling: `round(price·290/10000)+30` (2.90% + $0.30),
     matching the store's default fee model so the ceiling reflects true take-home.
-  - `balanceBox()` L30-61 — the **pure** balancer (no I/O; takes `rng` for deterministic tests):
+  - `balanceBox()` — the **pure** balancer (no I/O; takes `rng` for deterministic tests):
     - `value_target = round(price·valueBps/10000)` — soft promise (e.g. 17000 bps = 170% of price).
     - `cost_ceiling = max(0, round(price·(10000−marginFloorBps)/10000) − feeOf(price))` — HARD margin gate.
-    - Pool filter L37-38: `cost>0 AND cost<=cost_ceiling AND quality>=minQuality` (margin gate + quality floor).
-    - Ranking key L40-46: value stays the reachable base (so the promise always clears the price), and a
+    - Pool filter: `cost>0 AND cost<=cost_ceiling AND quality>=minQuality` (margin gate + quality floor).
+    - Ranking key: value stays the reachable base (so the promise always clears the price), and a
       `qr` blend of quality+reputation nudges ordering; `weights.v` sets value emphasis; light jitter
       `(0.9+0.2·rng())` for genuine surprise. Sorted highest-key-first.
-    - Fill loop L51-59: add items highest-first, **skip any that would push cost over the ceiling**
+    - Fill loop: add items highest-first, **skip any that would push cost over the ceiling**
       (`continue`, never break the floor), stop once `min_items` reached AND `value >= value_target`,
       capped at `max_items`.
-  - `composeBox()` L64-79 — loads box-eligible candidates for the box's theme
+  - `composeBox()` — loads box-eligible candidates for the box's theme
     (`status='active' AND sales_halted=0 AND is_box=0 AND box_eligible=1`, optional `category=theme`),
     reads the tunable floor+weights from `store_settings`, and calls `balanceBox`.
-- `worker/commerce.ts` L213-227 — the call site inside `publicCreateOrder`: for an `is_box=1` line it
+- `worker/commerce.ts` — the call site inside `publicCreateOrder`: for an `is_box=1` line it
   composes **once per unit** (capped 10), pushes the box line as revenue (`price_cents` set, `cost_cents=0`)
   then each component as a cost line (`title` prefixed `'↳ '`, `price_cents=0`, `cost_cents` set).
 - Migrations: `0047_store_mystery_box.sql` — adds `is_box, box_eligible, box_theme, box_value_bps,
   box_margin_floor_bps, box_min_items, box_max_items` to `products`; `0051_store_quality_reputation.sql`
   — adds `quality_score, supplier_rep, rating, review_count` to `products` and
   `pick_min_quality, pick_w_quality, pick_w_rep, pick_w_value` to `store_settings`.
-- **Proof:** `worker/lib/_proof/store-fulfillment.test.ts` L92-106 — asserts the quality floor drops a
+- **Proof:** `worker/lib/_proof/store-fulfillment.test.ts` — asserts the quality floor drops a
   cheap low-grade item, `cost <= cost_ceiling` (margin held), and `value >= value_target` (promise cleared).
 
 ## How to reapply it
@@ -71,7 +73,7 @@ Confirmed read:
    / `box_theme`. **Mark near-cost anchor SKUs `box_eligible=0`** so you never pack a thin-margin item
    into a "value" box.
 4. **Wire the order path.** In commerce-spine's `publicCreateOrder`, branch on `is_box=1` and inline the
-   L215-227 pattern: compose per unit, emit the box revenue line + component COGS lines. Then let
+ pattern: compose per unit, emit the box revenue line + component COGS lines. Then let
    `order-pnl-fund-gate-fulfillment.reconcileOrderFinance` book the P&L from those cost lines.
 5. **Tune / prove.** Adjust `pick_min_quality` and the weights in `store_settings`; run the balancer
    proof (`npx tsx .../store-fulfillment.test.ts`) with your candidate set to confirm floor + margin + value.
@@ -80,16 +82,16 @@ Confirmed read:
 - **The ceiling subtracts the card fee — get `feeOf` right.** If the client's real processor fee is
   higher than the hard-coded 2.90%+$0.30, an unadjusted `feeOf` overstates the ceiling and boxes can ship
   below the true margin floor. Match it to the actual rail.
-- **Value is the base retail, quality only reorders.** L44-45 keep the sort key anchored to `retail` so
+- **Value is the base retail, quality only reorders.** keep the sort key anchored to `retail` so
   the value promise always clears; weights shift *which* qualifying items get picked, not whether the
   promise is met. Don't rewrite the key to let quality dominate value or the promise can under-deliver.
 - **Compose server-side, per unit, every time.** The client sends only the box product id; contents are
-  drawn on the server (L215-227). Never accept client-supplied contents, and note the 10-units-per-line
-  cap (L219) exists to bound compute — raise it deliberately.
+  drawn on the server. Never accept client-supplied contents, and note the 10-units-per-line
+  cap exists to bound compute — raise it deliberately.
 - **A thin pool silently under-fills.** If too few SKUs pass `cost<=ceiling AND quality>=floor`, the box
   can end below `value_target` or below `min_items` (the loop just runs out). Keep enough box-eligible,
   in-margin inventory, or the "worth more than you paid" promise breaks.
 - **`box_eligible=0` is load-bearing.** Anchors sold at/near cost must be excluded, or the balancer will
   happily pack them and evaporate the margin. Seed data marks anchors explicitly — do the same per client.
 - **Component lines are `is_box=0` physical SKUs** — fulfillment groups them by supplier and buys them;
-  the box line itself is excluded from supplier purchase (see order-pnl-fund-gate-fulfillment L138-141).
+  the box line itself is excluded from supplier purchase (see order-pnl-fund-gate-fulfillment).

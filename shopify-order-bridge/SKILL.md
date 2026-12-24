@@ -33,30 +33,32 @@ primitives, here specialized to Shopify's header + money format), and `digital-p
 `money-feed-health-monitor` (the `crm_pack` flag feeds the "start working" queue). This skill owns
 **Shopify signature + line→catalog mapping + idempotent order landing only**.
 
-## Reference implementation (ronininc)
-Confirmed read — `worker/shopify-ingest.ts` L1-86:
-- `verifyHmac()` L22-32 — `crypto.subtle` HMAC-SHA256 over the raw body, base64-compared **constant-time**
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Confirmed read — `worker/shopify-ingest.ts`:
+- `verifyHmac()` — `crypto.subtle` HMAC-SHA256 over the raw body, base64-compared **constant-time**
   (length check + XOR-accumulate) against the `X-Shopify-Hmac-Sha256` header. Any error → false.
-- `cents()` L20 — **Shopify money is a dollar string** (`"48.70"`); `round(Number(v)·100)`. Using `str()`
+- `cents()` — **Shopify money is a dollar string** (`"48.70"`); `round(Number(v)·100)`. Using `str()`
   would drop a numeric — the code coerces explicitly (see the `id` note below).
-- `shopifyWebhook()` L34-86:
-  - Config gate L35-36: no `env.SHOPIFY_WEBHOOK_SECRET` → **503** (never trust an unsigned body).
-  - Read raw text L37, verify L38-39 → bad signature **401**.
-  - **Idempotency** L44-50: `shopId = String(o.id)` (Shopify sends `id` as a NUMBER — coerced explicitly,
+- `shopifyWebhook()`:
+  - Config gate: no `env.SHOPIFY_WEBHOOK_SECRET` → **503** (never trust an unsigned body).
+  - Read raw text, verify → bad signature **401**.
+  - **Idempotency**: `shopId = String(o.id)` (Shopify sends `id` as a NUMBER — coerced explicitly,
     falls back to `admin_graphql_api_id`); if a `store_orders` row already has `supplier_order_ref =
     'shopify:'+shopId`, return `{ok:true, duplicate:true}` — survives redelivery.
-  - **SKU mapping** L57-71: for each `line_item`, look up `products WHERE sku=?` to get `id`, `cost_cents`,
+  - **SKU mapping**: for each `line_item`, look up `products WHERE sku=?` to get `id`, `cost_cents`,
     and the kit flag (`is_digital=1 OR category='KITS'` → `crmPack=true`). Subtotal from line price·qty,
     falling back to `o.total_price`/`o.current_total_price` if empty.
-  - **Land the order** L74-83: insert `store_orders` with `status='paid'`, `funded=1`, `paid_at=now`,
+  - **Land the order**: insert `store_orders` with `status='paid'`, `funded=1`, `paid_at=now`,
     `supplier_order_ref='shopify:'+shopId`; batch-insert `store_order_items` (with `product_id`, real
     `cost_cents`, `sku`).
-  - **Book P&L** L84: `reconcileOrderFinance(env, id)`. Returns `{ok, order_no, crm_pack}`.
+  - **Book P&L**: `reconcileOrderFinance(env, id)`. Returns `{ok, order_no, crm_pack}`.
 - Migration `0045_store_shopify_seam.sql` — adds `store_settings.shopify_domain` and
   `products.shopify_variant_id` (for `/cart` permalinks). (The order landing reuses commerce-spine's
   `store_orders`/`store_order_items` + the finance columns from `0046`; `supplier_order_ref` is the
   idempotency key.)
-- Route: `worker/index.ts` L68 — `POST /api/store/shopify/webhook → shopifyWebhook` (HMAC-gated, **not**
+- Route: `worker/index.ts` — `POST /api/store/shopify/webhook → shopifyWebhook` (HMAC-gated, **not**
   behind admin auth — the signature IS the auth).
 
 ## How to reapply it

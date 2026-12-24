@@ -29,7 +29,7 @@ import argparse, csv, datetime as dt, json, re, sys, time, urllib.parse, urllib.
 
 FTS = "https://efts.sec.gov/LATEST/search-index"
 ARCH = "https://www.sec.gov/Archives/edgar/data"
-UA = {"User-Agent": "RoninLeadEngine leads@ronininc.org"}
+UA = {"User-Agent": "LeadEngine you@example.com"}
 RE_INDUSTRY = ("REAL ESTATE", "RESIDENTIAL", "COMMERCIAL", "CONSTRUCTION", "REIT")  # Form D "Real Estate" group
 
 

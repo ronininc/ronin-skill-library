@@ -35,12 +35,14 @@ for ASSETS-bound video/audio so Safari/iOS can play and seek. Reach for this the
 moment a hero video works locally but fails in prod, a video won't scrub, or CSP
 starts blocking self-hosted fonts.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/index.js`
-  - **L1995–2033** `withSecurityHeaders(res, url)` — the early non-HTML return, the HTML-only header set, `no-store` on the shell, and the dual CSP (tight SPA vs looser marketing).
-  - **L2035–2072** `serveStatic(req, env)` — media-only rematerialization, `accept-ranges`, `bytes=start-end` + suffix `bytes=-N` parsing, `416` on unsatisfiable, `206` with `content-range` + `content-length`.
-  - **L3287–3289** the router tail — `res = await serveStatic(...)` then `return withSecurityHeaders(res, url)` for BOTH the API and static branches.
-- `~/Projects/clients/wavelygth/wrangler.jsonc` — `assets.binding: "ASSETS"` and `assets.run_worker_first: ["/*", "!/media/*", "!/_next/*", "!/fonts/*"]` (Worker-first on documents so CSP lands, but pure static dirs served DIRECTLY by CF's pipeline, which supports native byte-ranges).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/index.js`
+  - `withSecurityHeaders(res, url)` — the early non-HTML return, the HTML-only header set, `no-store` on the shell, and the dual CSP (tight SPA vs looser marketing).
+  - `serveStatic(req, env)` — media-only rematerialization, `accept-ranges`, `bytes=start-end` + suffix `bytes=-N` parsing, `416` on unsatisfiable, `206` with `content-range` + `content-length`.
+  - the router tail — `res = await serveStatic(...)` then `return withSecurityHeaders(res, url)` for BOTH the API and static branches.
+- `wrangler.jsonc` — `assets.binding: "ASSETS"` and `assets.run_worker_first: ["/*", "!/media/*", "!/_next/*", "!/fonts/*"]` (Worker-first on documents so CSP lands, but pure static dirs served DIRECTLY by CF's pipeline, which supports native byte-ranges).
 
 ## How to reapply it
 **1. Content-aware security headers.** The critical move is the early return:

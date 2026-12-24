@@ -2,7 +2,7 @@
 name: governance-diode
 description: >-
   A one-way sanitized bridge between two control planes of a CRM: an OVERSIGHT role (a manager, an owner,
-  a separate "Kingmaker" brain) can pull ONLY PII-free aggregate status + derived alert codes and CANNOT
+  a separate "oversight" brain) can pull ONLY PII-free aggregate status + derived alert codes and CANNOT
   read customer records or write CRM data — its single reverse power is enqueuing a WHITELISTED directive
   into a control_signals table that the OPERATOR role then resolves under governance. Use WHENEVER a build
   needs "let my manager/owner watch the business without seeing customer PII", "an oversight dashboard that
@@ -29,30 +29,31 @@ doer: owner-vs-staff, a strategy layer vs the operations layer, or a second AI w
 to act. It is NOT a read-only admin seat (that's `clearance-rbac`); the point is that the watcher sees
 aggregates only and can never enumerate customers.
 
-**Composes with:** **crm-mcp-server** (the diode is a distinct role — e.g. `kingmaker` — with its own scope
+**Composes with:** **crm-mcp-server** (the diode is a distinct role — e.g. `oversight` — with its own scope
 bundle and its own MCP route on the same server transport; build the transport + token machinery there),
 the **governed-operator-console** / operator MCP role (which owns `crm:write` and is the one that reads and
 resolves the queued directives), and **append-only-audit-log** (raise + resolve are audit events). The
 `control_signals` table IS the diode; both planes touch only it, never each other.
 
-## Reference implementation (ronininc — read these)
-- **The oversight plane** — `worker/kingmaker-mcp.ts:1-112`. Note the header comment stating the contract
-  (`:1-10`). Key parts:
-  - `statusSnapshot(env)` (`:23-37`) — ONE aggregate query: counts, pipeline value, revenue received,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **The oversight plane** — `worker/oversight-mcp.ts`. Note the header comment stating the contract. Key parts:
+  - `statusSnapshot(env)` — ONE aggregate query: counts, pipeline value, revenue received,
     meetings booked, active campaigns, unread replies, autopilot state. No names, emails, or message text.
-  - `alerts(env)` (`:39-58`) — derives PII-free `{code, severity, count, message}` items from counts only.
-  - `send_control_signal` tool (`:78-94`) — the ONLY write: gated on a `control:signal` scope, directive
-    must be in the `DIRECTIVES` whitelist (`:21`), inserts a `pending` row into `control_signals`. There is
+  - `alerts(env)` — derives PII-free `{code, severity, count, message}` items from counts only.
+  - `send_control_signal` tool — the ONLY write: gated on a `control:signal` scope, directive
+    must be in the `DIRECTIVES` whitelist, inserts a `pending` row into `control_signals`. There is
     deliberately no tool here that reads a contact or changes CRM data.
-  - Handler `handleKingmakerMcp` (`:99-112`) — requires the `kingmaker:read` scope and nothing more.
-- **The operator side of the channel** — `worker/solomon-mcp.ts:279-300`: `list_control_signals` (read the
-  pending queue, `:279-287`) and `resolve_control_signal` (`:289-300`) — guarded by `crm:write`, marks a
+  - Handler `handleOversightMcp` — requires the `oversight:read` scope and nothing more.
+- **The operator side of the channel** — `worker/operator-mcp.ts`: `list_control_signals` (read the
+  pending queue) and `resolve_control_signal` — guarded by `crm:write`, marks a
   row applied/rejected/acknowledged ONLY `WHERE status='pending'`. The operator, under governance, decides.
 - **The table** — `migrations/0021_mcp_control.sql` (`control_signals`: source, directive, params JSON,
   status enum, detail, created_by_token, timestamps; index on status+created_at). The migration comment
   spells out the diode contract.
-- **Role scopes** — `worker/opportunity-markets.ts:305-315`: the `kingmaker` bundle is exactly
-  `'kingmaker:read control:signal'` — pointedly NO `crm:read`/`crm:write`. That absence is the enforcement.
+- **Role scopes** — `worker/opportunity-markets.ts`: the `oversight` bundle is exactly
+  `'oversight:read control:signal'` — pointedly NO `crm:read`/`crm:write`. That absence is the enforcement.
 
 ## How to reapply it
 1. **Migration** — add `control_signals` (id, `source` [who raised it], `directive`, `params` JSON,

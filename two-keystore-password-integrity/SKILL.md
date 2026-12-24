@@ -30,18 +30,20 @@ to agree turns any single-store edit into a denied login instead of a silent com
 when hardening an admin/staff surface built on cf-identity, or whenever "verify against two stores" or
 "log everyone out on password change" comes up.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/auth.js`:
-- `verifyTwoKey(env, user, password)` L135–145 — the core: D1 hash must verify FIRST; then the KV hash
+- `verifyTwoKey(env, user, password)` — the core: D1 hash must verify FIRST; then the KV hash
   (`pw:<email>`) — absent ⇒ **healed** from D1 (migration-safe), present ⇒ must also clear; returns
   `{ok, mode:'two-key'|'healed'|'db-only'}`; a mismatch ⇒ `{ok:false, reason:'stores out of sync'}`.
-- `setUserPassword(env, db, email, pw)` L148–153 — writes the new hash to BOTH stores.
-- `syncHashToKV(env, email, hash)` L156–158 — mirror on bootstrap.
-- PBKDF2 helpers L14–33 — `hashPassword`/`verifyPassword`, `PBKDF2_ITERS = 100_000` (L9, the Workers
-  Web Crypto MAX — requesting more throws), timing-safe compare L35–40.
-- **Companion — epoch session invalidation:** `createSession` L46–54 bakes `getEpoch(env,userId)` into
-  the signed payload as a 4th segment; `verifySession` L56–72 rejects a token whose epoch ≠ the current
-  `epoch:<userId>` (old 3-part tokens → `'0'`); `getEpoch`/`bumpEpoch` L187–192 store it in KV. Bump on
+- `setUserPassword(env, db, email, pw)` — writes the new hash to BOTH stores.
+- `syncHashToKV(env, email, hash)` — mirror on bootstrap.
+- PBKDF2 helpers — `hashPassword`/`verifyPassword`, `PBKDF2_ITERS = 100_000` (L9, the Workers
+  Web Crypto MAX — requesting more throws), timing-safe compare.
+- **Companion — epoch session invalidation:** `createSession` bakes `getEpoch(env,userId)` into
+  the signed payload as a 4th segment; `verifySession` rejects a token whose epoch ≠ the current
+  `epoch:<userId>` (old 3-part tokens → `'0'`); `getEpoch`/`bumpEpoch` store it in KV. Bump on
   every password change ⇒ all prior sessions die, no session table to sweep.
 
 ## How to reapply

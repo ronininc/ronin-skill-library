@@ -54,7 +54,7 @@ local inventory. So:
   velocity/season/category. `catalog_source: db` (default) = spine is master, POS is a synced cache.
 - Reconciliation runs the other way: POS sale webhooks decrement the master and write a ledger row.
 
-> Honesty note — the existing `pineapple-disposables` connector currently runs the OPPOSITE
+> Honesty note — the existing a wholesale-store build connector currently runs the OPPOSITE
 > direction (POS master → DB mirror, `catalog_source: processor`). Commerce-spine's default INVERTS
 > it for over-cap merchants (DB master → POS hot-set). The DB→POS hot-set push is the **one genuinely
 > new piece**; everything else is reuse. Mark it clearly in the README as build-vs-reuse.
@@ -123,12 +123,12 @@ read-mostly data sync (menu/sales/guests in, ingredient-level stock deduction) a
 
 ## What this composes (assembly, not greenfield)
 
-- **DB node skeleton** — `slik-team-board` Worker + D1 (`worker/index.js`, numbered `migrations/`,
-  pinned `account_id`, AES-GCM at rest, Worker-enforced roles) + the TSS per-node layer
+- **DB node skeleton** — a crew-portal build Worker + D1 (`worker/index.js`, numbered `migrations/`,
+  pinned `account_id`, AES-GCM at rest, Worker-enforced roles) + the host system per-node layer
   (`getNodeDb`/`node_records`, tenant in the key).
 - **CRM + media** — Sanctum per-node source store (`sanctum_sources`, kinds incl. `crm/image/video/audio`).
-- **Auth** — `cf-identity` PBKDF2 `users`/`sessions` (or TSS `auth_*` tables).
-- **Clover driver** — `pineapple-disposables` `CloverService` (config-gated, atomic orders, cents +
+- **Auth** — `cf-identity` PBKDF2 `users`/`sessions` (or the host system `auth_*` tables).
+- **Clover driver** — a wholesale-store build `CloverService` (config-gated, atomic orders, cents +
   milli-units, idempotent webhooks) + fail-closed `clover-environment.ts`.
 - **CNP checkout** — `stripe-checkout-adapter.ts` + `storefront-order-store.ts` (state machine, PAID
   from verified webhook) + `payment-account-data-boundary.ts` (PCI guard) + `capability-readiness.ts`.

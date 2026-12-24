@@ -44,8 +44,10 @@ AI-authored snippets, any "see it live" where the content is not yours. Composes
 **cf-identity** (the durable session this deliberately does NOT use for the preview), and
 **worker-media-headers** (the header-setting discipline).
 
-## Reference implementation (apps/appforge — a prompt→app builder; OPEN these)
-- **The preview route + the two header sets** — `apps/appforge/backend/app/routers/builds.py:115-163`:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **The preview route + the two header sets** — `apps/appforge/backend/app/routers/builds.py`:
   authorize by a valid resource-scoped **token** OR an active session (126-135); then choose headers by
   origin (146-160):
   - **On the API origin (or no separate origin configured):** `Content-Security-Policy: sandbox
@@ -62,10 +64,10 @@ AI-authored snippets, any "see it live" where the content is not yours. Composes
   query string (logged / in history, CWE-598), so the TTL is deliberately short and it grants ONLY viewing
   that one resource, no API access. `verify_preview_token` (93-102) checks the issuer AND that the token's
   resource id matches the one being viewed, returning the owner id or `None`.
-- **Client hand-off** — `apps/appforge/frontend/index.html:138-143`: fetch the token, then open the
+- **Client hand-off** — `apps/appforge/frontend/index.html`: fetch the token, then open the
   preview on the separate origin as `…/preview?t=<token>`; with no separate origin, let the ordinary
   cookie-authed relative link open it.
-- **Serving the static artifact** — `apps/appforge/backend/app/forge/sandbox.py:12-13`: the preview IS the
+- **Serving the static artifact** — `apps/appforge/backend/app/forge/sandbox.py`: the preview IS the
   generated `index.html`; a container app would need a Docker sandbox — the note (1-6) explicitly rejects
   WebContainers (a commercial-license trap for a paid product) rather than reaching for it silently.
 

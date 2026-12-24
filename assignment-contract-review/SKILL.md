@@ -1,14 +1,14 @@
 ---
 name: assignment-contract-review
 description: >-
-  Review (or draft-check) an ASSIGNMENT / flip contract where Ronin locks an asset at one price and assigns
-  the contract to an end buyer for a spread — vehicles first (car-flip / Ronin Flipper deals), real-estate
+  Review (or draft-check) an ASSIGNMENT / flip contract where the operator locks an asset at one price and assigns
+  the contract to an end buyer for a spread — vehicles first (car-flip / flip-desk deals), real-estate
   wholesale assignments second. Gives a fixed playbook (standard / fallback / escalate per clause), a
   RED-first triage (licensing gate → enforceability → closing mechanics), and a ready-to-insert redline
   library (consideration, closing mechanics, seller-breach remedy, access + test drives, release on
   assignment, risk of loss). Use WHENEVER someone drafts, pastes, or asks to review a "vehicle assignment
   agreement", "assignment contract", "purchase-and-assign", "wholesale contract", "flip contract", "option
-  to buy and assign", a Muse/Solomon-drafted deal contract, or asks "is this contract safe to send to a
+  to buy and assign", the assistant-drafted deal contract, or asks "is this contract safe to send to a
   seller". Serves as the PLAYBOOK for `legal:review-contract` (which otherwise falls back to generic
   standards) and COMPLEMENTS `wholesale-real-estate` (sourcing → assignment & close) and the car-flip
   engine. STATUS: NOT ATTORNEY-REVIEWED — authored by Claude from one generic review; every output must
@@ -17,16 +17,16 @@ description: >-
 
 # Assignment Contract Review
 
-> **NOT ATTORNEY-REVIEWED.** Minted 2026-10-10 by Claude from a single generic contract review (the Muse
+> **NOT ATTORNEY-REVIEWED.** Written from a single generic contract review (an assistant
 > "Vehicle Assignment Agreement" draft). No attorney wrote or approved these positions. Treat it as a
 > structured checklist that gets a draft *ready for* counsel, never as a substitute for counsel. When an
 > Arizona attorney signs off on the positions below, record their name/date here and drop this banner.
 
 ## What it is / when to use
-Ronin's flip deals (cars via Ronin Flipper, houses via the wholesale engine) share one contract shape:
-**Seller agrees to sell to Ronin at price P → Ronin finds an end buyer at P + spread → Ronin assigns the
+your flip deals (cars via flip-desk, houses via the wholesale engine) share one contract shape:
+**Seller agrees to sell to the operator at price P → the operator finds an end buyer at P + spread → the operator assigns the
 contract and collects the spread as an "Assignment Fee" → Seller deeds/titles directly to the end buyer.**
-Ronin never takes possession or title. That shape has a predictable set of failure modes; this skill
+the operator never takes possession or title. That shape has a predictable set of failure modes; this skill
 checks for all of them in a fixed order and supplies fix language.
 
 Composes with:
@@ -44,14 +44,14 @@ Composes with:
 ## Review order (RED first — stop early if Step 1 fails)
 
 ### Step 1 — Licensing gate (regulatory, not drafting)
-Ask before reading a single clause: **does repeatedly doing this deal type require a license Ronin
+Ask before reading a single clause: **does repeatedly doing this deal type require a license the operator
 doesn't hold?** No clause cures this.
 - **Vehicles (Arizona):** dealers and brokers are licensed by ADOT MVD under A.R.S. Title 28, ch. 10.
   The commonly cited trigger is selling more than six vehicles in 12 months; arranging sales for a fee
   without taking title can read as *brokering*. Repeated assignment of vehicle purchase contracts is the
   textbook "curbstoning" fact pattern. → **RED / escalate to AZ attorney** with the exact question:
-  "Does Ronin need a dealer or broker license to assign vehicle purchase contracts it never titles, at
-  N deals/year?" If yes, the structure changes (partner with a licensed dealer who buys; Ronin takes a
+  "Does the operator need a dealer or broker license to assign vehicle purchase contracts it never titles, at
+  N deals/year?" If yes, the structure changes (partner with a licensed dealer who buys; the operator takes a
   referral fee) — don't patch the contract.
 - **Real estate:** wholesaling regulation is state-specific and changing (marketing the contract vs.
   marketing the property, disclosure statutes). → route through `wholesale-real-estate` + counsel.
@@ -59,7 +59,7 @@ doesn't hold?** No clause cures this.
   not confirmed.
 
 ### Step 2 — Enforceability (is there a contract at all?)
-The typical Ronin draft gives Ronin a **free, no-reason exit** and gives the Seller **nothing** for being
+The typical the operator draft gives the operator a **free, no-reason exit** and gives the Seller **nothing** for being
 tied up. That is the classic *illusory promise / option without consideration* problem: the Seller can
 revoke anytime and the "exclusive" right is worthless.
 - Fix = redline **A** (option fee + no-shop). This is the single most important drafting fix.
@@ -69,7 +69,7 @@ revoke anytime and the "exclusive" right is worthless.
 ### Step 3 — Closing mechanics (can it actually close?)
 Drafts that describe the spread but never say who pays whom, or how title moves, fail at the table.
 Must answer: who pays Seller the price; lien payoff to lienholder first; Seller signs title / deed
-**directly** to the end buyer (Ronin never in chain of title); bill of sale; federal odometer disclosure
+**directly** to the end buyer (the operator never in chain of title); bill of sale; federal odometer disclosure
 (vehicles); where it closes (title/escrow, MVD Authorized Third Party). → redline **B**.
 
 ### Step 4 — Clause-by-clause against the playbook
@@ -80,21 +80,21 @@ the Step 2 problem? (It usually is.)
 
 | Clause | Standard (GREEN) | Acceptable fallback (YELLOW) | Escalate (RED) |
 |---|---|---|---|
-| Parties / signature | Entity signs: "Ronin Inc, an Arizona [corp/LLC], By: ___, its ___" | Individual + "on behalf of Ronin Inc" | Individual signs with no entity → personal liability |
+| Parties / signature | Entity signs: "<Your Company>, a [state] [corp/LLC], By: ___, its ___" | Individual + "on behalf of <Your Company>" | Individual signs with no entity → personal liability |
 | Asset description | VIN/APN, mileage, title brand, lienholder + payoff | Lien "to be disclosed before closing" | Title status unknown / "other" with no description |
-| Consideration | Option fee $25–100 at signing, credited at close | $10 + mutual-promise recital | No consideration + free Ronin exit |
+| Consideration | Option fee $25–100 at signing, credited at close | $10 + mutual-promise recital | No consideration + free the operator exit |
 | Exclusivity | Seller no-shop during period, with remedy (redline C) | No-shop without liquidated damages | "Exclusive" with no Seller obligation |
 | Assignment fee | Disclosed to and acknowledged by Seller | Disclosed as "difference in price" | Spread hidden from Seller (fraud exposure) |
 | Period | 14 days + mutual written extension | Fixed 14 days | Open-ended |
 | Inspection | 72h window, plus free exit anyway | Exit only on "material difference" | No inspection right |
-| Possession / risk | Seller keeps asset, bears risk of loss, maintains condition, mileage cap | Possession only, risk silent | Ronin takes possession/registers/insures |
+| Possession / risk | Seller keeps asset, bears risk of loss, maintains condition, mileage cap | Possession only, risk silent | the operator takes possession/registers/insures |
 | Access | Show/photograph/inspect on 24h notice; test drives under Seller's insurance (redline D) | Access "by agreement" | No access during the marketing period |
-| Ronin exit | Written notice any channel, no liability, option fee kept by Seller | Exit limited to listed reasons | Ronin owes damages on exit |
+| The operator exit | Written notice any channel, no liability, option fee kept by Seller | Exit limited to listed reasons | the operator owes damages on exit |
 | Seller breach | Liquidated damages ≈ lost fee, or refund + documented costs | Refund of option fee only | No remedy |
 | Seller reps | Owner, no liens except disclosed, not stolen, title brand accurate, odometer accurate, reps true through close | Owner + title only | None |
-| Ronin warranties | None to anyone; asset sold Seller→end buyer AS-IS (redline E) | Silent | Ronin makes condition reps to end buyer |
-| Release on assignment | Assignee assumes, Ronin released (redline E) | Silent | Ronin stays liable after assignment |
-| Casualty | Damage/theft before close → auto-terminate (redline F) | Silent | Ronin bears loss |
+| The operator warranties | None to anyone; asset sold Seller→end buyer AS-IS (redline E) | Silent | the operator makes condition reps to end buyer |
+| Release on assignment | Assignee assumes, the operator released (redline E) | Silent | the operator stays liable after assignment |
+| Casualty | Damage/theft before close → auto-terminate (redline F) | Silent | the operator bears loss |
 | Law / venue | Arizona, Maricopa County | Another AZ county | Out-of-state |
 | Boilerplate | Entire agreement, severability, counterparts, e-signatures | Entire agreement only | — |
 
@@ -133,7 +133,7 @@ unenforceable.
 > damaged, destroyed or stolen before closing, this Agreement terminates under [exit section].
 
 ## Negotiation stance
-- Lead with A + B (they make the contract real); C + D give exclusivity teeth and let Ronin sell; E + F
+- Lead with A + B (they make the contract real); C + D give exclusivity teeth and let the operator sell; E + F
   are cleanup and good concession cover.
 - With private sellers, a small upfront option fee usually *helps* close the signature.
 - Keep the spread disclosed — transparency is the fraud defense, and matches the house rule that the
@@ -149,18 +149,17 @@ Every review produced with this skill:
    sending to a Seller or signing is a human tap after attorney review.
 
 ## Gotchas
-- **The free exit is the trap.** The more one-sided the draft is for Ronin, the more likely it isn't
-  enforceable against the Seller at all. Drafters (including Muse) optimize for "zero liability" and
+- **The free exit is the trap.** The more one-sided the draft is for the operator, the more likely it isn't
+  enforceable against the Seller at all. Drafters (including the assistant) optimize for "zero liability" and
   break consideration — check this every time.
 - **Real-estate assignment logic doesn't port to vehicles.** RE wholesaling assigns an equitable
   interest in land; a vehicle flip without title looks like unlicensed brokering. Step 1 exists because
   of this.
-- **An agent-sent contract can bind Ronin.** Under UETA, an electronic agent's sends can form a contract
-  (see `wholesale-close-playbook`). Muse/Solomon may draft and redline; the send and the signature stay
+- **An agent-sent contract can bind the operator.** Under UETA, an electronic agent's sends can form a contract
+  (see `wholesale-close-playbook`). The assistant may draft and redline; the send and the signature stay
   a human tap.
 - **"Seller may not sue Buyer"** waivers don't protect against fraud claims; don't rely on them.
 - **Lien payoff** is the most common closing failure on vehicles — always capture lienholder + payoff in
   the asset section.
 - **Signature block**: an individual signing without the entity named invites personal liability.
-- Provenance: derived from the 2026-10-10 review of a Muse-drafted Vehicle Assignment Agreement for
-  Ronin Inc. No client data is embedded; bracketed values are per-deal operator decisions.
+- No client data is embedded; bracketed values are per-deal operator decisions.

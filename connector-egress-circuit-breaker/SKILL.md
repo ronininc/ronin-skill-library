@@ -48,21 +48,23 @@ never cause a call to happen, only defer one.
 - **clover-connector / google-oauth-connector / pluggable-\* backends** — this is the shared bound they
   all dispatch through, so resilience is defined once, not per connector.
 
-## Reference implementation (TSS-own source)
-`TSS/server/src/runtime/connector-transports.ts`:
-- Bounds + tunables: `CONNECTOR_TRANSPORT_TIMEOUT_MS` L31, breaker threshold/cooldown L32-33.
-- Bounded fetch that never overrides a caller-supplied signal, else caps with `AbortSignal.timeout`:
-  `timedFetch` L43-46.
-- Breaker state (a `Map` keyed `tenant::adapter`) + queries + record-failure/record-success:
-  L48-73 (`connectorBreakerOpen` L53, `connectorBreakerCooldownRemaining` L58,
-  `recordConnectorTransportFailure` L62 opens at threshold, `recordConnectorTransportSuccess` L69 resets).
-- The funnel: check breaker → if OPEN, return fail-closed with cooldown seconds WITHOUT touching the
-  provider (L425-436); else dispatch under a try/catch where ONLY a thrown/timed-out error records a
-  failure and an `EXECUTED` result records success (`executeConnectorTransport` L417, dispatch L442-449).
-- A test seam to shorten the timeout so the bound is provable without a 30s wait: L37-40; a test-only
-  breaker reset L73 — the runtime never calls either.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-Proof: `TSS/tests/connector-transport-resilience/run.ts` stubs `globalThis.fetch` per case and asserts:
+`server/src/runtime/connector-transports.ts`:
+- Bounds + tunables: `CONNECTOR_TRANSPORT_TIMEOUT_MS`, breaker threshold/cooldown.
+- Bounded fetch that never overrides a caller-supplied signal, else caps with `AbortSignal.timeout`:
+  `timedFetch`.
+- Breaker state (a `Map` keyed `tenant::adapter`) + queries + record-failure/record-success:
+ (`connectorBreakerOpen`, `connectorBreakerCooldownRemaining`,
+  `recordConnectorTransportFailure` opens at threshold, `recordConnectorTransportSuccess` resets).
+- The funnel: check breaker → if OPEN, return fail-closed with cooldown seconds WITHOUT touching the
+  provider; else dispatch under a try/catch where ONLY a thrown/timed-out error records a
+  failure and an `EXECUTED` result records success (`executeConnectorTransport`, dispatch).
+- A test seam to shorten the timeout so the bound is provable without a 30s wait:; a test-only
+  breaker reset — the runtime never calls either.
+
+Proof: `tests/connector-transport-resilience/run.ts` stubs `globalThis.fetch` per case and asserts:
 a hung provider aborts and fails closed; repeated transport failures open the breaker and the next call
 never touches fetch; a business refusal is NOT counted; the breaker auto-closes after cooldown.
 

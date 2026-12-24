@@ -35,20 +35,21 @@ trusted with secrets, or when the operator wants one status read that doubles as
 money read-model), and `governed-operator-console` / `least-privilege-mcp-connector` (the caged surfaces that
 consume it).
 
-## Reference implementation (exact)
-- The whole read: `worker/revenue-readiness.ts:211` `revenueReadiness()` — composes `revenueWorkflowStatus`,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- The whole read: `worker/revenue-readiness.ts` `revenueReadiness()` — composes `revenueWorkflowStatus`,
   `daemonSwitchboard`, `machineHealth`, `deliverabilityGate`, `campaignReadiness`, `approvalQueues`,
   `stripeReadiness`, `secretPresence`, `buildInfo` and returns `ready` + `summary` + sorted `blockers`.
-- The pure blocker logic (easy to prove): `worker/revenue-readiness.ts:125` `computeBlockers(Inputs)` — each
-  blocker carries a `severity`, human `text`, a `fix`, and `operator_only`; sorted by severity `:208`.
-- PII-free primitives: `secretPresence()` names only + boolean `worker/revenue-readiness.ts:102`;
-  `approvalQueues()` counts only `:47`; `campaignReadiness()` statuses + queued/held counts `:67`;
-  `buildInfo()` from the version-metadata binding `:94`.
-- The narrow write + its guards: `worker/revenue-readiness.ts:257` `setDaemonFromSolomon()` — refuses an
-  unknown/switchless daemon, refuses to arm a `sends`/`publishes` daemon without `operatorGoAhead===true`
-  (`:262`), and refuses to arm anything while the kill switch is Stopped (`:265`).
-- Wiring (MCP tools on the external-brain surface): `worker/solomon-mcp.ts:29` import, `:352` `revenue_readiness`,
-  `:366` `machine_health`, `:373` `set_daemon`. Migration context: `migrations/0110_revenue_batch_control.sql`.
+- The pure blocker logic (easy to prove): `worker/revenue-readiness.ts` `computeBlockers(Inputs)` — each
+  blocker carries a `severity`, human `text`, a `fix`, and `operator_only`; sorted by severity.
+- PII-free primitives: `secretPresence()` names only + boolean `worker/revenue-readiness.ts`;
+  `approvalQueues()` counts only; `campaignReadiness()` statuses + queued/held counts;
+  `buildInfo()` from the version-metadata binding.
+- The narrow write + its guards: `worker/revenue-readiness.ts` `setDaemonFromAssistant()` — refuses an
+  unknown/switchless daemon, refuses to arm a `sends`/`publishes` daemon without `operatorGoAhead===true`, and refuses to arm anything while the kill switch is Stopped.
+- Wiring (MCP tools on the external-brain surface): `worker/operator-mcp.ts` import, `revenue_readiness`,
+ `machine_health`, `set_daemon`. Migration context: `migrations/0110_revenue_batch_control.sql`.
 
 ## How to reapply
 1. **List the gates that stand between you and revenue** and write a tiny read for each that returns state, not
@@ -72,15 +73,15 @@ consume it).
 
 ## Gotchas (from the code)
 - **Every count query is wrapped so a missing table reads as `null` (unknown), never a crash** (`count()`
-  `worker/revenue-readiness.ts:39`) — the readiness read must survive a half-migrated instance.
+  `worker/revenue-readiness.ts`) — the readiness read must survive a half-migrated instance.
 - **Severity drives behavior**: an allow-unverified override DOWNGRADES a missing-verifier blocker from
-  critical to high but makes the text admit cold mail is going out unproven (`:137`) — tell the truth about the
+  critical to high but makes the text admit cold mail is going out unproven — tell the truth about the
   trade-off instead of hiding it.
 - **`operator_only` is the honesty bit** for an AI caller: it marks the blockers the assistant physically cannot
   fix (connect Google, put a Worker secret) so it proposes the right next human step instead of pretending.
 - **The one write is the same toggle the admin UI flips** (`writeEnabled`), not a parallel path — so the
   switchboard, the UI, and the AI can never disagree about a daemon's state.
 - **Keep it composed, not copied.** If you re-derive deliverability/Stripe/health here you create a second
-  source of truth that drifts; call the existing functions (`:212-219`).
+  source of truth that drifts; call the existing functions.
 - **Validated** by the pure-function proofs over `computeBlockers` and by `revenue_readiness` being the grounding
   read the governed MCP surface serves before any proposal.

@@ -42,20 +42,22 @@ safe steps (classify a reply, draft a doc) and steps you'd never fully automate
 - **pipeline-autopilot / any self-running vertical** — the consumers that store
   tiers and branch the cron on them.
 
-## Reference implementation (ronininc — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Two independent verticals use the identical dial — proof it's reusable:
 - `worker/autopilot.ts`
-  - **L16–21** `AutopilotSettings` — each stage is its own tier column (`reply_triage`, `auto_booking`, `followups`, `winbacks`).
-  - **L24** `const TIERS = new Set(['off','draft','auto']);`
-  - **L53–64** the tier VALIDATOR: `tier(value, allowDraft=true)` returns the value only if in `TIERS`, and rejects `'draft'` when `allowDraft` is false (used for a stage where "prepare and wait" is meaningless, e.g. internal triage → off|auto only). Note `reply_triage` is constrained to `off|auto` (no draft) because it sends nothing.
-  - **L419–433** the cron SWITCH on tier inside `runBookingStage` / `runAutopilot`: `if (tier==='auto') send(); else if (tier==='draft') stageAndLogOnce();` and the stage runs at all only `if (auto_booking!=='off')`.
+  - `AutopilotSettings` — each stage is its own tier column (`reply_triage`, `auto_booking`, `followups`, `winbacks`).
+  - `const TIERS = new Set(['off','draft','auto']);`
+  - the tier VALIDATOR: `tier(value, allowDraft=true)` returns the value only if in `TIERS`, and rejects `'draft'` when `allowDraft` is false (used for a stage where "prepare and wait" is meaningless, e.g. internal triage → off|auto only). Note `reply_triage` is constrained to `off|auto` (no draft) because it sends nothing.
+  - the cron SWITCH on tier inside `runBookingStage` / `runAutopilot`: `if (tier==='auto') send(); else if (tier==='draft') stageAndLogOnce();` and the stage runs at all only `if (auto_booking!=='off')`.
 - `worker/acquisitions.ts`
-  - **L18–21, 28–31** `ReSettings` — four stage tiers (`underwrite_tier`, `offer_tier`, `legal_tier`, `disposition_tier`) with defaults (underwrite `auto`, the rest `draft`).
-  - **L33–45** `saveReSettings` — the same `['off','draft','auto'].includes(...)` validator.
-  - **L168–184** `runAcquisitions` — cron advances a stage only when its tier is `auto`; **the money/irreversible steps (the actual offer/assignment) are simply never wired to an auto branch** — that's how "money never auto" is enforced here.
-- `worker/solomon-mcp.ts` **L148–166** — `set_autopilot` exposes the tiers over the operator MCP (`reply_triage: enum('off','auto')`, `auto_booking: enum('off','draft','auto')`).
-- `migrations/0020_autopilot.sql` **L12–24** and `migrations/0028_acquisitions.sql` **L18–21** — the tier columns as **DB-level CHECK constraints**: `TEXT NOT NULL DEFAULT 'draft' CHECK (x IN ('off','draft','auto'))` (and `off|auto` for send-nothing stages).
-- `public/admin/admin.js` **L1505–1508** `apTierSelect(id, value, withDraft)` — the reusable tier `<select>` (drops `draft` when `withDraft` is false); **L1518–1542** the `cs-shell` card (master switch + tier selects + live counts + heartbeat).
+  - `ReSettings` — four stage tiers (`underwrite_tier`, `offer_tier`, `legal_tier`, `disposition_tier`) with defaults (underwrite `auto`, the rest `draft`).
+  - `saveReSettings` — the same `['off','draft','auto'].includes(...)` validator.
+  - `runAcquisitions` — cron advances a stage only when its tier is `auto`; **the money/irreversible steps (the actual offer/assignment) are simply never wired to an auto branch** — that's how "money never auto" is enforced here.
+- `worker/operator-mcp.ts` — `set_autopilot` exposes the tiers over the operator MCP (`reply_triage: enum('off','auto')`, `auto_booking: enum('off','draft','auto')`).
+- `migrations/0020_autopilot.sql` and `migrations/0028_acquisitions.sql` — the tier columns as **DB-level CHECK constraints**: `TEXT NOT NULL DEFAULT 'draft' CHECK (x IN ('off','draft','auto'))` (and `off|auto` for send-nothing stages).
+- `public/admin/admin.js` `apTierSelect(id, value, withDraft)` — the reusable tier `<select>` (drops `draft` when `withDraft` is false); the `cs-shell` card (master switch + tier selects + live counts + heartbeat).
 
 ## How to reapply it
 **1. Schema.** One tier column per stage, guarded at the DB:

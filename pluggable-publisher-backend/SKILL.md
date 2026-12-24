@@ -32,8 +32,10 @@ the record of truth. **What it composes with:** `content-studio-publisher` (the 
 ledger this extends) and `scoped-bearer-token` (token discipline). The pattern generalizes to any
 "do it natively OR delegate to an external service, and reconcile the result onto our own ledger" seam.
 
-## Reference implementation (ronininc-site — OPEN these)
-- **`worker/openpost.ts:1-253`** — the bounded REST client (owns NO DB writes):
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **`worker/openpost.ts`** — the bounded REST client (owns NO DB writes):
   `openpostOrigin` (55-61 — normalize to a clean HTTPS origin, Worker appends `/api/v1`),
   `openpostConfigured` (63-68 — mode+origin+workspace+token all present), `parseChannelMap` (71-81),
   `boundedJson`/`messageFrom`/`opFetch` (83-134 — 1 MB cap, bearer auth, honest error text),
@@ -41,14 +43,14 @@ ledger this extends) and `scoped-bearer-token` (token discipline). The pattern g
   `openpostSchedule` (188-200 — optimistic concurrency via `expected_revision`),
   `openpostGetPublication` (202-212), `providerFromPlatform` (216-221),
   `deliveryToStatus` (226-231 — classify by MEANING not exact enum), `normalizeRenditions` (233-252).
-- **`worker/content-studio.ts:206-249`** — the mode switch + connection setup: `saveOpenpostSettings`
+- **`worker/content-studio.ts`** — the mode switch + connection setup: `saveOpenpostSettings`
   (209-237 — validates the channel map, refuses openpost mode without URL+workspace+token+≥1 mapping)
   and `openpostAccounts` (241-249 — read-only proxy to list connectable accounts).
-- **`worker/content-studio.ts:601-723`** — the delegation state machine: `OPENPOST_POLL_CAP` (607),
+- **`worker/content-studio.ts`** — the delegation state machine: `OPENPOST_POLL_CAP` (607),
   `applyRenditions` (611-623 — only terminal transitions), `bumpProcessing` (627-637 — age one poll,
   fail at the cap), `requeueOrFail` (641-651 — transient create failure backs off, ≤5 attempts),
   `blockProviders` (653-659), `publishItemViaOpenpost` (661-723 — the create→schedule→poll flow).
-- **`worker/content-studio.ts:728,734-738`** — `runScheduledContentPublishing` chooses the branch via
+- **`worker/content-studio.ts`** — `runScheduledContentPublishing` chooses the branch via
   `openpostConfigured(env, settings)`; the OpenPost branch calls `publishItemViaOpenpost` then
   `updateItemOutcome`, reusing the same roll-up as native.
 - **`migrations/0029_openpost_publisher.sql`** — the columns this adds to the base tables:

@@ -33,28 +33,29 @@ that calls it); `confirmed-inputs-decision-gate` (upstream — the item's price 
 number before you match on it); `governed-email-outreach` / `text-campaign-platform` (the send step
 the recorded matches feed). The matcher's job ends at recording the pair.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Cloudflare Worker + D1, `worker/acquisitions.ts` (cash-buyer disposition):
-- **The matcher** — `matchBuyers` L149-166. Pulls `cash_buyers WHERE status='active'`, and for each
+- **The matcher** — `matchBuyers`. Pulls `cash_buyers WHERE status='active'`, and for each
   buyer evaluates four criteria where **absent/empty = wildcard**:
-  - `cityOk` L156 — buyer's comma-separated `cities` split/trimmed; matches if any entry is a
+  - `cityOk` — buyer's comma-separated `cities` split/trimmed; matches if any entry is a
     substring of the item's city (or the buyer has no city filter, or the item has no city).
-  - `priceOk` L157 — `!max_price_cents || price <= max_price_cents`.
-  - `bedsOk` L158 — `!min_beds || (item.beds != null && item.beds >= min_beds)`.
-  - `typeOk` L159 — buyer's comma-separated `property_types` contains the item's type (or no filter).
+  - `priceOk` — `!max_price_cents || price <= max_price_cents`.
+  - `bedsOk` — `!min_beds || (item.beds != null && item.beds >= min_beds)`.
+  - `typeOk` — buyer's comma-separated `property_types` contains the item's type (or no filter).
   - On all-true: `INSERT OR IGNORE INTO re_deal_buyers (…, 'matched', …)` and count via
-    `r.meta.changes` (L161-162) → idempotent, re-run-safe.
-- **The registry CRUD** — `saveBuyer` L200-215: create/update a buy-box (name, contact, `cities`,
+    `r.meta.changes` → idempotent, re-run-safe.
+- **The registry CRUD** — `saveBuyer`: create/update a buy-box (name, contact, `cities`,
   `max_price_cents`, `min_beds`, `property_types`, `status` active|paused).
-- **Schema** — `migrations/0028_acquisitions.sql` L47-70:
-  - `cash_buyers` L47-60 — the buy-box columns: `cities` (comma-sep), `max_price_cents`, `min_beds`,
+- **Schema** — `migrations/0028_acquisitions.sql`:
+  - `cash_buyers` — the buy-box columns: `cities` (comma-sep), `max_price_cents`, `min_beds`,
     `property_types` (comma-sep), `status CHECK IN ('active','paused')`.
-  - `re_deal_buyers` L62-70 — the pairing table: `status CHECK IN ('matched','sent','interested',
-    'passed','assigned')`, `UNIQUE(deal_id, buyer_id)` (L68) — this constraint + `INSERT OR IGNORE`
-    is the whole idempotency guarantee. Index on `deal_id` L70.
-- **Wiring** — `worker/admin.ts` L345 (`POST acquisitions/buyer` → `saveBuyer`), and `matchBuyers`
-  is invoked from the disposition action (`advanceDeal` action `'disposition'`, `acquisitions.ts`
-  L236) and from cron when `disposition_tier==='auto'` (`runAcquisitions` L180-183).
+  - `re_deal_buyers` — the pairing table: `status CHECK IN ('matched','sent','interested',
+    'passed','assigned')`, `UNIQUE(deal_id, buyer_id)` — this constraint + `INSERT OR IGNORE`
+    is the whole idempotency guarantee. Index on `deal_id`.
+- **Wiring** — `worker/admin.ts` (`POST acquisitions/buyer` → `saveBuyer`), and `matchBuyers`
+  is invoked from the disposition action (`advanceDeal` action `'disposition'`, `acquisitions.ts`) and from cron when `disposition_tier==='auto'` (`runAcquisitions`).
 
 ## How to reapply it
 1. **Schema.** A `subscribers` table with the buy-box columns (comma-separated list fields for

@@ -24,10 +24,12 @@ web-effects-catalog** and sits on top of **worker-media-headers** (the byte-rang
 `ASSETS`-bound clip is what makes seeking into a not-yet-buffered stretch work). The clip itself comes
 from a real render or `site-media-fetch`; a jump-free continuous take matters far more than fps.
 
-## Reference implementation — exact source
-- **Client engine:** `site/assets/js/site.js:89-378` (the `.build` section handler). This is the
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Client engine:** `site/assets/js/site.js` (the `.build` section handler). This is the
   hardened, production version — every guard in it is a bug that was hit.
-- **Encode recipe:** `scripts/build-frames.sh:1-30` — the single knob that matters is the **dense GOP**.
+- **Encode recipe:** `scripts/build-frames.sh` — the single knob that matters is the **dense GOP**.
 - **Generation guidance (jump-free source):** `docs/higgsfield-scrub-recipe.md`.
 
 ## How to reapply
@@ -44,25 +46,25 @@ immediately. 1440×810 was the measured quality/latency sweet spot (~54 MB, med 
 Provide 720/1080/1440 tiers.
 **2. Markup:** a tall `.build` "track" (its height IS the scroll travel), a sticky viewport holding the
 `<video muted playsinline preload="none">` with `data-src-720/1080/1440`, a `[data-step]` label and a
-`[data-bar]` progress fill. `STAGES` (`site.js:105`) is `[fraction, label]` cut points so the caption
+`[data-bar]` progress fill. `STAGES` (`site.js`) is `[fraction, label]` cut points so the caption
 changes exactly when that stage starts moving.
 **3. Serve it range-enabled** — apply the worker-media-headers 206 serving to the video path (Cloudflare
 `ASSETS` + `run_worker_first`), or host on R2 which serves ranges natively.
 **4. The engine's load-bearing techniques (copy them, don't re-derive):**
-- **Self-clocking seek pump** (`pump()`, `:189`): issue ONE seek, wait for the `seeked` event, only then
+- **Self-clocking seek pump** (`pump()`): issue ONE seek, wait for the `seeked` event, only then
   issue the next if the target moved. A video services one seek at a time and drops assignments while
   `seeking` is true (WebKit discards them) — assigning `currentTime` every rAF is the freeze.
-- **No easing** (`:220`): `shown = target`; a lerp keeps moving after you stop scrolling and reads as the
+- **No easing**: `shown = target`; a lerp keeps moving after you stop scrolling and reads as the
   image being "pulled."
-- **Buffered-lead reveal** (`:305`): keep the poster until ~10 s of contiguous clip is buffered from 0,
+- **Buffered-lead reveal**: keep the poster until ~10 s of contiguous clip is buffered from 0,
   then reveal — seeking into an undownloaded gap serves out-of-order frames that read as glitching.
-- **Tiered src by viewport, chosen once** (`attach()`, `:130`) and attached only when the section is
+- **Tiered src by viewport, chosen once** (`attach()`) and attached only when the section is
   ~3.5 viewports away (never re-chosen — swapping src mid-scroll drops the buffer).
-- **Watchdog** `setInterval(…,250)` (`:270`) + `resync()` on `load`/`pageshow`/`visibilitychange`:
+- **Watchdog** `setInterval(…,250)` + `resync()` on `load`/`pageshow`/`visibilitychange`:
   drives the seek directly when rAF is throttled (background tab, low-power, screenshot, bfcache restore).
-- **iOS unlock** (`:340`): iOS paints no frame until the element has `play()`ed once off a user gesture —
+- **iOS unlock**: iOS paints no frame until the element has `play()`ed once off a user gesture —
   take the first touch/pointer/wheel/key, `play()` then immediately `pause()`.
-- **Error retry-once then fall back to the poster** (`:363`).
+- **Error retry-once then fall back to the poster**.
 
 ## Gotchas
 - **Never sample to stills** and **never hold decoded frames** — the header comment in `build-frames.sh`

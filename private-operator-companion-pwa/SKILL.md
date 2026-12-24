@@ -42,40 +42,42 @@ the owner a private app for their phone" rather than another admin page in the d
 - **content-studio-publisher** — a `content` capture is promoted into its queue from the app.
 - **white-label-branding** — the shell CSS/manifest theme.
 
-## Reference implementation (ronininc — read these; patterns only, no client data)
-Static PWA under `public/companion/` + one gate in the Worker; the "Kingmaker" private operator app.
-- **The hide-gate** — `worker/index.ts:164-172`. `/companion` and `/companion/*` run the Worker first;
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Static PWA under `public/companion/` + one gate in the Worker; a private operator app.
+- **The hide-gate** — `worker/index.ts`. `/companion` and `/companion/*` run the Worker first;
   `requireStaff(request, env)` — if it returns a Response (no staff session) the route answers a **plain
   404** (`Not found`), NOT 401, so the surface's existence is not disclosed; only a staff session is served
   the shell via `env.ASSETS.fetch`. The comment states the contract: the installed PWA keeps working from
   its SW cache, and a lapsed session just 401s at the API. The manifest/SW/JS assets themselves load from
   `public/` normally — only the route that boots the app is gated.
-- **Service worker** — `public/companion/sw.js:1-12`. `CACHE='ronin-companion-v1'`; `SHELL=[...]` the
+- **Service worker** — `public/companion/sw.js`. `CACHE='companion-v1'`; `SHELL=[...]` the
   static app-shell files; `install` → `caches.open().addAll(SHELL)` + `skipWaiting()`; `activate` → delete
   every cache key ≠ current + `clients.claim()`; `fetch` → **early-return (network) for any `/api/*` path
   and any non-GET**, else cache-first (`caches.match || fetch`). The "never cache /api/*" line is the whole
   point — money data must always be live.
-- **Manifest** — `public/companion/manifest.webmanifest:1-16`. `display:standalone`, `orientation:portrait`,
+- **Manifest** — `public/companion/manifest.webmanifest`. `display:standalone`, `orientation:portrait`,
   `scope`/`start_url` = `/companion/`, maskable + apple-touch icons — installable to the home screen.
 - **Client** — `public/companion/companion.js`:
-  - **Demo mode** `:12` — `?demo=1` → `exampleData()` (`:197+`) renders a **labelled** example payload
-    (`#demo-tag` shown) so the app demos with no live session; the 45s poll (`:230`) is disabled in demo.
-  - **Alarm plumbing** `:16-24` — `arm()` lazily creates/resumes an `AudioContext` **on a user gesture**
+  - **Demo mode** — `?demo=1` → `exampleData()` (`:197+`) renders a **labelled** example payload
+    (`#demo-tag` shown) so the app demos with no live session; the 45s poll is disabled in demo.
+  - **Alarm plumbing** — `arm()` lazily creates/resumes an `AudioContext` **on a user gesture**
     and vibrates; `siren()` synthesizes a rising square-wave klaxon via WebAudio (no audio file);
     `ackedSet()`/`setAcked()` persist acknowledged breaker ids in `localStorage` (`km_acked`) so the siren
     does NOT re-fire every poll for an already-seen leak.
-  - **Voice** `:25-57` — native Web Speech only. `initVoice()` picks a *quality* TTS voice (a `GOOD` name
+  - **Voice** — native Web Speech only. `initVoice()` picks a *quality* TTS voice (a `GOOD` name
     regex, else a non-local voice) so it never uses a robotic default, and wires `SpeechRecognition`;
     `handleCommand()` answers "status / money / leaks / what needs work" by speaking the live rollup, and on
     "approve / go live / fix it" **POSTs `/api/admin/breaker/resolve` `{action:'approve'}`** for the staged
-    breaker, then re-loads. Mic button is shown only where recognition exists (`:42`).
-  - **Render** `:87-149` — maps `condition` (white/yellow/orange/red) to a CSS var + description, draws the
+    breaker, then re-loads. Mic button is shown only where recognition exists.
+  - **Render** — maps `condition` (white/yellow/orange/red) to a CSS var + description, draws the
     money series and net line (rough.js), and renders the fulfillment-health pills + "CRM pack sold — start
     working" cards from the rollup.
-  - **Data** `load()` `:190-195` — GET `/api/admin/store/feed` (credentials same-origin); on success render
+  - **Data** `load()` — GET `/api/admin/store/feed` (credentials same-origin); on success render
     live + `loadCaps()`; on ANY failure → demo payload if `?demo=1` else `signIn()`. Poll every 45s only
-    when the dashboard is visible and not in demo (`:230`).
-  - **Tap actions** `:225-227` — approve/dismiss a breaker and mark a capture done, each a same-origin POST
+    when the dashboard is visible and not in demo.
+  - **Tap actions** — approve/dismiss a breaker and mark a capture done, each a same-origin POST
     to the existing governed endpoint.
 
 ## How to reapply it

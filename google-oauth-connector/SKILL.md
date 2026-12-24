@@ -33,17 +33,19 @@ Drive files (to import a list) and creating a Calendar event (to book a call).
 Use it any time a build must read Drive or write Calendar on a user's behalf and
 you want to own the flow. The same shape generalizes to any Google scope.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-- `~/Projects/clients/wavelygth/worker/index.js`
-  - **L1260** `GOOGLE_SCOPES` — openid/email + `drive.readonly` + `calendar.events`.
-  - **L1262–1273** `googleConfig(env)` — id/secret + endpoints from env OR `app_settings`; returns `null` when unconfigured (the activation gate). Endpoints overridable = the test seam.
-  - **L1275–1284** `googleAccessToken(env)` — cached until `expiry > now+60`, else refresh with `grant_type=refresh_token`, store the new token.
-  - **L1286–1295** `handleGoogleConnect` — mint state, insert, build the consent URL.
-  - **L1296–1313** `handleGoogleCallback` (PUBLIC) — verify state + age ≤900s, delete it, exchange the code, fetch userinfo, upsert tokens (COALESCE refresh_token), redirect to `#connected`.
-  - **L1314–1323** status + disconnect. **L1324–1343** Drive files + Calendar event.
-  - Routes: **L3106** `/api/google/callback` (public, above the session gate); **L3207** `/api/google/connect` (admin).
-- `~/Projects/clients/wavelygth/worker/migrations/0018_google.sql` — `google_tokens` (singleton row `id='default'`) + `google_oauth_state`.
-- `~/Projects/clients/wavelygth/worker/lib/_proof/google-connect.test.mjs` — proves the whole flow against an in-process mock Google (token/userinfo/drive/calendar), including expired-token auto-refresh and admin gating.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/index.js`
+  - `GOOGLE_SCOPES` — openid/email + `drive.readonly` + `calendar.events`.
+  - `googleConfig(env)` — id/secret + endpoints from env OR `app_settings`; returns `null` when unconfigured (the activation gate). Endpoints overridable = the test seam.
+  - `googleAccessToken(env)` — cached until `expiry > now+60`, else refresh with `grant_type=refresh_token`, store the new token.
+  - `handleGoogleConnect` — mint state, insert, build the consent URL.
+  - `handleGoogleCallback` (PUBLIC) — verify state + age ≤900s, delete it, exchange the code, fetch userinfo, upsert tokens (COALESCE refresh_token), redirect to `#connected`.
+  - status + disconnect. Drive files + Calendar event.
+  - Routes: `/api/google/callback` (public, above the session gate); `/api/google/connect` (admin).
+- `worker/migrations/0018_google.sql` — `google_tokens` (singleton row `id='default'`) + `google_oauth_state`.
+- `worker/lib/_proof/google-connect.test.mjs` — proves the whole flow against an in-process mock Google (token/userinfo/drive/calendar), including expired-token auto-refresh and admin gating.
 
 ## How to reapply it
 **1. Migration.** Two tables — a singleton token row and short-lived CSRF states:

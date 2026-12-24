@@ -35,32 +35,34 @@ nothing, or to add an advisory judge that has hard caps it cannot override. Comp
 (paper P&L stays out of it; only the judge's metered cost books in) and the "AI advises, code/human decides"
 cage of `confirmed-inputs-decision-gate` / `governed-operator-console`.
 
-## Reference implementation (exact)
-- The event handler (a forecast batch landed → judge → paper fill → mark): `worker/station/copy-desk.ts:385`
-  `copyDeskOnForecasts()`; the forecast ingest that calls it `worker/markets.ts:16,68`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- The event handler (a forecast batch landed → judge → paper fill → mark): `worker/station/copy-desk.ts`
+  `copyDeskOnForecasts()`; the forecast ingest that calls it `worker/markets.ts`.
 - Append-only, hash-chained paper trade log (caps re-checked against the chain head per fill):
-  `worker/station/copy-desk.ts:95` `appendTrade()`, verifier `:116` `verifyPaperChain()`; SQL append-only
-  triggers `migrations/0153_copy_desk_jev.sql:87-90`.
-- The paper account + marks from LATER real observations only: `worker/station/copy-desk.ts:151`
-  `markPosition()` (a mark counts only if its row is after the entry), `:167` `paperAccount()`.
-- Deterministic, blind sizing: `worker/station/copy-desk.ts:194` `sizeOpen()` — handed only the caps (no
-  target, no streak), so a loss can only SHRINK the next size; the comment at `:190` states the invariant.
-- The RED LINE: `worker/station/copy-desk.ts:265` `redLine()` (room = limit − loss − open value counted at
-  zero; profits never add room), `:297` `recordHalts()`, halted → only closes `:454`. Grant + reinvest +
-  red-line columns `migrations/0156_copy_desk_grant_redline.sql:12-13`, append-only re-arm log `:34-37`.
+  `worker/station/copy-desk.ts` `appendTrade()`, verifier `verifyPaperChain()`; SQL append-only
+  triggers `migrations/0153_copy_desk_jev.sql`.
+- The paper account + marks from LATER real observations only: `worker/station/copy-desk.ts`
+  `markPosition()` (a mark counts only if its row is after the entry), `paperAccount()`.
+- Deterministic, blind sizing: `worker/station/copy-desk.ts` `sizeOpen()` — handed only the caps (no
+  target, no streak), so a loss can only SHRINK the next size; the comment states the invariant.
+- The RED LINE: `worker/station/copy-desk.ts` `redLine()` (room = limit − loss − open value counted at
+  zero; profits never add room), `recordHalts()`, halted → only closes. Grant + reinvest +
+  red-line columns `migrations/0156_copy_desk_grant_redline.sql`, append-only re-arm log.
 - The shift gate (trades only while the machine runs, inside the owner's hours; belt PAUSE is the kill switch):
-  `worker/station/copy-desk.ts:211` `deskShift()`.
-- Benchmark is REPORTED, never an objective: `worker/station/copy-desk.ts:547` `benchmarkReport()`
+  `worker/station/copy-desk.ts` `deskShift()`.
+- Benchmark is REPORTED, never an objective: `worker/station/copy-desk.ts` `benchmarkReport()`
   (`sizing_reads_benchmark:false`).
-- The hard lines, in one place: `worker/station/belts.ts:213` (belt `income:'paper'`, the red-line/no-martingale
-  rules). The prepared-but-OFF live broker seam: `worker/station/broker.ts:17` (`BROKER_ENABLED=false`, PAPER
+- The hard lines, in one place: `worker/station/belts.ts` (belt `income:'paper'`, the red-line/no-martingale
+  rules). The prepared-but-OFF live broker seam: `worker/station/broker.ts` (`BROKER_ENABLED=false`, PAPER
   host is a constant, a live `AK…` key is refused, `activeBroker()` always returns `'simulated'`).
-- The advisory judge (Jev): `worker/station/jev.ts:134` `askJev()` (no key → NO call; never throws), tolerant
-  parse that refuses unknown options `:81` `parseJevResponse()` (`:97` unrecognized option → `choice=null`),
-  truthful metering `:192` `meterJev()` (books only `usage.cost` as reported), offline stub `:116`. The desk
+- The advisory judge (Jev): `worker/station/jev.ts` `askJev()` (no key → NO call; never throws), tolerant
+  parse that refuses unknown options `parseJevResponse()` (unrecognized option → `choice=null`),
+  truthful metering `meterJev()` (books only `usage.cost` as reported), offline stub. The desk
   only takes the judge's choice above a confidence floor, else the rule baseline decides
-  (`worker/station/copy-desk.ts:473-479`); the rule baseline itself `:319` `ruleFor()`.
-- Read surface (no tool trades): `worker/station/mcp.ts:143` `copy_desk_status`, `:150` `jev_verdicts`.
+  (`worker/station/copy-desk.ts`); the rule baseline itself `ruleFor()`.
+- Read surface (no tool trades): `worker/station/mcp.ts` `copy_desk_status`, `jev_verdicts`.
 
 ## How to reapply
 1. **No keys, no routing, no network in the desk.** It reads signals already stored and writes simulated rows.
@@ -85,17 +87,17 @@ cage of `confirmed-inputs-decision-gate` / `governed-operator-console`.
 ## Gotchas (from the code)
 - **Mark only from later REAL observations** — valuing a position at a predicted price would let the strategy
   mark its own homework. Until a later observation arrives, the position is held at its entry observation and
-  says so (`copy-desk.ts:149-158`).
+  says so (`copy-desk.ts`).
 - **`sizeOpen()` is deliberately blind.** It is handed the caps and nothing else — no target, no win/loss streak
   — so a loss can only shrink the grant-in-play and the red-line room. Never pass it the benchmark, or you have
-  built a martingale (`copy-desk.ts:190-203`, `benchmarkReport` keeps `sizing_reads_benchmark:false`).
+  built a martingale (`copy-desk.ts`, `benchmarkReport` keeps `sizing_reads_benchmark:false`).
 - **The red line counts every open position at zero** when computing room for a NEW open, and profits never
-  widen that room (`copy-desk.ts:270`). The daily line and the overall line halt independently; both only close.
+  widen that room (`copy-desk.ts`). The daily line and the overall line halt independently; both only close.
 - **Keep the desk off the engine/`cloudflare:workers` import path** — it's imported from `markets.ts`, so it
-  imports only types + the ledger's hash helper + the hub (`copy-desk.ts:30`). The broker seam imports nothing
-  but types (`broker.ts:12`).
+  imports only types + the ledger's hash helper + the hub (`copy-desk.ts`). The broker seam imports nothing
+  but types (`broker.ts`).
 - **The judge's cost must be the reported `usage.cost`, never an estimate** — the meter books whole cents via a
-  compare-and-set on a cent range so two writers can't double-book (`jev.ts:197-213`), and a stub reports a tiny
+  compare-and-set on a cent range so two writers can't double-book (`jev.ts`), and a stub reports a tiny
   cost so proofs can watch the meter cross a cent.
 - **Validated** by `verifyPaperChain`, the pure `sizeOpen`/`redLine`/`ruleFor` functions, and commits
-  "Station: PAPER copy desk on Kronos forecasts + Jev judge desk (advisory) (#53)" and the grant/red-line (#58).
+  "Station: PAPER copy desk on Kronos forecasts + Jev judge desk (advisory)" and the grant/red-line (#58).

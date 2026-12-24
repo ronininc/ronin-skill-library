@@ -26,26 +26,27 @@ Composes with: **webgl-product-turntable-studio** (renders + repaints + spins wh
 **gltf-draco-model-normalizer** (per-item upgrade to a real mesh), **single-source-data-embed** (the shape
 schema lives in the one source module that feeds both the app and the DB).
 
-## Reference implementation — exact source
-Repo: `~/Projects/clients/supercar-garage`, `public/js/carBuilder.js` (whole file, `window.CarBuilder`).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`public/js/carBuilder.js` (whole file, `window.CarBuilder`).
 - **One coordinate convention** documented up top, with a front-relative `X(f)` helper —
-  `carBuilder.js:6-8`, `:60,62`. `+X` = front, `Y` = height above floor (0 = ground), `Z` = width.
+  `carBuilder.js`,. `+X` = front, `Y` = height above floor (0 = ground), `Z` = width.
 - **Extrude-a-profile helper** — `extrudeZ(shape, width, bevel)` extrudes a `THREE.Shape` across the width
-  then `geo.translate(0,0,-width/2)` to center in Z **without** `.center()` — `carBuilder.js:27-35`.
+  then `geo.translate(0,0,-width/2)` to center in Z **without** `.center()` — `carBuilder.js`.
 - **Body silhouette** as a single `THREE.Shape` of line/quadratic segments driven by shape params
-  (nose/hood/cowl/roof/deck/tail heights, roofStart/roofEnd) — `carBuilder.js:71-88`.
-- **Shared material palette** (tire/rim/chrome/carbon/trim/caliper) defined once — `carBuilder.js:18-25`.
+  (nose/hood/cowl/roof/deck/tail heights, roofStart/roofEnd) — `carBuilder.js`.
+- **Shared material palette** (tire/rim/chrome/carbon/trim/caliper) defined once — `carBuilder.js`.
 - **Feature flags → optional add-ons**, each positioned in the same space:
-  side intakes `:120-126`, front splitter `:139-142`, finned rear diffuser `:145-152`, rear wing
-  (`gt`/`active`/`lip`) `:155-170`, exhausts (`quad`/`center`/dual, skipped when `ev`) `:173-181`,
-  mirrors `:184-187`, head/tail lights (emissive) `:129-136`, wheels + body-colored fender arches
-  `:106-117`.
+  side intakes, front splitter, finned rear diffuser, rear wing
+  (`gt`/`active`/`lip`), exhausts (`quad`/`center`/dual, skipped when `ev`),
+  mirrors, head/tail lights (emissive), wheels + body-colored fender arches.
 - **Detailed sub-assembly from primitives** — `makeWheel` composes tire/rim/spokes/hub/caliper from
-  cylinders + torus + boxes — `carBuilder.js:37-56`.
+  cylinders + torus + boxes — `carBuilder.js`.
 - **Live repaint hook** — the body uses one `MeshPhysicalMaterial` (metallic base + `clearcoat:1.0`) and
-  `setPaint(hex)` just sets its color — `carBuilder.js:67-69,189`.
+  `setPaint(hex)` just sets its color — `carBuilder.js`.
 - **The schema that drives it** (copy the shape, not the data): an example `shape:{...}` object —
-  `db/cars.mjs:32-36`; 16 items each vary only the numbers + flags (`db/cars.mjs`).
+  `db/cars.mjs`; 16 items each vary only the numbers + flags (`db/cars.mjs`).
 
 ## How to reapply
 1. **Fix ONE coordinate convention** and write it in a comment; add a helper (like `X(f)`) that expresses
@@ -61,12 +62,12 @@ Repo: `~/Projects/clients/supercar-garage`, `public/js/carBuilder.js` (whole fil
 
 ## Gotchas (from the code)
 - **`.center()` is the trap.** Once you center the extruded body, every hand-placed add-on is off by half
-  the width/length. Translate the geometry instead and keep a single origin (`carBuilder.js:9,32-34`).
+  the width/length. Translate the geometry instead and keep a single origin (`carBuilder.js`).
 - **Bevel the extrude** (`bevelEnabled`, small `bevelThickness/Size`) or edges look like folded cardboard;
-  `computeVertexNormals()` after (`carBuilder.js:27-34`).
+  `computeVertexNormals()` after (`carBuilder.js`).
 - **Lights that should glow need `emissive` + `emissiveIntensity`**, not just a bright color
-  (`carBuilder.js:129-136`).
+  (`carBuilder.js`).
 - **Feature flags must be exhaustive per family** — an unhandled `wing`/`exhaust` value silently renders
-  nothing; default the `else` branch (`carBuilder.js:166,180`).
+  nothing; default the `else` branch (`carBuilder.js`).
 - This is the **interactive** ceiling, not photoreal — a live, orbitable procedural mesh is deliberately
-  stylized; for photoreal go to a real .glb via gltf-draco-model-normalizer (README `:16-20`).
+  stylized; for photoreal go to a real .glb via gltf-draco-model-normalizer (README).

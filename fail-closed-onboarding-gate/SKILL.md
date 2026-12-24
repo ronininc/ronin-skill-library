@@ -29,37 +29,39 @@ is appended to an immutable log, and delivered documents live in a per-user vaul
 onboarding where "active" must wait on several human/vendor approvals (KYC/AML, accreditation,
 signed agreements, background checks, credentialing).
 
-## Reference implementation (Wavelygth — lift from here)
-- **Backend** — `~/Projects/clients/wavelygth/worker/index.js` L2740-2876
-  - Enums L2740-2742: `ACCRED_CATEGORIES`, `DOC_KINDS`, `CDOC_MAX` (~1.5 MB inline doc cap).
-  - `complianceCase(env, userId)` L2744-2752 — get-or-create the case row (INSERT OR IGNORE).
-  - `ceLog(env, userId, kind, status, detail, actor)` L2753-2756 — **append-only** event write
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Backend** — `worker/index.js`
+  - Enums: `ACCRED_CATEGORIES`, `DOC_KINDS`, `CDOC_MAX` (~1.5 MB inline doc cap).
+  - `complianceCase(env, userId)` — get-or-create the case row (INSERT OR IGNORE).
+  - `ceLog(env, userId, kind, status, detail, actor)` — **append-only** event write
     (never updates, never throws the request).
-  - `caseGate(c)` L2757-2763 — **THE fail-closed gate**: builds a `missing[]` and is `ok` only when
+  - `caseGate(c)` — **THE fail-closed gate**: builds a `missing[]` and is `ok` only when
     accreditation==='verified' AND aml==='cleared' AND subscription==='executed'. Any other/blank
     value ⇒ blocked.
-  - `checklist(c)` L2764-2771 — the subject-facing step list with done flags.
-  - Subject-facing: `handleComplianceMe` L2774-2779, `handleAccreditationSubmit` L2780-2789
+  - `checklist(c)` — the subject-facing step list with done flags.
+  - Subject-facing: `handleComplianceMe`, `handleAccreditationSubmit`
     (requires `attest===true`; records `method='self_attested'` + a category, status⇒`submitted`,
-    NOT verified), `handleAmlSubmit` L2790-2799 (legal name + country + source-of-funds; **explicit
-    "don't enter your SSN here"**), `handleEconsent` L2800-2807, doc reads L2808-2816.
-  - Admin: `handleComplianceList` L2819-2827 (includes investors with NO case yet as all-blocked),
-    `handleComplianceReview` L2828-2851 (a reviewer sets each field to a whitelisted status,
+    NOT verified), `handleAmlSubmit` (legal name + country + source-of-funds; **explicit
+    "don't enter your SSN here"**), `handleEconsent`, doc reads.
+  - Admin: `handleComplianceList` (includes investors with NO case yet as all-blocked),
+    `handleComplianceReview` (a reviewer sets each field to a whitelisted status,
     stamping `verified_by`/`verified_at` only on the positive value; validates the status set;
-    logs + audits), `handleComplianceActivate` L2853-2863 — **re-checks `caseGate` and returns
+    logs + audits), `handleComplianceActivate` — **re-checks `caseGate` and returns
     `409 { missing }` if not satisfied** before setting `funded=1`, `handleComplianceDeliverDoc`
-    L2864-2876 (writes to the vault, size-capped, logged).
-  - Routes: subject L3130-3135, admin L3241-3244, all behind the admin gate L3172; anonymous ⇒ 401.
-- **Schema** — `~/Projects/clients/wavelygth/worker/migrations/0012_compliance.sql`:
+ (writes to the vault, size-capped, logged).
+  - Routes: subject, admin, all behind the admin gate; anonymous ⇒ 401.
+- **Schema** — `worker/migrations/0012_compliance.sql`:
   `compliance_cases` (per-condition status + who/when columns + `funded` gate result + `econsent`),
   append-only `compliance_events`, and `investor_documents` (the PII-minimal vault). The file's
   header comment states the guardrails: supports-not-replaces the attorney/fund-admin/vendor, no
   auto-verify, minimal PII (category + attestation + doc reference, never raw SSN/tax data).
-- **UI** — `~/Projects/clients/wavelygth/portal/index.html`: admin review queue `loadCompliance`
-  L1692-1730 (status chips + per-field decision buttons + an Activate button **disabled until
-  `gate.ok`** + "to activate: <missing>"); subject onboarding forms `loadOnboarding` L1733-1768
+- **UI** — `portal/index.html`: admin review queue `loadCompliance`
+ (status chips + per-field decision buttons + an Activate button **disabled until
+  `gate.ok`** + "to activate: <missing>"); subject onboarding forms `loadOnboarding`
   (checklist + accreditation/AML/e-consent forms + document vault viewer).
-- **Proof** — `~/Projects/clients/wavelygth/worker/lib/_proof/compliance.test.mjs`: proves fresh
+- **Proof** — `worker/lib/_proof/compliance.test.mjs`: proves fresh
   case = gate closed; activate blocked (409, all three missing); still blocked with only 2 of 3;
   all three cleared ⇒ activation succeeds; tenancy (another user sees none of it); investor can't
   read the admin queue (403) or activate (403); anonymous ⇒ 401.

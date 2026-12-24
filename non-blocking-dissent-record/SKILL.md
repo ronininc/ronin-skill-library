@@ -33,18 +33,20 @@ whoever proceeds over it — and it only counts as protective evidence if it was
   until a condition is met. This never blocks — its whole purpose is "no paralysis," reallocating risk instead
   of stopping the other party.
 
-## Reference implementation — exact source
-`~/Projects/Kingmaker/contracts/record-of-dissent.ts` (pure types + pure functions, no I/O):
-- **Build the record:** `createRecordOfDissent(input)` — `:70-98`. Computes the *proceeding* party as the
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`contracts/record-of-dissent.ts` (pure types + pure functions, no I/O):
+- **Build the record:** `createRecordOfDissent(input)`. Computes the *proceeding* party as the
   OTHER party (an `OTHER_MEMBER` map), sets `contemporaneous = actionStartsAt ? recordedAt <= actionStartsAt
-  : true` (`:74`), and attaches the consequences: `proceedingMemberBearsSoleRiskAndLiability:true`,
+  : true`, and attaches the consequences: `proceedingMemberBearsSoleRiskAndLiability:true`,
   `dissentingMemberBearsNoLiability:true`, an `indemnifies` list (the dissenting party, its owner personally,
-  the joint entity), `economics:'PROCEEDING_MEMBER_OWN_ACCOUNT'`, and `blocksAction:false` (`:85-96`).
-- **Structural validation:** `validateRecordOfDissent(record)` — `:103-113` (required fields non-empty, the
+  the joint entity), `economics:'PROCEEDING_MEMBER_OWN_ACCOUNT'`, and `blocksAction:false`.
+- **Structural validation:** `validateRecordOfDissent(record)` (required fields non-empty, the
   two parties are distinct, `recordedAt` is a valid ISO timestamp) → `{valid, blockers[]}`.
-- **Evidence gate:** `isValidDissentEvidence(record)` — `:120-122`: valid structure AND
+- **Evidence gate:** `isValidDissentEvidence(record)`: valid structure AND
   `contemporaneous === true`. A non-contemporaneous record is explicitly NOT the protective evidence.
-- **Config maps to parameterize:** `OTHER_MEMBER` and `OWNER_OF` — `:22-23` (in the source these are two named
+- **Config maps to parameterize:** `OTHER_MEMBER` and `OWNER_OF` (in the source these are two named
   parties + their owners; genericize them).
 
 ## How to reapply
@@ -63,11 +65,11 @@ record with a server timestamp, validates it, and appends it to the audit log; s
 the operator console read-only. Do NOT add an edit/delete route (it would destroy the evidence property).
 
 ## Gotchas (from the code)
-- **It must NOT block.** `blocksAction` is `false` by construction (`record-of-dissent.ts:94`) — if your
+- **It must NOT block.** `blocksAction` is `false` by construction (`record-of-dissent.ts`) — if your
   implementation ever halts the other party on a dissent, you've built a veto, not this pattern.
 - **Contemporaneity is the whole game.** A dissent logged after the action carries no risk-shift protection —
-  `isValidDissentEvidence` returns false for it (`:120-122`). Timestamp at capture, not from client input.
+  `isValidDissentEvidence` returns false for it. Timestamp at capture, not from client input.
 - **The two parties must differ.** The proceeding party is the *other* one; validation rejects a record where
-  they're equal (`:110`).
+  they're equal.
 - **Not legal advice, and strip the specifics.** The source mirrors one specific agreement (named parties,
   owners, section numbers). Capture ONLY the mechanism; never carry those names into a build.

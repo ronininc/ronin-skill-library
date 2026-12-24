@@ -40,20 +40,22 @@ that gets email replies at volume.
 - **governed-email-outreach / outbound-compliance-gate** — this skill writes the
   suppression rows those skills read before sending, closing the opt-out loop.
 
-## Reference implementation (ronininc — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - `worker/autopilot.ts`
-  - **L113–121** `classifyIntent(text)` — the whole classifier. Order matters:
+  - `classifyIntent(text)` — the whole classifier. Order matters:
     empty → `unknown`; **auto/bounce first** (out-of-office, auto-reply, mailer-
     daemon, undeliverable); then **opt-out** (unsubscribe, not interested, remove
     me, stop emailing, "we're all set", "already have"); then **interested**
     (interested, let's talk/meet, call me, book, schedule, pricing/quote, "how
     much", "send info", bare "yes"); then `?` → `question`; else `unknown`.
-  - **L381–405** `triageReplies(env)` — the router: selects `WHERE autopilot_state IS NULL LIMIT 25`, **decrypts** subject+snippet (`decField`), classifies, then:
+  - `triageReplies(env)` — the router: selects `WHERE autopilot_state IS NULL LIMIT 25`, **decrypts** subject+snippet (`decField`), classifies, then:
     - maps intent → state: `not_interested → 'handled'`, `auto → 'skipped'`, else `'pending'`;
     - writes `intent`, `autopilot_state`, `handled_at`;
     - on `not_interested`: `INSERT OR IGNORE` into `outreach_suppressions` (reason `reply-optout`) **and** `UPDATE campaign_recipients SET status='suppressed'` for still-live sends to that address, in a `DB.batch`;
     - logs a heartbeat action either way (`suppressed` or `intent_<label>`).
-- `migrations/0020_autopilot.sql` **L45–48** — the `campaign_replies` ALTERs the router writes: `intent`, `autopilot_state` (`pending|handled|skipped`), `handled_at`.
+- `migrations/0020_autopilot.sql` — the `campaign_replies` ALTERs the router writes: `intent`, `autopilot_state` (`pending|handled|skipped`), `handled_at`.
 
 ## How to reapply it
 **1. Schema.** On your inbound-reply table add `intent TEXT`, `autopilot_state TEXT` (`pending|handled|skipped`), `handled_at INTEGER`. You also need a `suppressions(email, reason, created_at)` table (from your outreach skill) and a recipients table with a `status` you can flip to `suppressed`.

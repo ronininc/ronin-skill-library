@@ -34,30 +34,32 @@ signals piled up.
 - **Fed by `az-cash-buyer-finder`:** that builds the verified reference intel (named principals, org domains,
   socials, magnitude). This skill only *matches against* it — it does not source or rank the roster.
 
-## Reference implementation — exact source
-`~/Projects/ronin-jv-lead-engine/src/score.js`:
-- **Normalization:** `norm(s)` — `score.js:4-6` (lowercase, strip punctuation, collapse spaces).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`src/score.js`:
+- **Normalization:** `norm(s)` — `score.js` (lowercase, strip punctuation, collapse spaces).
 - **Suffix-tolerant person match:** `SUFFIX` set + `core(nrm)` + `nameMatch(leadName, principalNorm)` —
-  `score.js:14-23`. Requires first+last on both sides; matches on FIRST and LAST token only, ignoring middle
+  `score.js`. Requires first+last on both sides; matches on FIRST and LAST token only, ignoring middle
   names and Jr/Sr/II/III. This is the high-precision human signal.
-- **Domain signals:** `domainOf(url)` / `emailDomain(email)` — `score.js:26-35` (strip scheme/www, take host);
-  `FREEMAIL` blocklist — `score.js:37-38` so a gmail address never counts as an org-domain match.
-- **Whole-word brand token:** `wholeWord(hay, needle)` — `score.js:9-12` (regex word-boundary), used only for
+- **Domain signals:** `domainOf(url)` / `emailDomain(email)` — `score.js` (strip scheme/www, take host);
+  `FREEMAIL` blocklist — `score.js` so a gmail address never counts as an org-domain match.
+- **Whole-word brand token:** `wholeWord(hay, needle)` — `score.js` (regex word-boundary), used only for
   the WEAK company-mention signal.
-- **The tiering (the precision gate):** `scoreLead(lead, ref)` — `score.js:45-108`. Signal 1 (STRONG) principal
+- **The tiering (the precision gate):** `scoreLead(lead, ref)` — `score.js`. Signal 1 (STRONG) principal
   name; Signal 2 (STRONG) email-domain == a reference entity's website domain; Signal 3 (WEAK) distinctive
   non-generic brand token. `strong.length` decides whale/likely; a weak-only match is capped at
-  `possible-match` and `isWhale` stays false (`score.js:98-108`). Matches are ranked strong-first then by
-  magnitude (`score.js:92`).
-- **Generic-word exclusion:** `GENERIC` set + `isGenericWord` — `score.js:111-113` (fund/llc/capital/group/…)
+  `possible-match` and `isWhale` stays false (`score.js`). Matches are ranked strong-first then by
+  magnitude (`score.js`).
+- **Generic-word exclusion:** `GENERIC` set + `isGenericWord` — `score.js` (fund/llc/capital/group/…)
   so "Capital Partners" can't match everyone.
-- **Reference tables:** `schema.sql:2-11` — a `sponsors` (org: brand PK, website, socials, verification,
-  magnitude) and a `principals` (name, name_norm, brand) table, loaded from D1 via `loadRef` (`index.js:17-23`).
+- **Reference tables:** `schema.sql` — a `sponsors` (org: brand PK, website, socials, verification,
+  magnitude) and a `principals` (name, name_norm, brand) table, loaded from D1 via `loadRef` (`index.js`).
 
 ## How to reapply
 - **Two reference tables:** one for organizations (unique brand/name key, a verified `website`, a
   `verification` status, a numeric magnitude, optional socials/citation) and one for named people
-  (`name`, `name_norm`, foreign key to the org). Index the normalized name (`schema.sql:11`).
+  (`name`, `name_norm`, foreign key to the org). Index the normalized name (`schema.sql`).
 - **Match order = precision order:** try the strong signals first (exact suffix-tolerant name; domain equality
   against a non-freemail email domain), THEN the weak signal (whole-word non-generic brand token). Track per
   match whether ANY strong signal fired.
@@ -67,13 +69,13 @@ signals piled up.
 
 ## Gotchas (from the code)
 - **A false top-tier is the failure you refuse to ship.** Never let a stack of weak signals promote to the top
-  tier — the tier is a function of the STRONGEST signal, not the count (`score.js:98-108`).
+  tier — the tier is a function of the STRONGEST signal, not the count (`score.js`).
 - **Freemail is not an org signal.** Always exclude generic mail hosts before treating an email domain as an
-  identity signal (`score.js:61`, `FREEMAIL` `score.js:37`).
+  identity signal (`score.js`, `FREEMAIL` `score.js`).
 - **Generic words match everyone.** Exclude business stopwords from the token signal or "Group"/"Capital" will
-  match the whole roster (`score.js:71`, `GENERIC` `score.js:111`).
+  match the whole roster (`score.js`, `GENERIC` `score.js`).
 - **Names need first AND last on both sides.** A single-token name is not a confident match — require ≥2 core
-  tokens (`score.js:21`), and match only first+last so middle names / suffixes don't cause misses.
+  tokens (`score.js`), and match only first+last so middle names / suffixes don't cause misses.
 - **Patterns only.** The reference dataset must hold verified, cited fields — never fabricate a domain, phone,
   or magnitude to force a match. (Do not carry any real roster contents into a build; source them per
   `az-cash-buyer-finder`.)

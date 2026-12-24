@@ -43,36 +43,38 @@ handoff to be one governed flow instead of scattered manual steps.
 - **fail-closed-onboarding-gate** — if go-live must wait on KYC/vetting, gate `activateOnboarding` behind
   that state machine rather than firing it straight off payment.
 
-## Reference implementation (ronininc — open and confirm before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Catalog pointer: `CRM_SKILLS_CATALOG.md` → "services-delivery-lifecycle".
 All in **`worker/business-apps.ts`**:
 - `settings(env)` — reads the singleton `business_settings` row (deposit %, retainer default, review
-  URL, wire fields). **Throws if the row is missing** — the migration must seed it. L24–28.
+  URL, wire fields). **Throws if the row is missing** — the migration must seed it..
 - `businessSummary(env)` — one-shot rollup across contacts/replies/meetings/proposals/projects/
-  retainers/referrals/booked-value/pending-wires. L30–55.
+  retainers/referrals/booked-value/pending-wires..
 - `saveProposal(req, env, me)` — draft a proposal; `deposit_cents = round(amount * deposit_percent/100)`
   with `deposit_percent` defaulting to `settings.default_deposit_percent`; **scope encrypted** via
-  `encField`; writes a `proposal` activity. L152–177.
-- **`activateOnboarding(env, proposalId, actor)` — the idempotent on-payment hook. L179–221.** Returns
+  `encField`; writes a `proposal` activity..
+- **`activateOnboarding(env, proposalId, actor)` — the idempotent on-payment hook..** Returns
   the existing project id if one already exists for the proposal (idempotency); else creates the project
   (`status='onboarding'`), best-effort-creates the Drive folder, and in ONE `env.DB.batch` inserts the
   project, flips `proposals→'paid'` + `contacts→'customer'`, and logs a `payment` activity; then seeds 5
-  default `project_tasks`. Note the task list is defined inline (L216).
+  default `project_tasks`. Note the task list is defined inline.
 - `listProjects` / `updateProject` / `updateProjectTask` — the board; **`updateProject` on
   `status='completed'` does `INSERT OR IGNORE` a `retainers` row (`'proposed'`) and a `referrals` row
-  (`'due'`, carrying `settings.review_url`).** L295–341.
+  (`'due'`, carrying `settings.review_url`).**.
 - `listRetainers`/`updateRetainer`, `listReferrals`/`updateReferral` — the recurring-revenue + referral
-  lanes with their status enums. L343–379.
-- (`saveMeeting`/`bookMeeting` L70–135 create a Google Calendar + Meet event — that's the booking side;
+  lanes with their status enums..
+- (`saveMeeting`/`bookMeeting` create a Google Calendar + Meet event — that's the booking side;
   the self-schedule engine is its own skill.)
 - **`migrations/0012_business_apps.sql`** — `business_settings` (seeded `'default'` row),
   `meetings`, `proposals`, `projects` (**`proposal_id` UNIQUE** — the idempotency backbone),
   `project_tasks`, `retainers` (**`project_id` UNIQUE**), `referrals` (**`project_id` UNIQUE**),
   `reactivation_queue`.
-- **Routing:** `worker/admin.ts` **L350–370** — the `business/*` routes (proposals, projects,
+- **Routing:** `worker/admin.ts` — the `business/*` routes (proposals, projects,
   project/task, retainers, referrals, settings), gated behind `crm` in `SUB_SECTION` (`business` →
-  `crm`, `auth.ts` L177).
-- **UI:** `public/admin/admin.js` **L457–545** — `loadProposals`/`proposalCard`,
+  `crm`, `auth.ts`).
+- **UI:** `public/admin/admin.js` — `loadProposals`/`proposalCard`,
   `loadProjects` (kanban + task chips), `loadRetainers`, `loadReferrals`.
 
 ## How to reapply it
@@ -93,7 +95,7 @@ All in **`worker/business-apps.ts`**:
    (retainer: proposed|active|paused|cancelled; referral: due|requested|replied|converted|dismissed).
 6. **Routes + gate.** Register the `business/*` routes behind your CRM section's clearance. **No cron is
    needed** — the whole lifecycle is event-driven (payment fires onboarding; a status change fires the
-   completion loop). (The only cron in this file, `runBusinessAutomations` at index.ts:189, drives the
+   completion loop). (The only cron in this file, `runBusinessAutomations` at index.ts, drives the
    separate dormant-reactivation feature, not delivery.)
 7. **UI.** Copy the four `load*` renderers: proposal cards with the "prepare wire / open payments"
    affordance, the project kanban with clickable task chips, and the retainer/referral status selects.

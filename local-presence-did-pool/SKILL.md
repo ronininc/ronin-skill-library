@@ -24,18 +24,20 @@ spam flag, and (c) reacts to spam-label feedback by pulling burned numbers autom
 - **Composes with**: `pluggable-voice-carrier` (`pickDid` output becomes `placeCall({fromPool})`),
   `predictive-dialer-pacing` (reputation protects the answer rate the pacer trusts), `append-only-audit-log`.
 
-## Reference implementation (exact source)
-- Whole module: `/Users/robbiebrown/Projects/case-plug/src/did-pool.js` (78 lines).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Whole module: `src/did-pool.js`.
   - `pickDid(state)` — GOOD + state-local, **least-recently-used first**, falls back to any GOOD, else null;
-    stamps `last_used_at` on the chosen number: `did-pool.js:19-30`.
-  - `addDids` (derives area_code from the number, INSERT OR IGNORE): `:32-46`.
-  - `markHealth` (good|flagged|spam|retired): `:48-54`.
-  - `ingestReputation(signals, threshold)` — score → health flip + rotate out: `:56-69`.
-  - `listDids` (with per-health counts): `:71-78`.
-- Consumed in the dial path (campaign pool first, else `pickDid` for the lead's state): `src/calls.js:82-86`;
-  management endpoints `GET/POST /call/dids`, `/call/dids/health`, `/call/dids/reputation`: `src/calls.js:191-206`.
+    stamps `last_used_at` on the chosen number: `did-pool.js`.
+  - `addDids` (derives area_code from the number, INSERT OR IGNORE).
+  - `markHealth` (good|flagged|spam|retired).
+  - `ingestReputation(signals, threshold)` — score → health flip + rotate out.
+  - `listDids` (with per-health counts).
+- Consumed in the dial path (campaign pool first, else `pickDid` for the lead's state): `src/calls.js`;
+  management endpoints `GET/POST /call/dids`, `/call/dids/health`, `/call/dids/reputation`: `src/calls.js`.
 - Schema: `did_pool(did PK, state, health CHECK IN ('good','flagged','spam','retired'), area_code,
-  last_used_at, spam_score, carrier)` + index `(state, health, last_used_at)`: `schema.sql:254-258`.
+  last_used_at, spam_score, carrier)` + index `(state, health, last_used_at)`: `schema.sql`.
 
 ## How to reapply
 1. **Schema**: `did_pool` as above; the composite index on `(state, health, last_used_at)` is what makes the
@@ -56,7 +58,7 @@ spam flag, and (c) reacts to spam-label feedback by pulling burned numbers autom
   default caller ID. The whole module is dormant-safe on zero rows.
 - **The reputation feed is optional and config-driven** — `ingestReputation` is wired to an endpoint but no
   provider is called until you POST signals to it (or a provider posts them). State that it's inactive until fed.
-- **Derive `area_code` from the number when not supplied** (`did-pool.js:38`) so state/area-code presence works
+- **Derive `area_code` from the number when not supplied** (`did-pool.js`) so state/area-code presence works
   even for bare DID strings.
 - **Threshold has a mid-band**: `>= threshold` → spam (pulled), `>= threshold/2` → flagged (deprioritized, still
   eligible? no — only `good` is picked), so a flagged number is effectively benched until it recovers or retires.

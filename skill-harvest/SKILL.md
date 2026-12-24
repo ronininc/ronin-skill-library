@@ -34,19 +34,16 @@ across the whole portfolio. It never duplicates what's already in the library.
 5. **Verify on disk + regenerate the index + the machine catalog** — never trust an agent's word: confirm
    each SKILL.md exists with real content (`wc -c`), then slot the new skills into the composition index
    recipes. Then regenerate the machine-readable catalog: `node ~/.claude/skills/skill-harvest/build-catalog.mjs`
-   → rewrites `skill-catalog.json` (the ONE artifact Solomon's build brain and the CRM's D1 seed both read;
-   see `SKILLS_DISTRIBUTION_PLAN.md` in TSS). Read its summary: the skill count must match the index, and
+   → rewrites `skill-catalog.json` (the ONE artifact that build tools and the CRM both read). Read its summary: the skill count must match the index, and
    **`orphanReferences` must be empty** — a non-empty list means the index names a skill with no SKILL.md
    (author it, or fix the index reference) before you commit.
-6. **Back up to the private GitHub repo** — the harvest isn't finished until the library is pushed. FIRST
-   re-run a secret/PII scan over the new/changed SKILL.md files (grep for `sk-`/`sk-ant`, `AKIA`, `ghp_`,
-   `-----BEGIN`, `xoxb-`, `AIza`, known client phones/emails, long hardcoded hex/base64) — pushing
-   distributes the content even to a PRIVATE repo, so never push unscanned. Then, in `~/.claude/skills`:
-   `git add -A && git commit -m "<what this harvest added>" && git push` (this stages the regenerated
-   `skill-catalog.json` + `CRM_COMPOSITION_INDEX.md` alongside the new SKILL.md files) — the remote `origin` is
-   **github.com/ronininc/ronin-skill-library (PRIVATE)**. Prefix with `SOLOMON_GO=1` if the egress guard
-   blocks the push. NO Claude/AI attribution in the commit message (house no-signature rule). The remote
-   MUST stay private — never add or push to a public remote; client-derived patterns live here.
+6. **Make it agnostic, then publish.** This library is public, so anything pushed is published for good, history
+   included. Before every push, check the new and changed files for: client, merchant and staff names; private repo
+   names and local paths; file line numbers, commit hashes and issue numbers from private code; open security problems;
+   phones and emails; and secrets (`sk-`, `AKIA`, `ghp_`, `-----BEGIN`, `xoxb-`, `AIza`, long hex/base64). Describe the
+   pattern, never the client it came from. Then commit the skills with the regenerated `skill-catalog.json` and
+   `CRM_COMPOSITION_INDEX.md`, and open a pull request. NO Claude/AI attribution in the commit message (house
+   no-signature rule). Anything that cannot be made agnostic does not go in this library.
 
 ## How to run it (workflow template)
 Fan out with the Workflow tool: **one agent per NOVEL repo** (deep-strip + author + verify), **one triage
@@ -75,7 +72,7 @@ description: >- <what it does + explicit "Use WHENEVER…" triggers + which exis
 - **Diff before you author** — snapshot the library first; a name that already exists is a signal you're about to duplicate, not extend.
 - **Verify on disk** — the harvest isn't done until every claimed SKILL.md is confirmed present with content.
 - **Flag disconnected code** — if a capability ships unwired in the source, the skill must say so and include the bindings it needs.
-- **Respect the boundary** — personal repos (games) and the private Solomon/TSS system are NOT auto-harvested into the business/client-CRM inventory; surface them and let the operator decide, never dump them in.
+- **Respect the boundary** — personal repos (games) and the operator's private system are NOT auto-harvested into the business/client-CRM inventory; surface them and let the operator decide, never dump them in.
 - **Instances contribute nothing** — a repo built FROM the skills yields no new skills; confirm-and-skip.
 
 ## When to fire

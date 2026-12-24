@@ -34,49 +34,51 @@ with live status — a sales pipeline, a content/asset factory, an onboarding/pr
 with `daemon-fleet-switchboard` (the belt's tick can be one daemon), `pipeline-autopilot` /
 `graduated-autonomy-tiers` (autonomy dials), and `confirmed-inputs-decision-gate` (gate a computed number).
 
-## Reference implementation (exact)
-- Belt/stage/gear/role registry (definitions in code, typed): `worker/station/belts.ts:9` (gear),
-  `:47` (ROLES recruitment templates), `:62` (the `BELTS` array), `:231` (`beltById`/`stageIndex`).
-- The engine loop: `worker/station/engine.ts:54` `advance()` — walks stages, stops at gate/wait/block/terminal.
-- The exact-bytes gate math: `worker/station/store.ts:92` `gateHash()` (sha256 of `{item, to, latest artifact shas}`);
-  the gate branch `worker/station/engine.ts:70`; approval binding `worker/station/engine.ts:179` (reject if
-  `input.hash !== current || item.gate_hash !== current`); an edit voids approval `worker/station/engine.ts:174`.
-- Standing OK (inbound-only, operator-armed, daily-capped): `worker/station/engine.ts:79` + the daily counter
-  `worker/station/engine.ts:46` (`standingUsedToday`); `standingAllowed` per belt `worker/station/belts.ts:95,106`.
-- Desk/gear resolution + default seeding: `worker/station/store.ts:125` `deskFor()` (first hired desk holding
-  ALL needed gear, else first hired so the block can name the missing gear), `:107` `ensureDefaultDesks()`.
-- Runs + artifacts + item state: `worker/station/store.ts:133` `startRun`/`:142` `finishRun`,
-  `:76` `saveArtifact`, item states `worker/station/store.ts:12`, `TERMINAL` `:43`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Belt/stage/gear/role registry (definitions in code, typed): `worker/station/belts.ts` (gear),
+ (ROLES recruitment templates), (the `BELTS` array), (`beltById`/`stageIndex`).
+- The engine loop: `worker/station/engine.ts` `advance()` — walks stages, stops at gate/wait/block/terminal.
+- The exact-bytes gate math: `worker/station/store.ts` `gateHash()` (sha256 of `{item, to, latest artifact shas}`);
+  the gate branch `worker/station/engine.ts`; approval binding `worker/station/engine.ts` (reject if
+  `input.hash !== current || item.gate_hash !== current`); an edit voids approval `worker/station/engine.ts`.
+- Standing OK (inbound-only, operator-armed, daily-capped): `worker/station/engine.ts` + the daily counter
+  `worker/station/engine.ts` (`standingUsedToday`); `standingAllowed` per belt `worker/station/belts.ts`.
+- Desk/gear resolution + default seeding: `worker/station/store.ts` `deskFor()` (first hired desk holding
+  ALL needed gear, else first hired so the block can name the missing gear), `ensureDefaultDesks()`.
+- Runs + artifacts + item state: `worker/station/store.ts` `startRun`/ `finishRun`,
+ `saveArtifact`, item states `worker/station/store.ts`, `TERMINAL`.
 - Advisory pre-screen on each review card (does the draft overclaim vs the facts?):
-  `worker/station/prescreen.ts:36` `ruleFlags()` (pure grounding check — unbacked amounts/percents/ratings/
-  counts/phones/links/promises/website claims), `:65` `prescreenGate()` (one per `(item, gate_hash)`, NEVER
-  approves/blocks/edits), called from the gate at `worker/station/engine.ts:88`.
-- Event hub (hibernating WebSocket DO): `worker/station/hub.ts:29` `publish()` (never throws; backs off when
-  nobody is watching), `worker/station/hub-do.ts:10` `StationHub` (the only file importing `cloudflare:workers`).
-- Wiring: route `worker/admin.ts:444` (`station` is owner-only, deliberately absent from `SUB_SECTION`);
-  DO + Workflow exported `worker/index.ts:87,88`; migration `migrations/0150_ronin_station.sql`.
-- MCP surface (external brain): `worker/station/mcp.ts:29` `registerStationTools` — read belts/results,
+  `worker/station/prescreen.ts` `ruleFlags()` (pure grounding check — unbacked amounts/percents/ratings/
+  counts/phones/links/promises/website claims), `prescreenGate()` (one per `(item, gate_hash)`, NEVER
+  approves/blocks/edits), called from the gate at `worker/station/engine.ts`.
+- Event hub (hibernating WebSocket DO): `worker/station/hub.ts` `publish()` (never throws; backs off when
+  nobody is watching), `worker/station/hub-do.ts` `StationHub` (the only file importing `cloudflare:workers`).
+- Wiring: route `worker/admin.ts` (`station` is owner-only, deliberately absent from `SUB_SECTION`);
+  DO + Workflow exported `worker/index.ts`; migration `migrations/0150_station.sql`.
+- MCP surface (external brain): `worker/station/mcp.ts` `registerStationTools` — read belts/results,
   propose a run, start after go-ahead, relay an exact-hash approval.
 
 ## How to reapply
 1. **Define belts in code, keep state in D1.** `StageDef {key,label,role,gear[],gate?,operatorOnly?,implemented}`
-   and `BeltDef {id,stages[],standingAllowed,needs[],hardLines[],status}` (`belts.ts:13,24`). Runtime rows:
+   and `BeltDef {id,stages[],standingAllowed,needs[],hardLines[],status}` (`belts.ts`). Runtime rows:
    `station_items`, `station_desks`, `station_runs`, `station_reviews`, `station_belt_settings`,
    `station_artifacts` (migration 0150). `status: 'live' | 'partial' | 'needs_connector'` tells the truth —
    an unbuilt stage sets `implemented:false` and `advance()` blocks with the belt's `needs`.
 2. **Write stage handlers, register per belt.** A `StageHandler` returns `{kind:'next'|'wait'|'blocked'|'done'}`
-   (`engine.ts:25`); `HANDLERS[beltId][stageKey]` dispatches (`engine.ts:32`). `advance()` saves any artifact,
-   finishes the run, patches the item to the next stage, and loops (bounded to 14 steps, `engine.ts:57`).
+   (`engine.ts`); `HANDLERS[beltId][stageKey]` dispatches (`engine.ts`). `advance()` saves any artifact,
+   finishes the run, patches the item to the next stage, and loops (bounded to 14 steps, `engine.ts`).
 3. **THE INVARIANT — the gate binds the exact bytes.** A gate computes `gateHash(item)` over the recipient and
    the sha256 of the latest artifact of each kind. Approval is accepted only if the submitted hash equals the
    current hash equals `item.gate_hash`. Any edit (a `revise`) re-saves the artifact, recomputes the hash, and
    NULLs `approved_hash/by/at` — "the work changed since you read it; re-read and approve its hash"
-   (`engine.ts:179`). The only non-interactive bypass is a standing OK: inbound item + `standingAllowed` belt +
+   (`engine.ts`). The only non-interactive bypass is a standing OK: inbound item + `standingAllowed` belt +
    operator-armed + under `standing_daily_cap` that day; it writes a `'standing'` review receipt bound to the
    same hash. Never an agent, never auto.
 4. **Each stage needs a hired desk holding its gear.** No desk → block ("hire a <role> in the Recruitment Bay");
    wrong gear → block naming the missing gear. Gear is a ceiling the stage still has to match exactly
-   (`store.ts:125`). This is how a capability (send mail, read payments, build pages) is granted per-stage.
+   (`store.ts`). This is how a capability (send mail, read payments, build pages) is granted per-stage.
 5. **Publish an event around every mutation and run** (`hub.publish`), authenticate the WebSocket upgrade in the
    Worker before forwarding to the DO, and keep the DO in its own file so publish-only modules stay bundle-safe.
 
@@ -84,13 +86,13 @@ with `daemon-fleet-switchboard` (the belt's tick can be one daemon), `pipeline-a
 - **Bundle hygiene is load-bearing.** The DO (`hub-do.ts`) and the pack Workflow (`pack-maker.ts`) are the only
   files importing `cloudflare:workers`; `hub.ts`/`engine.ts` hooks are split out so modules that merely publish
   (outreach, commerce) don't drag the whole belt graph + the workers runtime into their bundles
-  (`engine.ts:204`, `hub.ts:7`). Keep that seam or Node-side proofs and the Stripe/commerce bundles break.
+  (`engine.ts`, `hub.ts`). Keep that seam or Node-side proofs and the Stripe/commerce bundles break.
 - **`advance()` re-reads the item every iteration** and re-checks the kill switch and gear each loop, so a belt
-  paused or a desk retired mid-run stops cleanly (`engine.ts:57-64`). The 14-step guard prevents a runaway.
-- **A failed handler fails the item with the message** and finishes the run `failed` (`engine.ts:107`); a `wait`
+  paused or a desk retired mid-run stops cleanly (`engine.ts`). The 14-step guard prevents a runaway.
+- **A failed handler fails the item with the message** and finishes the run `failed` (`engine.ts`); a `wait`
   (e.g. waiting on payment) parks without advancing; a `blocked` writes a human-readable reason.
 - **The pre-screen is advisory only** — it must never gate. It is wrapped so it can't throw, is idempotent per
-  `(item, gate_hash)`, and only annotates the review card (`prescreen.ts:65`). The gate stays the operator's hash.
+  `(item, gate_hash)`, and only annotates the review card (`prescreen.ts`). The gate stays the operator's hash.
 - **Validated** by an E2E proof that drives a belt stage-by-stage (commit "E2E proof: CRM-factory belt end to
   end (32/32)", and "lead-gen → outreach 15/15"). Reuse `d1-proof-harness` to assert each stop state.
 - Do not confuse this with `graduated-autonomy-tiers` (a per-stage off/draft/auto dial): the gate here is the

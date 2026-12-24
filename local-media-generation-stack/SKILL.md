@@ -56,7 +56,7 @@ Conditional: `Lightricks/LTX-2.3` (native audio) is under the LTX-2 Community Li
 | Qwen-Image-2.1 / 2.1-Turbo (and every repack) | Qwen Research License, §2(b): no commercial use |
 | FLUX.2-klein-**9B**, FLUX.2-dev, FLUX.1-dev | Non-commercial |
 | HunyuanVideo-1.5 | Tencent community licence: MAU and territory terms |
-| SD 1.5 | OpenRAIL-M; excluded by Ronin policy |
+| SD 1.5 | OpenRAIL-M; excluded by the operator policy |
 
 **Re-verify every time.** These lists drift. Newer releases in the same family often carry a *more* restrictive licence than older ones (Qwen-Image Apache → Qwen-Image-2.1 research-only). One API call answers it:
 
@@ -66,20 +66,22 @@ curl -s https://huggingface.co/api/models/<org>/<repo> | python3 -c 'import sys,
 
 `other` means read the linked LICENSE. A quant or repack inherits the licence of its **base_model**, whatever its own card says.
 
-## Reference implementation (Kingmaker / Solomon: read, don't copy the moat)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-- **Licence gate:** `Kingmaker/solomon/server/src/runtime/media-weights-licence-gate.ts`
+
+- **Licence gate:** `server/src/runtime/media-weights-licence-gate.ts`
   - An ordered regex registry; first match wins. Put derivative and variant rules *before* the family rule.
   - Unknown is refused.
   - Policy exclusions are kept separate from the licence verdict.
-- **Hash-pinned manifest:** `Kingmaker/solomon/server/src/runtime/media-weights-manifest.ts`
+- **Hash-pinned manifest:** `server/src/runtime/media-weights-manifest.ts`
   - Entries are `{id, source, licence, sha256, bytes, filenames}`; the seed is `PENDING_PIN`.
   - The operator pins by hashing the exact reviewed file.
   - The gate order is manifest → pin → streamed sha256 → licence, so the verdict is about *these bytes*, not a filename.
-- **sd.cpp lane:** `Kingmaker/solomon/server/src/runtime/open-gen/flux-sdcpp-lane.ts`
+- **sd.cpp lane:** `server/src/runtime/open-gen/flux-sdcpp-lane.ts`
   - Every component file (diffusion, text encoder(s), VAE) is gated separately.
   - Spawned through the heavy-job admission door with a RAM estimate from the pinned sizes, so a set that can't fit is refused `CONFIG_HOLD` instead of swapping the box.
-- **Build order for the Mac + Spark rollout:** `Kingmaker/docs/BUILD-ORDER-local-media-gen.md`
+- **Build order for the Mac + Spark rollout:** `docs/BUILD-ORDER-local-media-gen.md`
 
 ## How to reapply on a client box
 
@@ -97,7 +99,7 @@ curl -s https://huggingface.co/api/models/<org>/<repo> | python3 -c 'import sys,
 
    Record each file's hash and size in the manifest. Set `HF_HUB_OFFLINE=1` afterwards.
 5. **Take sd.cpp / ComfyUI flags from the engine's own docs at the pinned commit.** For example, sd.cpp passes Qwen-family encoders as `--llm`, and turbo models need their exact steps / cfg / sigmas. Blog posts go stale.
-6. **Connect the machines over loopback.** ComfyUI has **no auth**: bind it to `127.0.0.1` on the NVIDIA box and reach it from the Mac through an SSH or Tailscale tunnel kept alive by a LaunchAgent. Never expose `:8188` on the LAN.
+6. **Connect the machines over loopback.** ComfyUI has **no auth**: bind it to `127.0.0.1` on the NVIDIA box and reach it from the Mac through an SSH or Tailscale tunnel kept alive by a LaunchAgent. Never expose on the LAN.
 7. **Supervise.** ComfyUI under `systemd Restart=always`; the tunnel under a LaunchAgent with `KeepAlive`. Add a disk-floor alarm and rotation for generated media.
 8. **Smoke test and record evidence.** One image per model and one short video, with measured times, memory back at baseline afterwards, and zero outbound calls.
 

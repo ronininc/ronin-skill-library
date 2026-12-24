@@ -31,27 +31,27 @@ investor/client portals, any "request access" flow.
 (see `email-provider-honest-degrade`) — with no provider it simply records a skip. Build cf-identity +
 cf-abuse-guard first.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
-- **Signup + approval handlers:** `worker/index.js` **L939–1011**
-  - `autoApprove(env)` — reads the `auto_approve` app-setting ('1'/'0') — L944–947
-  - `sendApprovedEmail(env, to, name)` — honest-degrade notify — L950–958
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Signup + approval handlers:** `worker/index.js`
+  - `autoApprove(env)` — reads the `auto_approve` app-setting ('1'/'0')
+  - `sendApprovedEmail(env, to, name)` — honest-degrade notify
   - `handleSignup(req, env, url)` — rate-limited; validates; refuses duplicate email; inserts role=lowest,
     `active = auto ? 1 : 0`, `approval_status = auto ? 'approved' : 'pending'`; auto ⇒ start a session, else
-    return `{ pending:true }` — L961–980
-  - `handleListApprovals(env)` — the admin queue (pending, lowest-role only) + current toggle — L982–985
+    return `{ pending:true }`
+  - `handleListApprovals(env)` — the admin queue (pending, lowest-role only) + current toggle
   - `handleApprovalDecide(req, env, me)` — approve ⇒ `approved`+`active=1`+email; reject ⇒ `rejected`+
-    `active=0`+`DELETE FROM sessions WHERE user_id=?` — L987–1002
-  - `handleAutoApprove(req, env, me, method)` — GET reads / POST sets the toggle in `app_settings` — L1004–1011
-- **The post-password pending gate:** `worker/index.js` **L307–310** — inside `handleLogin`, AFTER the
+    `active=0`+`DELETE FROM sessions WHERE user_id=?`
+  - `handleAutoApprove(req, env, me, method)` — GET reads / POST sets the toggle in `app_settings`
+- **The post-password pending gate:** `worker/index.js` — inside `handleLogin`, AFTER the
   password compare succeeds: `if (u.approval_status === 'pending') return {pending:true} 403;` then
   `if (!u.active) return 403;`. A wrong password on a pending account still returns the generic 401 above.
-- **Routes:** `worker/index.js` L3093 (`POST /api/auth/signup`, public), L3197–3199 (admin: list approvals,
+- **Routes:** `worker/index.js` (`POST /api/auth/signup`, public), (admin: list approvals,
   decide, auto-approve).
 - **Migration:** `worker/migrations/0016_signup_approval.sql` — `ALTER TABLE users ADD COLUMN
   approval_status TEXT NOT NULL DEFAULT 'approved'` (existing rows default approved) + an index.
-- **UI:** `portal/index.html` — signup toggle on the auth card + `POST /api/auth/signup` (L748–750, L799–818,
-  shows the pending message on `r.pending`); admin approvals panel with the auto-approve checkbox (L975+).
+- **UI:** `portal/index.html` — signup toggle on the auth card + `POST /api/auth/signup` (shows the pending message on `r.pending`); admin approvals panel with the auto-approve checkbox (+).
 - **Proof:** `worker/lib/_proof/signup-approval.test.mjs` — pending can't sign in (403), a WRONG password on a
   pending account is a generic 401 (anti-enumeration), admin approve → can sign in, reject → 403 not-active,
   duplicate → 409, short password → 400, auto-approve ON → immediate session. Run: `npm run proof:signup`.

@@ -37,31 +37,33 @@ card rail is absent or undesirable.
   onboarding; import and call it. (If you settle by card, that skill's onboarding is fired by your paid
   webhook instead — same hook, different trigger.)
 
-## Reference implementation (ronininc — open and confirm before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Catalog pointer: `CRM_SKILLS_CATALOG.md` → "wire-payment-collect-reconcile".
-All in **`worker/business-apps.ts`** (L223–293):
-- **`createWirePayment(req, env, me)` — L223–252.** Loads the proposal+contact; **dedupes** — if a
+All in **`worker/business-apps.ts`**:
+- **`createWirePayment(req, env, me)` —.** Loads the proposal+contact; **dedupes** — if a
   `status='pending'` wire already exists for the proposal it returns that one (`existing:true`) instead of
   making a second; picks `kind` from {deposit, balance, full} (default `deposit`); default amount =
   `amount_cents` for `full`, else `deposit_cents || amount_cents`; `due_at = now + wire_due_days*86400`
   (from settings); mints `reference = <PREFIX>-YYYYMMDD-<4 hex upper>`; in one `env.DB.batch` inserts the
   `pending` wire, flips `proposals→'sent'` **only `WHERE status='draft'`**, and logs a `wire-request`
   activity.
-- `listWirePayments(env)` — L254–265. Joins proposal+contact, orders pending→received→other; **returns
+- `listWirePayments(env)`. Joins proposal+contact, orders pending→received→other; **returns
   the decrypted `wire_instructions`** from settings so the UI can show/copy them.
-- **`receiveWirePayment(req, env, me)` — L267–285.** Refuses a `cancelled` record; sets
+- **`receiveWirePayment(req, env, me)` —.** Refuses a `cancelled` record; sets
   `status='received'`, `received_at = COALESCE(received_at, now)` (so a re-mark keeps the original time),
   stores `sender_reference` + encrypted `notes`; then calls `activateOnboarding(env, proposal_id, me.name)`
   and returns the `project_id`. Onboarding failure returns 500 with a message that the wire WAS recorded.
-- `cancelWirePayment(req, env)` — L287–293. `pending→'cancelled'` only.
-- Settings side: `saveBusinessSettings` (L456–472) clamps `wire_due_days` 1–90 and **`encField`s
+- `cancelWirePayment(req, env)`. `pending→'cancelled'` only.
+- Settings side: `saveBusinessSettings` clamps `wire_due_days` 1–90 and **`encField`s
   `wire_instructions`**; `getBusinessSettings` decrypts it for the form.
 - **`migrations/0013_wire_payments.sql`** — `ALTER business_settings ADD wire_instructions` +
   `wire_due_days`; `CREATE TABLE wire_payments` with `reference TEXT NOT NULL UNIQUE`,
   `amount_cents CHECK (>0)`, `status` deposit-tracking enum, three indexes.
-- **Routing:** `worker/admin.ts` **L355–358** — `GET business/payments`, `POST business/payment/wire`,
+- **Routing:** `worker/admin.ts` — `GET business/payments`, `POST business/payment/wire`,
   `POST business/payment/received`, `POST business/payment/cancel`; behind `crm` in `SUB_SECTION`.
-- **UI:** `public/admin/admin.js` **L561–616** — `loadPayments` (copy-wire-details, mark-received behind
+- **UI:** `public/admin/admin.js` — `loadPayments` (copy-wire-details, mark-received behind
   a "verified in your bank?" confirm, cancel) and the Settings form's wire-instructions textarea + due-days.
 
 ## How to reapply it

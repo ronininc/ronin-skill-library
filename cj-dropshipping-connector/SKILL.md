@@ -37,18 +37,18 @@ NOT decide whether to fulfill (that is `order-pnl-fund-gate-fulfillment`); it on
 purchase once told to.
 
 ## Reference (design source — no implementation exists yet; this captures the verified design + bindings)
-- `drop-shipping-store/BUILD_AND_GTM.md:27` — "**CJ open API** (CJ = the vetted agent) · $0 (pay per
+- `drop-shipping-store/BUILD_AND_GTM.md` — "**CJ open API** (CJ = the vetted agent) · $0 (pay per
   order) · QPS = 1 (queue/cache 24h token)" — the auth+rate discipline that defines this connector.
-- `drop-shipping-store/BUILD_AND_GTM.md:30` — "Auto-fulfill · **CJ create-order + webhooks** (tracking)
+- `drop-shipping-store/BUILD_AND_GTM.md` — "Auto-fulfill · **CJ create-order + webhooks** (tracking)
   · pay per order · QPS = 1" — the outbound order + tracking-webhook flow.
-- `drop-shipping-store/BUILD_AND_GTM.md:26` — "Margin · **computed**: retail − (CJ cost + shipping)" —
+- `drop-shipping-store/BUILD_AND_GTM.md` — "Margin · **computed**: retail − (CJ cost + shipping)" —
   landed-cost is item cost PLUS shipping, both from CJ.
-- `drop-shipping-store/BUILD_AND_GTM.md:29,38` — "Auto-publish → our CF Workers + D1 store (POST→INSERT
+- `drop-shipping-store/BUILD_AND_GTM.md` — "Auto-publish → our CF Workers + D1 store (POST→INSERT
   we own)" and "Fulfillment worker: on order → CJ create-order → webhook → tracking to customer".
-- `drop-shipping-store/FEASIBILITY.md:36-37` — the honest gate: "do NOT promise 'automatic
+- `drop-shipping-store/FEASIBILITY.md` — the honest gate: "do NOT promise 'automatic
   dropshipping' until a distributor/supplier account is approved and blind-ship is proven end-to-end
   … 'order → supplier **routing**' (auto-formatted PO), not 'the dropship part runs itself.'"
-- `drop-shipping-store/FEASIBILITY.md:29` — seller-of-record / blind-ship compliance (see Gotchas).
+- `drop-shipping-store/FEASIBILITY.md` — seller-of-record / blind-ship compliance (see Gotchas).
 
 CJ API docs: https://developers.cjdropshipping.com/en/api/start/
 
@@ -112,24 +112,24 @@ On the order row show supplier ref + tracking + `status`, and a manual "Retry su
 `governed-operator-console` — do not build a new console.
 
 ## Gotchas (from the source, real)
-- **QPS = 1 is a hard ceiling, not a suggestion** (`BUILD_AND_GTM.md:27,30`). Concurrency 1, one
+- **QPS = 1 is a hard ceiling, not a suggestion** (`BUILD_AND_GTM.md`). Concurrency 1, one
   queue. A burst of paid orders that each fire an immediate CJ call WILL get throttled — enqueue.
 - **Token is cached, not per-call.** Re-authing on every request is the classic CJ failure; cache
   and refresh early.
-- **Landed cost = item + shipping**, and shipping is destination-dependent (`BUILD_AND_GTM.md:26`).
+- **Landed cost = item + shipping**, and shipping is destination-dependent (`BUILD_AND_GTM.md`).
   Publishing off item cost alone under-prices and eats the margin the P&L thinks it has.
 - **Never front COGS.** This connector must only be invoked after the fund gate confirms
   `funded=1` — that rule lives in `order-pnl-fund-gate-fulfillment`, not here; do not add an "auto-buy
   on order created" shortcut.
 - **Idempotency on `supplier_order_ref`** — CJ webhooks and your own retries both redeliver; a
   create without the unique link row will double-purchase.
-- **Compliance honesty** (`FEASIBILITY.md:36-37,29`): market it as "order → supplier **routing**,"
+- **Compliance honesty** (`FEASIBILITY.md`): market it as "order → supplier **routing**,"
   not "it runs itself," until blind-ship is proven end-to-end. If you ever resell onto a marketplace
   that enforces **seller-of-record** (e.g. Amazon), only a distributor **blind-ship** (your branding
   on the slip, other branding removed, you own returns) complies — buying-from-a-retailer-to-ship is
   banned. The safe default in the source design is to **publish to your OWN store** and sidestep the
-  marketplace rule entirely (`BUILD_AND_GTM.md:32`).
-- **Off-network / private-label sourcing has no API** (`BUILD_AND_GTM.md:28`) — that is a human deal
+  marketplace rule entirely (`BUILD_AND_GTM.md`).
+- **Off-network / private-label sourcing has no API** (`BUILD_AND_GTM.md`) — that is a human deal
   (Alibaba). Do not model it as a connector; this skill is CJ only.
 - **CJ is one supplier, not the abstraction.** If a second supplier is added later, keep this as the
   `cj` adapter behind a thin `supplier` interface; don't overfit the P&L/fund-gate to CJ.

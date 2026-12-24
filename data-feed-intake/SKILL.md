@@ -25,29 +25,31 @@ classified for display, and left for a future ingestion runner to read deliberat
 in the same table as chunked base64. Use it as the "inbox" for integrations on an admin console
 when you want to accept sources of unknown shape without committing to a per-source connector yet.
 
-## Reference implementation (Wavelygth — lift from here)
-- **Backend** — `~/Projects/clients/wavelygth/worker/index.js` L2878-3053
-  - Constants L2887-2890: `FEED_KINDS = ['file','api','cli','webhook','text']`,
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Backend** — `worker/index.js`
+  - Constants: `FEED_KINDS = ['file','api','cli','webhook','text']`,
     `FEED_NAME_MAX = 200`, `FEED_ADAPTER_MAX = 200000` (200 KB of pasted text),
     `FEED_CHUNK_B64_MAX = 900000`.
-  - `classifyAdapter(text)` L2894-2902 — **heuristic label only**: `curl`/url+auth-header ⇒ `api`;
+  - `classifyAdapter(text)` — **heuristic label only**: `curl`/url+auth-header ⇒ `api`;
     `…/webhook|hook|callback` or the word webhook ⇒ `webhook`; bare `http(s)://…` ⇒ `api`;
     leading `npx|node|python|bash|sh|deno|bun|wrangler|psql|aws|gcloud|az` ⇒ `cli`; else `text`.
     Storage is verbatim either way — the badge never changes what is kept.
-  - `handleFeedCreate(req, env, me)` L2905-2920 — validates non-empty + under the adapter cap,
+  - `handleFeedCreate(req, env, me)` — validates non-empty + under the adapter cap,
     classifies when kind is unset/`file`, inserts a `feeds` row (`status='stored'`), audits.
-  - `handleFeedUpload` L2928-2968 (the chunked-uploader server half — see that skill), plus
-    `handleFeedList` L2971-2977 (metadata only, never bytes), `handleFeedGet` L2981-2986 (returns
-    the stored adapter text for a direct feed; `null` for a file), `handleFeedDownload` L2994-3022
-    (streams a file feed), `handleFeedDelete` L3025-3036 (batch chunks+row), `reapStaleFeeds`
-    L3041-3053 (cron cleanup of abandoned uploads).
-  - Routes L3250-3260; admin gate L3172.
-- **Schema** — `~/Projects/clients/wavelygth/worker/migrations/0004_feeds.sql`: `feeds`
+  - `handleFeedUpload` (the chunked-uploader server half — see that skill), plus
+    `handleFeedList` (metadata only, never bytes), `handleFeedGet` (returns
+    the stored adapter text for a direct feed; `null` for a file), `handleFeedDownload`
+    (streams a file feed), `handleFeedDelete` (batch chunks+row), `reapStaleFeeds`
+ (cron cleanup of abandoned uploads).
+  - Routes; admin gate.
+- **Schema** — `worker/migrations/0004_feeds.sql`: `feeds`
   (id, kind, name, **adapter** TEXT [direct feeds], content_type/size_bytes/chunk_count [file
   feeds], status, note, created_by, created_at, updated_at) + `feed_chunks`. Comment in the file:
   "Stored verbatim … We never execute it at capture time."
-- **Admin UI** — `~/Projects/clients/wavelygth/portal/index.html`: feed list/render L1981-2010,
-  the paste-an-adapter form `btnAddFeed` L2056+, and the dropzone/upload (chunked-uploader) above.
+- **Admin UI** — `portal/index.html`: feed list/render,
+  the paste-an-adapter form `btnAddFeed`+, and the dropzone/upload (chunked-uploader) above.
 
 ## How to reapply it
 1. **Migration:** copy `0004_feeds.sql` (both tables). It is additive and pins to a single DB /

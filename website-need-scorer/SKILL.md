@@ -12,7 +12,7 @@ description: >-
   win-rate-by-signal) and geo-directory-prospecting (which sources the businesses and does a lightweight
   inline need heuristic); this is the heavier evidence-based probe you run to rank a batch. Do NOT
   duplicate lead-qualifier's fit model. CRITICAL CAVEAT — like the rest of the discovery Phase 1-3
-  spine it ships COMPLETE but DISCONNECTED from cron/router (index.ts:183-185); the body includes the
+  spine it ships COMPLETE but DISCONNECTED from cron/router (index.ts); the body includes the
   KV/PageSpeed bindings, admin route and cron tick it needs. Never invent signals — every point added
   carries a stored reason string.
 ---
@@ -31,34 +31,36 @@ short list), `open-data-signal-discovery` (the other source lane feeding `busine
 different axis), `crm-build-standard` (stores the score/reason on the lead). This skill owns
 **site-condition scoring only**.
 
-## Reference implementation (ronininc)
-- `worker/discovery/need-probe.ts` (~251 lines) — confirmed read.
-- `worker/discovery/fingerprints.json` (16 lines) — the pattern lists (data, not code).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/discovery/need-probe.ts` — confirmed read.
+- `worker/discovery/fingerprints.json` — the pattern lists (data, not code).
 - Schema: `migrations/0010_need_probes.sql`.
 
 Key spans:
-- **Fetch + measure** `fetchSite()` L52-73: `redirect:'manual'` loop (≤4), 18s timeout, records
-  `finalUrl`, `status`, and `elapsedMs`. `limitedText()` L33-50 caps the body at 500 KB.
-- **Scoring** `computeProbe()` L115-168 — the whole rubric, each with a reason string:
+- **Fetch + measure** `fetchSite()`: `redirect:'manual'` loop (≤4), 18s timeout, records
+  `finalUrl`, `status`, and `elapsedMs`. `limitedText()` caps the body at 500 KB.
+- **Scoring** `computeProbe()` — the whole rubric, each with a reason string:
   no HTML/unreachable +55; not HTTPS +20; no `<meta viewport>` +15; homepage >4s +12; a known
   builder +12; a legacy/outdated footprint +18; no commerce AND no booking +18; no `<form>` +8;
   PageSpeed <0.5 +20 (or <0.75 +10); domain registered ≤1yr ago +8. Score = `min(100,points)/100`,
   reasons sliced to the top 4.
-- **Fingerprinting** `firstFingerprint()`/`hasAny()` L105-113 over `fingerprints.json`
+- **Fingerprinting** `firstFingerprint()`/`hasAny()` over `fingerprints.json`
   (`builders`, `outdated` [{name,patterns}], flat `commerce`/`booking` string lists).
-- **PageSpeed** `pageSpeed()` L89-103: Google PSI v5, mobile+performance; returns
+- **PageSpeed** `pageSpeed()`: Google PSI v5, mobile+performance; returns
   `{score:null,status:'not-configured'}` gracefully when `PAGESPEED_API_KEY` is unset — the probe
   still works without it, just without the perf signal.
-- **Domain age** `registrationYear()` L75-87: RDAP (`rdap.org/domain/<d>`), reads the `registration`
+- **Domain age** `registrationYear()`: RDAP (`rdap.org/domain/<d>`), reads the `registration`
   event year. Best-effort; null on failure.
-- **Caching** `probeBusinessNeed()` L170-188: KV `DOMAIN_PROBES` keyed `need:<tenant>:<domain>`, 7-day
+- **Caching** `probeBusinessNeed()`: KV `DOMAIN_PROBES` keyed `need:<tenant>:<domain>`, 7-day
   TTL, then copies `need_score`/`need_reason`/`need_probe_status` onto the `businesses` row so the
   outreach path reads D1, never re-probes.
-- **Workflow + cron entry** `NeedProbeWorkflow` L190-215, `runNeedProbeTick()` L226-240 (5 pending
-  businesses/tick), `triggerNeedProbe()` L242-250 (admin, ≤10 ids), `startWorkflow()` L217-224.
+- **Workflow + cron entry** `NeedProbeWorkflow`, `runNeedProbeTick()` (5 pending
+  businesses/tick), `triggerNeedProbe()` (admin, ≤10 ids), `startWorkflow()`.
 
 ⚠️ **DISCONNECTED in source.** Same Phase 1-3 spine as open-data/enrichment. `NEED_PROBE` (Workflow),
-`DOMAIN_PROBES` (KV) and `PAGESPEED_API_KEY` are typed in `Env` (`types.ts:69,76,67`) but the workflow
+`DOMAIN_PROBES` (KV) and `PAGESPEED_API_KEY` are typed in `Env` (`types.ts`) but the workflow
 is absent from `wrangler.jsonc`, no cron calls `runNeedProbeTick`, and no admin route reaches
 `triggerNeedProbe` (verified by grep). Wire it yourself (step 4).
 
@@ -93,7 +95,7 @@ is absent from `wrangler.jsonc`, no cron calls `runNeedProbeTick`, and no admin 
   "new domain" signal is a bonus, never a requirement.
 - **Cache key is by domain, not business.** Two `businesses` rows sharing a domain share a score — fine
   (it's the *site* being scored), but a franchise with many locations on one site all rank identically.
-- **SSRF guard is mandatory** (`safeWebsite()` L20-31 rejects localhost/`.local`/`.internal`/private
+- **SSRF guard is mandatory** (`safeWebsite()` rejects localhost/`.local`/`.internal`/private
   IP ranges/odd ports) — the URL comes from untrusted ingested data.
 - **Inert until wired** — same as the rest of the discovery spine; the reference repo never runs it in
   production.

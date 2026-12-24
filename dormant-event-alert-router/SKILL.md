@@ -29,18 +29,20 @@ honestly — no fake sends — and never breaks the request it's reporting on.
   outbound-to-contacts at scale; this is internal one-off alerts), and any write path that should notify
   (`lead-marketplace-auto-match`, a payment-failure handler, an application form).
 
-## Reference implementation (exact source)
-- Whole module: `/Users/robbiebrown/Projects/case-plug/src/notify.js` (146 lines).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Whole module: `src/notify.js`.
   - Config defaults (channel/provider/from/to/webhook_url/events) in a settings row, attach-and-activate:
-    `DEFAULT_NOTIFY` `notify.js:15-23`; `getNotifyConfig`/`putNotifyConfig` (validated, capped): `:26-46`.
+    `DEFAULT_NOTIFY` `notify.js`; `getNotifyConfig`/`putNotifyConfig` (validated, capped).
   - **`notify()` — never throws, logs every path** (disabled → event_off → no_recipients → send), returns `{ok,status}`:
-    `notify.js:122-139`.
-  - Pluggable transports, each fail-closed; `log` = dormant default that "succeeds without sending": `resolveTransport` `:74-116`.
-  - Per-event internal-alert templates (staff need the callback number): `render` `:57-71`.
-  - `recentNotifications` (read the proof): `:141-146`.
-- Config + log routes (Bearer-gated): `src/index.js:317-334` (`GET/PUT /notifications/config`, `GET /notifications/log`).
+    `notify.js`.
+  - Pluggable transports, each fail-closed; `log` = dormant default that "succeeds without sending": `resolveTransport`.
+  - Per-event internal-alert templates (staff need the callback number): `render`.
+  - `recentNotifications` (read the proof).
+- Config + log routes (Bearer-gated): `src/index.js` (`GET/PUT /notifications/config`, `GET /notifications/log`).
 - Schema: `notifications_log(event, status, channel, provider, detail)` + index `(event, created_at)`:
-  `schema.sql:262-266`; config stored in the shared `settings(key,value)` table `schema.sql:204-207`.
+  `schema.sql`; config stored in the shared `settings(key,value)` table `schema.sql`.
 
 ## How to reapply
 1. **Config, not code**: store `{enabled, channel:'email'|'webhook'|'none', provider, from, to:[], webhook_url,
@@ -57,7 +59,7 @@ honestly — no fake sends — and never breaks the request it's reporting on.
 5. **Template per event** for internal readers (include the phone/state/type so staff can act immediately).
 
 ## Gotchas (from the code)
-- **Logging must never break the request** — `logNote` itself is try/caught (`notify.js:48-55`), and `notify` is
+- **Logging must never break the request** — `logNote` itself is try/caught (`notify.js`), and `notify` is
   called best-effort from the write path; a broken alert can't fail an intake.
 - **Dormant ≠ silent.** The point of logging `no_recipients`/`disabled` is that you can PROVE the pipeline is
   wired before any address exists. A build that only logs on success can't be verified pre-launch.

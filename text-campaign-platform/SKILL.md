@@ -32,40 +32,42 @@ The heartbeat + claim-once pattern generalizes to ANY "the web app can't do X, s
 companion does it" problem (printing, desktop automation, native APIs) — the queue is generic;
 only the sender changes.
 
-## Reference implementation (Wavelygth — patterns only, no client data)
-`worker/index.js` L1121–1253; migration `worker/migrations/0021_text_campaigns.sql`;
-routes L3162–3195; proof `worker/lib/_proof/text-campaign.test.mjs`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-- **Constants** L1129–1130 — `TEXT_SYNC_TTL_MS = 120000` ("connected" if a heartbeat landed
+`worker/index.js`; migration `worker/migrations/0021_text_campaigns.sql`;
+routes; proof `worker/lib/_proof/text-campaign.test.mjs`.
+
+- **Constants** — `TEXT_SYNC_TTL_MS = 120000` ("connected" if a heartbeat landed
   in the last 2 min), `TEXT_BATCH = 50` (enqueued / served per pass).
-- **`textEnabled(env)`** L1132–1136 — activation gate (`env.TEXT_ENABLED='1'` OR a saved
+- **`textEnabled(env)`** — activation gate (`env.TEXT_ENABLED='1'` OR a saved
   `text_enabled` setting); the paid channel ships dark.
-- **`renderText(body, lead)`** L1137–1145 — fills `{{first_name}}`/`{{name}}`/`{{city}}`/
+- **`renderText(body, lead)`** — fills `{{first_name}}`/`{{name}}`/`{{city}}`/
   `{{company}}` and **always appends "Reply STOP to opt out."** unless the body already
   contains "stop" (TCPA on every message).
-- **`textConnected(env)`** L1146–1149 — reads `MAX(last_sync_at)` from `text_sync` and returns
+- **`textConnected(env)`** — reads `MAX(last_sync_at)` from `text_sync` and returns
   fresh-within-TTL. This is the heartbeat gate.
-- **`textEnqueue(env, campaign)`** L1152–1166 — the compliance-gated enqueue: loads the shared
+- **`textEnqueue(env, campaign)`** — the compliance-gated enqueue: loads the shared
   `dnc` set + already-queued lead ids, walks recent leads, and skips any that are short-number,
   on DNC, already queued, or fail `leadConsented` (from `outbound-compliance-gate`); inserts up
   to `TEXT_BATCH` rendered `text_queue` rows.
-- **`handleTextSync(req, env, me)`** L1206–1217 — the operator/companion heartbeat: upserts
+- **`handleTextSync(req, env, me)`** — the operator/companion heartbeat: upserts
   `text_sync` (per `device`), and if the channel is enabled, tops up the single `active`
   campaign's queue. "Sync begins the campaign."
-- **`handleTextNext(env)`** L1220–1226 — the sender polls; empty with a `reason`
+- **`handleTextNext(env)`** — the sender polls; empty with a `reason`
   (`not_enabled`/`disconnected`) unless enabled AND connected; serves `queued` rows and
   **claims each (`status='sending' WHERE id=? AND status='queued'`) so a second poll serves
   nothing** — the claim-once contract.
-- **`handleTextSent(req, env)`** L1228–1234 — the sender reports outcome → `sent`/`failed`.
-- **`handleTextInbound(req, env, url)`** L1237–1253 — PUBLIC, `?key=INBOUND_SECRET` gated:
+- **`handleTextSent(req, env)`** — the sender reports outcome → `sent`/`failed`.
+- **`handleTextInbound(req, env, url)`** — PUBLIC, `?key=INBOUND_SECRET` gated:
   a STOP-family reply does `INSERT OR IGNORE INTO dnc … 'sms_stop'` + skips that number's
   queued/sending rows; any other reply is matched to a lead (suffix-tolerant phone match) and
   lands in `text_replies`.
-- **Admin surface** L1168–1203 — `handleTextCampaignSave` (draft/active/paused),
+- **Admin surface** — `handleTextCampaignSave` (draft/active/paused),
   `handleTextCampaigns` (campaigns + queue counts + `connected`/`enabled` + unread replies),
   `handleTextResponses`/`handleTextResponseRead` (the inbox).
-- **Route guarding** L3162–3169 — `/api/text/sync|next|sent` require `requireOperator`;
-  campaign management + inbox (L3191–3195) require `requireAdmin`. The proof confirms an
+- **Route guarding** — `/api/text/sync|next|sent` require `requireOperator`;
+  campaign management + inbox require `requireAdmin`. The proof confirms an
   investor gets 403 on `/sync`.
 - **Schema** `0021_text_campaigns.sql` — `text_campaigns`, `text_queue` (status
   queued→sending→sent/failed/skipped, indexed by status+campaign and by phone), `text_replies`,

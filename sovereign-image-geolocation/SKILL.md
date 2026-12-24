@@ -34,36 +34,38 @@ projector` and `offline-osm-basemap-map` (which draw the resulting point), and `
 discovery` (a sibling source of placed leads). The local-vision half shares the sovereignty doctrine
 of `local-first-inference-ladder` and `local-media-transcription-pipeline`.
 
-## Reference implementation — exact source (lift the proven code)
-`~/ronin-osint/geospy-relay.py`:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`geospy-relay.py`:
 - **Cost-guard (keeps it free):** `assert_free()` refuses to run if the Ollama host isn't localhost
-  — `geospy-relay.py:41-44`.
+  — `geospy-relay.py`.
 - **The location-only prompt (the privacy invariant, in words):** `PROMPT` — "Look ONLY at the
-  background… Do NOT describe or identify any person" — `geospy-relay.py:32-38`.
+  background… Do NOT describe or identify any person" — `geospy-relay.py`.
 - **Local vision call + honest-miss handling:** `describe_location(img_bytes)` posts the image
   (base64) to the local model, and returns '' on "unknown"/"cannot"/"can't"/"no …" —
-  `geospy-relay.py:47-59`.
+  `geospy-relay.py`.
 - **Free geocoding, polite:** `geocode(place)` → OSM Nominatim, one result, identifying UA, honest
-  `None` on a miss — `geospy-relay.py:62-78`; the caller sleeps 1.1s after each geocode
-  (`geospy-relay.py:108`).
+  `None` on a miss — `geospy-relay.py`; the caller sleeps 1.1s after each geocode
+  (`geospy-relay.py`).
 - **Placed-lead push:** `post_lead(name, location, lat, lng, source)` — bearer POST to the CRM —
-  `geospy-relay.py:81-86`.
+  `geospy-relay.py`.
 - **Drop-folder pipeline + retry semantics:** `process(path)` — read → describe → geocode → post →
   move to done/; a transient model/post error LEAVES the file in the inbox to retry, a clean "no
-  location" moves it to done — `geospy-relay.py:89-122`; `_move_done()` `:125-130`; `scan_once()`
-  watches the inbox `:133-141`.
+  location" moves it to done — `geospy-relay.py`; `_move_done()`; `scan_once()`
+  watches the inbox.
 - **The lead's name = the place the model read** (first comma-segment, trimmed) —
-  `geospy-relay.py:114-115`.
+  `geospy-relay.py`.
 
 ## How to reapply — the wiring + THE INVARIANT
 1. **Inbox → done drop-folder:** watch a directory for known image extensions; after a terminal
    outcome move the file to `done/`; on a transient error leave it for the next pass
-   (`geospy-relay.py:133-141`,`101-102`,`119-121`). This makes the whole thing crash-safe and
+   (`geospy-relay.py`,`101-102`,`119-121`). This makes the whole thing crash-safe and
    re-runnable.
-2. **Local vision, temperature 0, location-only prompt** (`geospy-relay.py:50`,`32-38`). Swap the
+2. **Local vision, temperature 0, location-only prompt** (`geospy-relay.py`,`32-38`). Swap the
    model via env; keep the "surroundings only, never a person" wording verbatim.
 3. **Geocode free + polite** (Nominatim, 1 req/sec, identifying UA) and treat a non-geocoding place
-   as an honest miss, not a guess (`geospy-relay.py:62-78`,`108-112`).
+   as an honest miss, not a guess (`geospy-relay.py`,`108-112`).
 4. **Push a placed lead** `{name, location, lat, lng, source:"photo:<file>"}` to the operator's own
    endpoint (this is the residential-edge-relay push).
 
@@ -74,16 +76,16 @@ is dropped honestly, never invented.
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **The privacy line is the prompt.** If you loosen the wording to "describe the image," you've built
-  a person-tracker. Keep it location-only (`geospy-relay.py:32-38`); the cost-guard and the
+  a person-tracker. Keep it location-only (`geospy-relay.py`); the cost-guard and the
   no-person prompt are the two non-negotiables.
 - **Small vision models hallucinate places.** Temperature 0 and an "answer 'unknown' if unsure"
   escape hatch cut this; the miss-detector treats "cannot"/"unknown"/"no …" as no-location
-  (`geospy-relay.py:57`). Still a CANDIDATE pin — an operator confirms before acting.
+  (`geospy-relay.py`). Still a CANDIDATE pin — an operator confirms before acting.
 - **Nominatim will ban a hammer.** One request/second and an identifying UA are required
-  (`geospy-relay.py:66`,`108`); geocoding failures return `None`, not an exception.
+  (`geospy-relay.py`,`108`); geocoding failures return `None`, not an exception.
 - **Transient vs terminal matters.** A model timeout must leave the file to retry; a genuine "no
   place readable" must move it to done, or the inbox jams on one bad image
-  (`geospy-relay.py:100-105`,`119-121`).
+  (`geospy-relay.py`,`119-121`).
 - **HEIC/format support** depends on the local decoder; unusual formats may silently read as bytes
   the model can't use — validate a sample end-to-end with `--once`.
 - **It's host-bound + arm-gated** like every residential relay: the CRM endpoint must exist and

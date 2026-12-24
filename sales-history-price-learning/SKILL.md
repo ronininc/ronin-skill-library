@@ -25,28 +25,30 @@ for, proposes a number, and stops. It exists to give staff a data-backed discoun
 ever letting software silently move a price or reach into the POS. Reach for it when "suggest prices"
 or "learn our pricing" comes up on a build where the POS is the price authority.
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/pricing_learn.js`:
-- `median(nums)` L6–11 — the robust central estimate (not mean — one odd ring can't skew it).
-- `deriveSuggestions(db, {windowDays=90, minSamples=3})` L19–44 — per active pack level: pull sold
+- `median(nums)` — the robust central estimate (not mean — one odd ring can't skew it).
+- `deriveSuggestions(db, {windowDays=90, minSamples=3})` — per active pack level: pull sold
   `unit_price_cents` from `order_lines` in the window; skip if under `minSamples`; if the learned
   median differs from the current price, mark older `pending` rows `superseded` then INSERT a new
   `pending` `price_suggestion` (`method='median'`, `source='local_orders'`).
-- `listSuggestions(db, status)` L46–55 — joins suggestions → pack_levels → products for the review UI.
-- `approveSuggestion(db, env, id, userId)` L62–69 — marks `approved`; returns
+- `listSuggestions(db, status)` — joins suggestions → pack_levels → products for the review UI.
+- `approveSuggestion(db, env, id, userId)` — marks `approved`; returns
   `guidance_price_cents` with the note "kept as kiosk discount guidance — Clover price unchanged."
   **Nothing is written to the POS.**
-- `rejectSuggestion(db, id, userId)` L71–76.
+- `rejectSuggestion(db, id, userId)`.
 - **Schema:** `price_suggestions` + `pack_levels` in `worker/migrations/0003_pack_tiers.sql`.
 
 ## How to reapply
 1. Migration: `pack_levels` (SKU × size, with a current `price_cents`) and `price_suggestions`
    (`pack_level_id`, `suggested_price_cents`, `current_price_cents`, `method`, `sample_count`,
    `window_days`, `source`, `status`, `decided_at`, `decided_by`).
-2. Cron: schedule `deriveSuggestions` (see `worker/index.js` L95 — runs it via `ctx.waitUntil` on the
-   cron tick) plus an admin-triggered route (L716).
+2. Cron: schedule `deriveSuggestions` (see `worker/index.js` — runs it via `ctx.waitUntil` on the
+   cron tick) plus an admin-triggered route.
 3. UI: an admin queue listing `pending` suggestions with approve/reject; consume approved guidance at
-   the kiosk (source repo reads it at `worker/index.js` L1599 to prefill a per-order discount).
+   the kiosk (source repo reads it at `worker/index.js` to prefill a per-order discount).
 
 ## Gotchas (from the code)
 - The POS OWNS prices — this loop is guidance ONLY. Do not add a "push to POS" step; that breaks the

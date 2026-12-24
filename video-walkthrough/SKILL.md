@@ -5,7 +5,7 @@ description: >-
   a real browser through its key flows — logging in, clicking each screen, capturing every state —
   then assembling a captioned walkthrough asset (animated GIF, MP4 slideshow, or storyboard). This is
   the house "here's your new system in 90 seconds" deliverable: a sales demo, a client-onboarding
-  tour, or a portfolio piece for every Ronin build. Use WHENEVER the ask is a "walkthrough", "demo
+  tour, or a portfolio piece for every build. Use WHENEVER the ask is a "walkthrough", "demo
   video", "screen recording", "product tour", "record the flow", "make a GIF of the app", "show the
   client how it works", or a visual proof-of-flow of something built or reachable by URL. Works on a
   local dev server (wrangler dev / vite) or a live URL; logs in with supplied or seeded demo
@@ -30,12 +30,12 @@ rest, then ASSEMBLE the frames into a deliverable. Three output modes, cheapest 
 - **Target**: a local dev URL (start it yourself — `wrangler dev` / `vite`) or a live URL.
 - **Access**: how to get in. Prefer a **seeded demo account** over real credentials, and NEVER real
   client data — register a throwaway admin / demo user against a fresh local DB, or use a read-only
-  clearance/viewer login. (For a Ronin CRM/portal: `POST /api/auth/register` a demo admin, or mint a
+  clearance/viewer login. (For the CRM/portal: `POST /api/auth/register` a demo admin, or mint a
   read-only seat.)
 - **Flow list**: the screens/actions to show, in order. If not given, DISCOVER them — read the SPA's
   tab/nav structure (`read_page`, or grep the markup for `data-tab` / `data-view` / nav buttons) and
   propose a 5–8 step tour (e.g. login → dashboard → the one killer feature → create-something → result).
-- **Branding**: a title card (client name + "powered by Ronin") and a per-step caption line.
+- **Branding**: a title card (client name + "powered by the operator") and a per-step caption line.
 
 ## Step 1 — Pick the browser surface
 - **In-app Browser pane** (`mcp__Claude_Browser__*`) — fastest, DOM-aware (`read_page` gives refs for

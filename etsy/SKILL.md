@@ -5,7 +5,7 @@ description: "Manage the store's Etsy shop through Open API v3 - listings, inven
 
 # Etsy
 
-Manage Robbie's Etsy shop through Open API v3. Listings, inventory, orders, and receipts.
+Manage the operator's Etsy shop through Open API v3. Listings, inventory, orders, and receipts.
 
 ## When to use
 Anything involving the Etsy shop: checking orders, managing listings, updating inventory, pulling receipts. Etsy is the eBay replacement — this is where marketplace selling happens now.
@@ -22,5 +22,5 @@ Run via `muse.exec`:
 - `etsy-cli request <method> <path>` — advanced API calls
 
 ## Rules
-- Read-only by default. Don't create, update, or delete listings without Robbie's explicit tap.
+- Read-only by default. Don't create, update, or delete listings without the operator's explicit tap.
 - Order fulfillment goes through the store auto-fulfillment flow, not manual Etsy actions.

@@ -42,8 +42,10 @@ Do NOT reach for a full EAV (entity-attribute-value) table or a JSON-schema vali
 whole point of this atom is that the def table is small and the values are a merge-into-a-blob. Reach for
 those only if you outgrow the deliberate trade-offs below.
 
-## Reference implementation — proven + tested; lift the proven code from these exact lines
-Baseline: an app-forge CRM Worker (Cloudflare Worker + D1). Genericize every label/entity example below;
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Baseline: a CRM Worker (Cloudflare Worker + D1). Genericize every label/entity example below;
 copy the CONTRACTS and shape, not any client's fields.
 
 - **Handlers** — `worker/custom-fields.ts`:
@@ -55,11 +57,11 @@ copy the CONTRACTS and shape, not any client's fields.
   - `listFieldDefs(env,url)` (16-21) — `GET …/custom-fields?entity=<e>`: reads defs for the entity ordered
     by `sort, created_at`; `JSON.parse`s each def's `options`. `.catch(() => ({results:[]}))` so a missing
     table reads as "no fields," never a crash.
-  - `saveFieldDef(req,env,me)` (26-43) — `POST …/custom-fields`: **admin gate at line 27**
+  - `saveFieldDef(req,env,me)` (26-43) — `POST …/custom-fields`: **admin gate at**
     (`me.role !== 'admin'` → 403). Derives the key via `slug(key || label)`, caps options to 40 × 60 chars
     (35), clamps `sort` to 0–9999 (36), then UPSERTs with `INSERT … ON CONFLICT(entity,key) DO UPDATE` (39)
     so re-saving the same label edits the def in place.
-  - `deleteFieldDef(req,env,me)` (46-53) — `DELETE …/custom-fields`: **admin gate at line 47**; removes the
+  - `deleteFieldDef(req,env,me)` (46-53) — `DELETE …/custom-fields`: **admin gate at**; removes the
     def by id only (does NOT scrub values — Gotcha 3).
   - `setContactCustom(req,env)` (56-71) — `POST …/custom-fields/value`: **no admin gate** (this is the
     staff/value path). Loads the record's `custom` blob, parses it defensively (63-64), builds an
@@ -108,7 +110,7 @@ copy the CONTRACTS and shape, not any client's fields.
 
 ## Gotchas — real pitfalls from the code
 1. **Silent whitelist, not an error.** `setValue` drops keys that aren't defined fields rather than
-   rejecting the request (turnkey.test.mjs:48 proves it). Good (blocks arbitrary blob injection), but the
+   rejecting the request (turnkey.test.mjs proves it). Good (blocks arbitrary blob injection), but the
    caller gets no "unknown field" signal — surface it in the UI if operators need to know.
 2. **Values are UNTYPED at rest.** The server stores whatever string the client sent; it does NOT validate
    the value against the field's declared `type` (a "number" field can hold `"abc"`, a "select" can hold a
@@ -127,9 +129,9 @@ copy the CONTRACTS and shape, not any client's fields.
    (`SUB_SECTION`) would let records-staff edit the schema; the in-handler `me.role !== 'admin'` re-gate is
    what confines DEFINE/DELETE to admins. Handler-gate only (no route mapping) would make the sub-section
    unreachable to staff and break value-setting. Both, together, are least-privilege — and both are asserted
-   in clearances.test.mjs:67-70.
-6. **Abuse bounds are load-bearing.** Options cap (40 × 60 chars, line 35), sort clamp (0–9999, line 36),
-   and the 2000-char value cap (line 68) keep a hostile or fat-fingered payload from bloating the def table
+   in clearances.test.mjs-70.
+6. **Abuse bounds are load-bearing.** Options cap (40 × 60 chars), sort clamp (0–9999),
+   and the 2000-char value cap keep a hostile or fat-fingered payload from bloating the def table
    or the record blob. Keep them when porting.
 7. **Entity scope is real but one-wired.** The def table is `entity`-scoped and the `ENTITIES` set exists so
    more record types can opt in, but the baseline wires exactly one entity and only that table has a `custom`

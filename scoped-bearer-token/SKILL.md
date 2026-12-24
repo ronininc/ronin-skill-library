@@ -27,25 +27,26 @@ must call your Worker.
 **Extends `cf-identity`.** The token maps to a cf-identity `users` row (`companion_tokens.user_id`), inheriting
 that user's identity but *not* their full session privileges — the router narrows it. Build cf-identity first.
 
-## Reference implementation (lift the proven code)
-All paths under `~/Projects/clients/wavelygth/`:
-- **Hash helper + resolver:** `worker/index.js` **L210–225**
-  - `sha256hex(s)` — L210–213
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Hash helper + resolver:** `worker/index.js`
+  - `sha256hex(s)`
   - `companionUser(req, env)` — regex-extracts a `Bearer <prefix>_<hex>` token, hashes it, joins
     `companion_tokens → users` on `token_hash` where `revoked=0 AND u.active=1`, and best-effort updates
-    `last_used_at` — L216–225
-- **Mint / list / revoke handler:** `worker/index.js` **L2645–2663** (`handleCompanionToken`): GET lists
+    `last_used_at`
+- **Mint / list / revoke handler:** `worker/index.js` (`handleCompanionToken`): GET lists
   (metadata only — never the token), DELETE sets `revoked=1` scoped to the caller's `user_id`, POST mints a
   fresh `<prefix>_<32-byte-hex>`, stores only `sha256hex(token)`, returns the plaintext **once**.
-- **Router: Bearer auth + CSRF exemption + path-scope:** `worker/index.js` **L3079–3113**
+- **Router: Bearer auth + CSRF exemption + path-scope:** `worker/index.js`
   - resolve `companion` from the Bearer BEFORE the same-origin/CSRF check, and skip that check for a companion
-    request (L3082–3084) — the exemption is explicit and commented
-  - `const me = companion || await currentUser(...)` (L3109)
-  - the scope wall (L3113): a companion token is refused on anything outside its allowed prefix, **and**
+    request — the exemption is explicit and commented
+  - `const me = companion || await currentUser(...)`
+  - the scope wall: a companion token is refused on anything outside its allowed prefix, **and**
     refused on its own management path — `if (companion && (!path.startsWith('/api/<surface>/') || path.startsWith('/api/<surface>/companion'))) return 403;`
 - **Migration:** `worker/migrations/0011_companion_token.sql` — `companion_tokens` (`id` PK, `user_id`,
   `label`, `token_hash` UNIQUE, `created_at`, `last_used_at`, `revoked`) + an index on `user_id`.
-- **UI:** `portal/index.html` **L1600–1616** — generate button, "copy this now, it's shown once" box, list
+- **UI:** `portal/index.html` — generate button, "copy this now, it's shown once" box, list
   with a Revoke button.
 - **Proof:** `worker/lib/_proof/companion-token.test.mjs` — mints, uses the Bearer to hit the scoped surface
   with NO Origin header (proving CSRF exemption), asserts 403 on a non-scoped route AND on token management,

@@ -14,7 +14,7 @@ description: >-
   endpoints). Pairs with vanilla-spa-shell (the tab it lives in), portal-design-system (chips +
   .sysAct rows), email-provider-honest-degrade (the email-config leg), google-oauth-connector (the
   three-state Google control), and feature-activation-gate (a not-activated capability shows as a
-  disabled, "Contact Ronin to enable" chip — never a broken button). Guardrails: every status/action
+  disabled, "Contact the operator to enable" chip — never a broken button). Guardrails: every status/action
   endpoint is admin-gated server-side; a not-activated integration degrades to a disabled control
   with honest copy; the backup rides the session cookie via a GET anchor (no token in the URL);
   actions disable-while-running and print success OR the real error, never a fake "done".
@@ -28,19 +28,21 @@ uses to run the app: a row of live status chips + a column of one-tap actions,
 each honest about success/failure and about not-yet-activated integrations. Use
 it as the System/Operations tab of any Worker+D1 portal.
 
-## Reference implementation
-`~/Projects/clients/wavelygth` (patterns only, no client data):
-- **portal/index.html L1621-1684** — the front end: `loadSystem()` (entry, L1622) fans out to `loadSysStatus()` (status chips, L1640-1651), `loadEmailCfg()` (L1652-1660), `loadGoogle()` (three-state, L1623-1631); action handlers for connect/disconnect Google (L1632-1639), save/test email (L1662-1672), rebuild queue (L1673-1677), retrain models (L1678-1683), turn-on-2FA shortcut (L1684).
-- **portal/index.html L560-587** — the markup: Google connect/disconnect buttons + note, the connect-email panel, and the **"Run an action"** panel of `.sysAct` rows including the backup anchor.
-- **portal/index.html L582** — the backup control: a plain authed anchor `<a class="ghost" href="/api/admin/backup" download>` (cookie-authed GET, no JS).
-- **worker/index.js L2673-2687** — `handleSystemStatus(env)`: counts + `refresh_runs` age → `{up, pricing:{stale,last_refresh_min_ago}, email:{connected,from,source}, counts:{…}}`.
-- **worker/index.js L2688-2714** — `handleEmailConfigGet/Set/Test` (the email leg; see `email-provider-honest-degrade`).
-- **worker/index.js L2716-2730** — `handleBackup(env)`: SELECT * across a whitelist of durable tables → a `content-disposition: attachment` JSON download (excludes sessions/tokens/blobs).
-- Routes: **L3236-3240** (`/api/admin/system`, `/api/admin/backup`, `/api/admin/email-config[/test]`), **L3207-3211** (`/api/google/connect`, `/api/admin/google[/disconnect]`), **L3156** (`/api/dialer/build`), **L3234** (`/api/admin/ml/retrain`) — all admin-gated.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`your project` (patterns only, no client data):
+- **portal/index.html** — the front end: `loadSystem()` (entry) fans out to `loadSysStatus()` (status chips), `loadEmailCfg()`, `loadGoogle()` (three-state); action handlers for connect/disconnect Google, save/test email, rebuild queue, retrain models, turn-on-2FA shortcut.
+- **portal/index.html** — the markup: Google connect/disconnect buttons + note, the connect-email panel, and the **"Run an action"** panel of `.sysAct` rows including the backup anchor.
+- **portal/index.html** — the backup control: a plain authed anchor `<a class="ghost" href="/api/admin/backup" download>` (cookie-authed GET, no JS).
+- **worker/index.js** — `handleSystemStatus(env)`: counts + `refresh_runs` age → `{up, pricing:{stale,last_refresh_min_ago}, email:{connected,from,source}, counts:{…}}`.
+- **worker/index.js** — `handleEmailConfigGet/Set/Test` (the email leg; see `email-provider-honest-degrade`).
+- **worker/index.js** — `handleBackup(env)`: SELECT * across a whitelist of durable tables → a `content-disposition: attachment` JSON download (excludes sessions/tokens/blobs).
+- Routes: (`/api/admin/system`, `/api/admin/backup`, `/api/admin/email-config[/test]`), (`/api/google/connect`, `/api/admin/google[/disconnect]`), (`/api/dialer/build`), (`/api/admin/ml/retrain`) — all admin-gated.
 
 ## The patterns to copy
 
-**Status chips from one endpoint (L1640-1651):**
+**Status chips from one endpoint:**
 ```js
 async function loadSysStatus() {
   const el = $('sysStatus');
@@ -57,7 +59,7 @@ async function loadSysStatus() {
 ```
 Chips reuse `portal-design-system`'s `.chip.verified`/`.chip.pending`.
 
-**Action button = disable → call → report inline (L1673-1677):**
+**Action button = disable → call → report inline:**
 ```js
 $('btnRebuild').addEventListener('click', async () => {
   const b = $('btnRebuild'); b.disabled = true;
@@ -68,13 +70,13 @@ $('btnRebuild').addEventListener('click', async () => {
 });
 ```
 
-**Three-state OAuth control (L1623-1631)** — the reusable UX for any
+**Three-state OAuth control** — the reusable UX for any
 `feature-activation-gate`-wrapped integration:
-- `!configured` → chip "not activated", **button disabled**, note "Contact Ronin to activate" (the capability isn't sold/enabled on this account).
+- `!configured` → chip "not activated", **button disabled**, note "Contact the operator to activate" (the capability isn't sold/enabled on this account).
 - `configured && !connected` → "ready to connect", Connect button live.
 - `connected` → "connected as …", show Disconnect.
 
-**Backup via authed anchor (L582):** `<a href="/api/admin/backup" download>` — the
+**Backup via authed anchor:** `<a href="/api/admin/backup" download>` — the
 session cookie authorizes the GET, so no token ends up in the URL or history, and
 no JS/blob is needed.
 
@@ -87,10 +89,10 @@ no JS/blob is needed.
 
 ## Gotchas
 - **Show an AGE, not just stale/fresh.** `last_refresh_min_ago` turns "stale" into "stale (42m ago)" — an operator needs to know *how* stale to decide whether to act. Compute it server-side from your job/telemetry table (here `refresh_runs`), not from a guess.
-- **Not-activated ≠ error ≠ off.** Three distinct states. A capability that Ronin hasn't enabled shows a **disabled** button with "Contact Ronin to enable" (honest 402-shaped copy), NOT a live button that then fails, and NOT the same as "activated but not yet connected". Conflating these is the classic ops-panel bug.
+- **Not-activated ≠ error ≠ off.** Three distinct states. A capability that the operator hasn't enabled shows a **disabled** button with "Contact the operator to enable" (honest 402-shaped copy), NOT a live button that then fails, and NOT the same as "activated but not yet connected". Conflating these is the classic ops-panel bug.
 - **Every action reports the REAL result inline.** Success prints specifics (`${d.queued} queued`, the retrain AUC); failure prints `e.message` from the thrown `api()` error. Never a bare "Done." that hides a failure — that violates the no-fake-success rule.
 - **Disable the button while it runs** (`b.disabled=true` … `finally b.disabled=false`) so an operator can't double-fire a rebuild/retrain.
 - **Backup is a GET anchor on purpose.** Don't fetch-then-blob it — the sandbox/CSP can block script-driven downloads, and a query-string token would leak into history. The cookie-authed `<a download>` is the robust path. Server sets `content-disposition: attachment; filename=…`.
 - **Backup excludes the transient + the heavy.** Whitelist durable business tables only; never dump `sessions`/auth tokens (security) or uploaded file-chunk blobs (size). State that in the payload `note`.
 - **Email config is locked when set by a secret.** If the provider key comes from a Worker secret, the save form hides/refuses (`locked:true`, 409) so the UI can't fight the secret — surface "set by a Worker secret" instead (see `email-provider-honest-degrade`).
-- **All of it is admin-gated server-side.** The chips/buttons hiding for non-admins is UX only; the endpoints must each enforce admin (routes at L3207-3240 do). Never trust the client's tab visibility as authorization.
+- **All of it is admin-gated server-side.** The chips/buttons hiding for non-admins is UX only; the endpoints must each enforce admin (routes do). Never trust the client's tab visibility as authorization.

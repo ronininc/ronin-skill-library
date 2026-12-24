@@ -47,19 +47,21 @@ silently substitutes.
 4. **Brief → SVG** — compose gradients, an energy band, a monogram watermark, a fitted headline, kicker rules, an accent slab, and a bottom bar, all in inline SVG with offline font stacks.
 5. **Write + hash** — write the `.svg`/`.html`, stem the filename with a content hash so output is replayable, and return `{ svg, svgPath, contentHash, servableUrl }`.
 
-## Reference implementation (TSS-own)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 
 - **Deterministic SVG engine** — `server/src/runtime/poster-design-engine.ts`
-  - `parsePosterBrief()` — intent → brief — `poster-design-engine.ts:204`
-  - Brief sub-parsers: `stripCommand()` :113 (strips "make me a … for a the"), `extractLocation()` :131 (city-abbr + state-code normalize), `extractKicker()` :148 (longest-first domain match), `stripEntityNoise()` :158, `extractExplicitName()` :188 (quoted / "called|named X" → the subject is the *name*, not the descriptor), `splitTitleLines()` :166 (balance 3+ words into 2 lines), `pickPalette()` :175 (sha256 seed → replayable variety).
-  - Palettes: 6 hand-tuned dark-ground/one-accent schemes — `poster-design-engine.ts:48`.
-  - Layout families: `EMBLEM_KINDS` / `BANNER_KINDS` sets :101-102; `renderPosterSvg()` :241 (portrait 1080×1440), `renderEmblemSvg()` :326 (square 800, roundel + name slab), `renderBannerSvg()` :377 (landscape 1600×600), dispatched by `renderDesignSvg()` :431.
-  - Font fitting without a measure API: `CHAR_ADVANCE = 0.60` + `fitFontSize()` :229-234.
-  - Write + content-hash stem: `generatePoster()` :459; `slugify()` :449.
-- **Route gate** — `server/src/runtime/creative-design-command.ts:21` (`isCreativeDesignRequest`): `CREATE_VERB` ∧ `VISUAL_NOUN` ∧ ¬`OTHER_LANE_NOUN`.
+  - `parsePosterBrief()` — intent → brief — `poster-design-engine.ts`
+  - Brief sub-parsers: `stripCommand()` (strips "make me a … for a the"), `extractLocation()` (city-abbr + state-code normalize), `extractKicker()` (longest-first domain match), `stripEntityNoise()`, `extractExplicitName()` (quoted / "called|named X" → the subject is the *name*, not the descriptor), `splitTitleLines()` (balance 3+ words into 2 lines), `pickPalette()` (sha256 seed → replayable variety).
+  - Palettes: 6 hand-tuned dark-ground/one-accent schemes — `poster-design-engine.ts`.
+  - Layout families: `EMBLEM_KINDS` / `BANNER_KINDS` sets; `renderPosterSvg()` (portrait 1080×1440), `renderEmblemSvg()` (square 800, roundel + name slab), `renderBannerSvg()` (landscape 1600×600), dispatched by `renderDesignSvg()`.
+  - Font fitting without a measure API: `CHAR_ADVANCE = 0.60` + `fitFontSize()`.
+  - Write + content-hash stem: `generatePoster()`; `slugify()`.
+- **Route gate** — `server/src/runtime/creative-design-command.ts` (`isCreativeDesignRequest`): `CREATE_VERB` ∧ `VISUAL_NOUN` ∧ ¬`OTHER_LANE_NOUN`.
 - **Pluggable palette grounding (optional seam)** — `server/src/runtime/poster-reference-grounding.ts`
-  - `paletteFromPixels()` :42 — derive a contrast-safe palette from *any* reference image bytes (downsample 12×12, sort by luminance/saturation, clamp grounds dark, lift accent). Deterministic, fail-open.
-  - `accentOverrideFromTranscript()` :126 — an explicit color word in the request ("make it red") overrides the accent; the caller's word wins.
+  - `paletteFromPixels()` — derive a contrast-safe palette from *any* reference image bytes (downsample 12×12, sort by luminance/saturation, clamp grounds dark, lift accent). Deterministic, fail-open.
+  - `accentOverrideFromTranscript()` — an explicit color word in the request ("make it red") overrides the accent; the caller's word wins.
 - **Proof/behavioral spec** — `tests/create-route/run.ts` (routing, brief parsing, determinism, prompt-to-enable-raster assertions).
 
 ## How to reapply in a CLIENT build

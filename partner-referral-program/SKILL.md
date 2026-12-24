@@ -33,38 +33,40 @@ converting contact/deal); `cf-forms` (the public "apply to be a partner" form); 
 (honeypot + rate-limit on that form). This skill is ONLY the partner/attribution/payout layer — it
 consumes the CRM's existing conversion event, it does not own the pipeline.
 
-## Reference implementation (ronininc CRM — OPEN before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Cloudflare Worker + D1. Start at `CRM_SKILLS_CATALOG.md`, then read:
 - **`worker/partners.ts`**
-  - `refCookie` L23-26 — the 90-day attribution cookie: `HttpOnly; Secure; SameSite=Lax`, Path `/`.
+  - `refCookie` — the 90-day attribution cookie: `HttpOnly; Secure; SameSite=Lax`, Path `/`.
     Only the Worker ever reads it.
-  - `handleReferralClick` L34-54 — public `GET /r/:code`: validate code shape; resolve to an
+  - `handleReferralClick` — public `GET /r/:code`: validate code shape; resolve to an
     `active` partner; on hit INSERT a `partner_referrals` row (status `clicked`) and set the cookie;
     ALWAYS 302 to the `?to=` destination — but only if `?to=` matches `^/[A-Za-z0-9/_-]*$`
     (internal paths only, no open redirect); reuse an existing valid visitor token.
-  - `attributeReferral` L59-69 — the conversion hook: read the cookie, find the visitor's most
+  - `attributeReferral` — the conversion hook: read the cookie, find the visitor's most
     recent `clicked` referral, advance it to `lead` and link the `contact_id`/`deal_id`. Safe to
     call on every conversion (no-op without a cookie).
-  - `applyPartner` L72-93 — public application: `sameOrigin` + honeypot (`website_hp`) + email
+  - `applyPartner` — public application: `sameOrigin` + honeypot (`website_hp`) + email
     validation, upsert-by-email to status `pending`.
-  - `createPartnerRecord` L122-142 — approve a partner → mint a `referral_code` + link (code is only
+  - `createPartnerRecord` — approve a partner → mint a `referral_code` + link (code is only
     minted once status becomes `active`); commission% defaults by kind (reseller 50 / else 25).
-  - `partnerPayoutRequest` L158-189 — payout LEDGER: create (pending), then advance
+  - `partnerPayoutRequest` — payout LEDGER: create (pending), then advance
     pending→approved→paid→void; marking `paid` closes out that partner's converted referrals. Money
     movement is NOT performed — this records intent only.
-  - `programApiKey` L197-202 + `testPartnerProgram` L221-245 + `syncPartnerProgram` L247-279 — the
+  - `programApiKey` + `testPartnerProgram` + `syncPartnerProgram` — the
     external-network bridge: the API key is a Worker SECRET (never in D1); `connected=1` is written
     ONLY after a live authenticated call returns 2xx; sync refuses unless already connected.
 - **`migrations/0031_partners.sql`** — `partners` (UNIQUE email, kind/status CHECKs, `referral_code`
   UNIQUE, `commission_pct`), `partner_referrals` (status CHECK clicked→lead→customer→paid→void,
-  `visitor_token` index — NOTE the comment at L25-26: a `referrals` table already exists from an
+  `visitor_token` index — NOTE the comment: a `referrals` table already exists from an
   earlier migration, so this is deliberately named `partner_referrals`), `partner_payouts`,
-  `partner_programs` (seed rows L71-74, `connected` flag defaults 0).
-- **Wiring:** `worker/index.ts` L19 (import), L62 (public `POST /api/partner/apply`), L146-149
-  (public `/r/:code` route, wrapped so a throw still 302s to `/`). `worker/booking.ts` L19 + L125-127
+  `partner_programs` (seed rows, `connected` flag defaults 0).
+- **Wiring:** `worker/index.ts` (import), (public `POST /api/partner/apply`),
+  (public `/r/:code` route, wrapped so a throw still 302s to `/`). `worker/booking.ts`
   — the conversion handler calls `attributeReferral(env, req, {contactId, dealId})` in a try/catch
-  ("attribution is best-effort"). `worker/admin.ts` L381-386 — admin dispatch (dashboard, save
-  partner, payout, program save/test/sync). `public/admin/admin.js` L152-206 — the panel
+  ("attribution is best-effort"). `worker/admin.ts` — admin dispatch (dashboard, save
+  partner, payout, program save/test/sync). `public/admin/admin.js` — the panel
   (create/approve form, copy-link, record-payout prompt, external-program cards showing
   connected / key-set / needs-key state).
 - **`wrangler.jsonc`** — `assets.run_worker_first` MUST include `"/r/*"` (and `/api/*`) so the Worker

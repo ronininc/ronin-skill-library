@@ -30,29 +30,31 @@ class), `commerce-spine` (owns `products`; this adds/flips `sales_halted`), `mon
 (calls the scan on every poll and paints the store RED when breakers are active). This skill owns
 **leak detection + per-SKU halt + staged fix + operator-gated restore** — nothing else.
 
-## Reference implementation (ronininc)
-Confirmed read — `worker/breakers.ts` L1-71:
-- `scanAndTrip()` L14-36 — the dead-man's switch, run on every feed poll:
-  - **Structural** L16-26: select active, non-halted, physical (`is_box=0 AND is_digital=0`) SKUs with
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Confirmed read — `worker/breakers.ts`:
+- `scanAndTrip()` — the dead-man's switch, run on every feed poll:
+  - **Structural**: select active, non-halted, physical (`is_box=0 AND is_digital=0`) SKUs with
     `cost_cents>0 AND price_cents<=cost_cents`. For each: `UPDATE products SET sales_halted=1` (stop the
     bleeding), then `INSERT OR IGNORE INTO store_breakers` a `fix_staged` row with `proposed_price_cents
     = max(round(cost·1.4), cost+500)` (40% over cost, min +$5) and a human-readable `fix_note`.
-  - **Realized** L28-35: select `status IN ('paid','fulfilled','shipped','delivered') AND net_profit_cents<0`;
+  - **Realized**: select `status IN ('paid','fulfilled','shipped','delivered') AND net_profit_cents<0`;
     `INSERT OR IGNORE` a `tripped` breaker (`amount_cents` = the negative net) for review — no auto-reprice.
-- `activeBreakers()` L38-43 — `status IN ('tripped','fix_staged')`, newest first, LIMIT 30.
-- `listBreakers()` L45-47 — admin GET.
-- `resolveBreaker()` L50-71 — operator review:
-  - `approve` L57-65: for a product breaker, reprice to `b.price_cents || proposed_price_cents`, set
+- `activeBreakers()` — `status IN ('tripped','fix_staged')`, newest first, LIMIT 30.
+- `listBreakers()` — admin GET.
+- `resolveBreaker()` — operator review:
+  - `approve`: for a product breaker, reprice to `b.price_cents || proposed_price_cents`, set
     `sales_halted=0, status='active'`; mark breaker `resolved` with `approved_by`.
-  - `dismiss` L66-69: mark `dismissed` — the **SKU stays halted** (dismiss ≠ un-halt).
+  - `dismiss`: mark `dismissed` — the **SKU stays halted** (dismiss ≠ un-halt).
 - Migration `0053_store_breakers.sql` — adds `products.sales_halted`; creates `store_breakers`
   (scope_type product|order|store, reason, amount_cents, status CHECK, fix_note, proposed_price_cents,
   timestamps, approved_by) with `idx_store_breakers_status` and, critically, a **UNIQUE partial index**
   `idx_store_breakers_active ON (scope_type, scope_id) WHERE status IN ('tripped','fix_staged')` — one
   active breaker per scope, so a repeated scan can't double-trip.
-- Trigger point: `worker/fulfillment.ts` L183 — `storeFeed` calls `scanAndTrip(env)` first, "before we
+- Trigger point: `worker/fulfillment.ts` — `storeFeed` calls `scanAndTrip(env)` first, "before we
   report", so protection runs whenever the companion checks in.
-- Routes: `worker/admin.ts` L338-339 — `GET breakers → listBreakers`, `POST breaker/resolve → resolveBreaker`.
+- Routes: `worker/admin.ts` — `GET breakers → listBreakers`, `POST breaker/resolve → resolveBreaker`.
 - **Proof:** `worker/lib/_proof/store-breaker.test.ts` — below-cost SKU auto-halted + fix staged
   (reprice to $40.60 = max(2900·1.4, 2900+500)); operator approve → repriced/un-halted/resolved; a
   healthy SKU is left alone (no false re-trip).
@@ -61,11 +63,11 @@ Confirmed read — `worker/breakers.ts` L1-71:
 1. **Schema.** Apply `0053`: add `products.sales_halted` and create `store_breakers`. **Keep the unique
    partial index** — it's what prevents duplicate active breakers under repeated scans.
 2. **Drop in `breakers.ts`** (`scanAndTrip`, `activeBreakers`, `listBreakers`, `resolveBreaker`). Tune the
-   reprice heuristic (L21, `cost·1.4` / min +$5) to the client's target margin.
+   reprice heuristic (`cost·1.4` / min +$5) to the client's target margin.
 3. **Honor `sales_halted` everywhere a SKU is sold.** The public catalog and product endpoints must
    filter `sales_halted=0` (commerce-spine already does in `publicProducts`/`publicProduct`), and the
    mystery-box loader excludes halted SKUs — otherwise a halted item can still be bought or boxed.
-4. **Wire the scan to run.** The source calls `scanAndTrip` only from `storeFeed` (L183). If the companion
+4. **Wire the scan to run.** The source calls `scanAndTrip` only from `storeFeed`. If the companion
    feed isn't polled regularly, **the switch never scans** — see gotchas. Add `scanAndTrip(env)` to the
    `scheduled()` cron batch (it's cheap, INSERT-OR-IGNORE idempotent) so protection is time-driven, not
    only poll-driven.

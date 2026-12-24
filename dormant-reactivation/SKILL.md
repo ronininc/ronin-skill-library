@@ -42,17 +42,19 @@ CRM with a contact/activity history that wants to recover dormant relationships.
   an operator-approved (draft) flow; wire a `winbacks` tier if you want a
   draft/auto dial (money-never-auto doesn't apply — it's a message).
 
-## Reference implementation (ronininc — patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - `worker/business-apps.ts`
-  - **L381–405** `buildReactivationDrafts(env, limit)` — the detector + drafter. The dormancy query: `LEFT JOIN activities`, `GROUP BY c.id HAVING COALESCE(MAX(a.created_at), c.updated_at) <= cutoff`, `LEFT JOIN outreach_suppressions ... WHERE s.email IS NULL` (skip suppressed), `AND NOT EXISTS (SELECT 1 FROM reactivation_queue q WHERE q.contact_id=c.id AND q.status IN ('draft','queued','sent'))` (skip already-in-flight), excludes `%@no-email.local` placeholders, ordered oldest-first. Drafts a per-contact subject/body (encrypted at rest) and `INSERT OR IGNORE` into the queue; counts real inserts via `meta.changes`.
-  - **L419–449** `queueReactivation(req, env, me)` — operator approves one draft: ensures the reactivation campaign row exists, **re-checks suppression at queue time** (if now suppressed → mark the draft `suppressed`, refuse), then in a `DB.batch` inserts a `campaign_recipients` row (status `queued`, a `randomHex(24)` unsubscribe token) and flips the draft to `queued`.
-  - **L474–489** `localDayHour(tz)` + `runBusinessAutomations(env)` — the once-daily cron gate: returns unless `reactivation_enabled`, and unless the current local hour equals `reactivation_hour` AND `last_reactivation_day` isn't already today; builds drafts, then stamps `last_reactivation_day` so it runs at most once per local day.
+  - `buildReactivationDrafts(env, limit)` — the detector + drafter. The dormancy query: `LEFT JOIN activities`, `GROUP BY c.id HAVING COALESCE(MAX(a.created_at), c.updated_at) <= cutoff`, `LEFT JOIN outreach_suppressions ... WHERE s.email IS NULL` (skip suppressed), `AND NOT EXISTS (SELECT 1 FROM reactivation_queue q WHERE q.contact_id=c.id AND q.status IN ('draft','queued','sent'))` (skip already-in-flight), excludes `%@no-email.local` placeholders, ordered oldest-first. Drafts a per-contact subject/body (encrypted at rest) and `INSERT OR IGNORE` into the queue; counts real inserts via `meta.changes`.
+  - `queueReactivation(req, env, me)` — operator approves one draft: ensures the reactivation campaign row exists, **re-checks suppression at queue time** (if now suppressed → mark the draft `suppressed`, refuse), then in a `DB.batch` inserts a `campaign_recipients` row (status `queued`, a `randomHex(24)` unsubscribe token) and flips the draft to `queued`.
+  - `localDayHour(tz)` + `runBusinessAutomations(env)` — the once-daily cron gate: returns unless `reactivation_enabled`, and unless the current local hour equals `reactivation_hour` AND `last_reactivation_day` isn't already today; builds drafts, then stamps `last_reactivation_day` so it runs at most once per local day.
 - `migrations/0012_business_apps.sql`
-  - **L3–15** `business_settings` — `dormant_days` (CHECK 7..730), `reactivation_enabled`, `reactivation_hour` (0..23), `last_reactivation_day`.
-  - **L118–133** `reactivation_queue` — `status` (`draft|queued|sent|suppressed|dismissed`), `draft_subject`, `draft_body`, `campaign_id`, and the key guard **`UNIQUE(contact_id, status)`** + status index.
-- `worker/admin.ts` **L366–368** — routes: `GET business/reactivation` (list), `POST business/reactivation/build` (run detector now), `POST business/reactivation/queue` (approve one).
-- `worker/index.ts` **L189** — `runBusinessAutomations(env)` inside the existing `scheduled()` `Promise.all`.
-- `public/admin/admin.js` **L547–559** — the review UI: "Find dormant leads" button, draft cards, per-draft "Queue campaign".
+  - `business_settings` — `dormant_days` (CHECK 7..730), `reactivation_enabled`, `reactivation_hour` (0..23), `last_reactivation_day`.
+  - `reactivation_queue` — `status` (`draft|queued|sent|suppressed|dismissed`), `draft_subject`, `draft_body`, `campaign_id`, and the key guard **`UNIQUE(contact_id, status)`** + status index.
+- `worker/admin.ts` — routes: `GET business/reactivation` (list), `POST business/reactivation/build` (run detector now), `POST business/reactivation/queue` (approve one).
+- `worker/index.ts` — `runBusinessAutomations(env)` inside the existing `scheduled()` `Promise.all`.
+- `public/admin/admin.js` — the review UI: "Find dormant leads" button, draft cards, per-draft "Queue campaign".
 
 ## How to reapply it
 **1. Schema.** Add dormancy settings to your single-row settings table (`dormant_days`, `reactivation_enabled`, `reactivation_hour`, `last_reactivation_day`) and a queue:

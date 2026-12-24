@@ -29,8 +29,10 @@ device-presence so the server gate stays open. Use when you want hands-free auto
 no third-party telephony and no per-minute cost. It is the native half of `device-presence-gate`
 and feeds — never replaces — the governed power-dialer in `crm-build-standard`.
 
-## Reference implementation (extracted from — open before lifting)
-Wavelygth build (`~/Projects/clients/wavelygth/companion/`), a standalone Node ESM package
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+An investor-portal build (`companion/`), a standalone Node ESM package
 (`package.json`: `type:module`, `bin`, `optionalDependencies: dbus-next`, `proof` script):
 - `index.mjs` — entry: env config (`COMPANION_TOKEN`, `PHONE_NUMBER`, `HFP_BACKEND`,
   `UI_PORT`, `RING_TIMEOUT_MS`), wires `ServerClient` + `makeHfp` + `DialerCompanion` + local UI.
@@ -50,8 +52,8 @@ Wavelygth build (`~/Projects/clients/wavelygth/companion/`), a standalone Node E
   against the mock radio: registers its device, its heartbeat satisfies the possession gate,
   it pulls the compliance-filtered list, auto-advances no-answers, pauses on answers, and every
   outcome lands on the server (8/8).
-- Server side it depends on: `worker/index.js` L214-225 (`companionUser` — resolve a Bearer
-  `wvc_…` token by its SHA-256 hash) and L3079-3113 (Bearer clients skip CSRF but are
+- Server side it depends on: `worker/index.js` (`companionUser` — resolve a Bearer
+  `wvc_…` token by its SHA-256 hash) and (Bearer clients skip CSRF but are
   hard-scoped to `/api/dialer/*`, never token management, never admin).
 
 ## How to reapply it

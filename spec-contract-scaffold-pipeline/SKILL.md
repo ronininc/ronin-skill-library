@@ -50,7 +50,9 @@ Composes with: **collision-safe-identifier-derivation** (turns spec names into u
 model seam the planner can use instead of a single hard-wired client), **crm-build-standard** /
 **website-build-standard** / **commerce-spine** (targets the scaffold can emit toward).
 
-## Reference implementation (apps/appforge — a prompt→app builder; OPEN these)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 - **The contract + validation** — `apps/appforge/backend/app/forge/spec.py`:
   `APP_SPEC_SCHEMA` (15-67, JSON-Schema draft 2020-12), a **dependency-free fallback validator**
   `_fallback_validate` (69-112) selected when `jsonschema` is absent (115-126) so validation never
@@ -60,27 +62,27 @@ model seam the planner can use instead of a single hard-wired client), **crm-bui
   model to emit ONLY spec-shaped JSON; `plan` (88-95) accepts the model's output **only if it validates**,
   otherwise `heuristic_plan` (67-85) produces a real, simpler spec from keyword hints (`_ENTITY_HINTS`
   25-32) — it never fabricates fields it can't justify. `_extract_json` (37-46) tolerates prose/fences.
-- **The model seam** — `apps/appforge/backend/app/model/provider.py:16-36`: an OpenAI-compatible client
+- **The model seam** — `apps/appforge/backend/app/model/provider.py`: an OpenAI-compatible client
   that returns `None` (not an exception, not a fake answer) when unconfigured or failing, so stage 1
   falls to the heuristic cleanly. (In a Worker build, use `pluggable-draft-brain` here instead.)
-- **The orchestrator** — `apps/appforge/backend/app/forge/orchestrator.py:48-114`: the 5-stage ladder with
+- **The orchestrator** — `apps/appforge/backend/app/forge/orchestrator.py`: the 5-stage ladder with
   a `progress(stage, pct, msg)` callback; each engine is tried, and a `NotConfigured`/failed engine
   appends a step and falls to the built-in (82-96). `BuildResult` (30-40) reports the ACTUAL plan source,
   backend and engine used — the honesty ledger.
-- **The deterministic floor** — `apps/appforge/backend/app/forge/codegen_builtin.py:175-221`: renders a
+- **The deterministic floor** — `apps/appforge/backend/app/forge/codegen_builtin.py`: renders a
   real single-page schema-driven CRUD app from the spec (one HTML template, `_GEN_APP_HTML` 19-153) with
   **zero backend**. Note the **auth-honesty gate** (180-191): the generator ships no login, so it rewrites
   the spec's `auth` to `enabled:false, implemented:false, requested:<orig>` and shows a visible notice —
   it never advertises a boundary it doesn't back. Safe injection at 200-208 (see Gotchas).
-- **Optional stronger engines** (all fail → floor): `codegen_aider.py:20-50` (rejects a nonzero-exit run
-  so a partial file never ships — 43-44), `codegen_openhands.py:21-30`, `baas_supabase.py:29-78` (renders
-  real SQL migrations), `baas_pocketbase.py:34-63` (returns `None` on any failure, never fakes success),
-  `deploy_coolify.py:16-30`.
+- **Optional stronger engines** (all fail → floor): `codegen_aider.py` (rejects a nonzero-exit run
+  so a partial file never ships — 43-44), `codegen_openhands.py`, `baas_supabase.py` (renders
+  real SQL migrations), `baas_pocketbase.py` (returns `None` on any failure, never fakes success),
+  `deploy_coolify.py`.
 - **Background runner + live progress** — `apps/appforge/backend/app/jobs/runner.py`: `_execute` (139-195)
   runs a build on a worker thread and writes progress to the job row so a poller sees it live; a failure
   marks the row `error` (176-189) so a build **never hangs**; bounded pending queue (`_reserve_slot`
   45-73 → HTTP 429) and oldest-first artifact eviction (`_evict_finished_builds` 96-136) bound compute+disk.
-- **Poll UI** — `apps/appforge/frontend/index.html:243-259`: start build → poll `GET /builds/{id}` every
+- **Poll UI** — `apps/appforge/frontend/index.html`: start build → poll `GET /builds/{id}` every
   ~1.4 s → render stage/percent/steps → deliver preview + download links on `done`, honest message on `error`.
 - **Proof (hermetic, no network)** — `apps/appforge/backend/tests/test_forge.py`: heuristic spec validates
   (18-21), floor produces a runnable app (24-31), auth honesty holds (34-57), and `run_build` end-to-end
@@ -108,13 +110,13 @@ model seam the planner can use instead of a single hard-wired client), **crm-bui
 ## Gotchas
 - **The spec is untrusted input** (a prompt produced it). When you inject it into generated HTML, escape
   for the `<script>` context (`<`→`<`, `>`→`>`, `&`→`&`) and HTML-escape any name that
-  lands in markup — `codegen_builtin.py:200-208`. A crafted prompt must not break out into the page.
+  lands in markup — `codegen_builtin.py`. A crafted prompt must not break out into the page.
 - **Never advertise a capability the floor doesn't implement.** The auth-honesty gate is the canonical
   example: preserve the *requested* intent in the spec, but flip `enabled/implemented` to the truth and
   show a notice. Same rule for "connected to a backend" — the built-in app uses local storage, so report
-  backend as local even after rendering migrations (`orchestrator.py:64-76`).
+  backend as local even after rendering migrations (`orchestrator.py`).
 - **A nonzero exit from an agent code-writer means a broken/partial artifact — reject it and fall to the
-  floor** (`codegen_aider.py:43-44`); shipping a half-written file is worse than the deterministic result.
+  floor** (`codegen_aider.py`); shipping a half-written file is worse than the deterministic result.
 - **`normalize_spec` must be idempotent** (re-running reproduces the same slugs/pages) — use
   collision-safe-identifier-derivation for the name→identifier step, or two names that normalize alike will
   silently share one storage key / DB column.

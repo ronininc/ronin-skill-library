@@ -6,7 +6,7 @@ description: >-
   endpoint re-validates every parameter itself, runs the action, and writes an audit note. The propose →
   human-confirm → execute → audit loop is the cage; the model is just the animal in it. Use WHENEVER a
   build wants "an AI that can run the CRM but can't go rogue", "chat to my CRM and have it do things",
-  "an assistant behind a confirm gate", "Solomon Lite in the admin", "let the AI move deals / pause
+  "an assistant behind a confirm gate", "an assistant in the admin", "let the AI move deals / pause
   campaigns but I approve first", or "an operator console." It COMPLEMENTS crm-mcp-server (that exposes
   the CRM to an EXTERNAL brain over MCP; this is the WEB operator surface inside the admin — different
   entry point, same governance philosophy), append-only-audit-log (every executed action is logged — reuse
@@ -34,18 +34,20 @@ different transport. Build both if you want both.), **append-only-audit-log** (t
 timeline note per action — reuse that log, don't invent one), and a **pluggable draft-brain** helper that
 tries providers in order (self-hosted → Anthropic → OpenAI → Workers AI) so it works with zero keys.
 
-## Reference implementation (ronininc — read these)
-- **The whole loop** — `worker/solomon-console.ts:1-129`. Specifically:
-  - `snapshot(env)` (`:22-41`) — the ONLY facts the brain may use: counts by status, pipeline with deal
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **The whole loop** — `worker/solomon-console.ts`. Specifically:
+  - `snapshot(env)` — the ONLY facts the brain may use: counts by status, pipeline with deal
     value, unread replies, campaigns, queued recipients, partners, revenue. No raw PII dumps.
-  - `ACTIONS` (`:43-48`) — the whitelist string embedded in the system prompt.
-  - `solomonConsoleChat` (`:50-78`) — builds the strict-JSON system prompt, calls the brain, and parses
+  - `ACTIONS` — the whitelist string embedded in the system prompt.
+  - `solomonConsoleChat` — builds the strict-JSON system prompt, calls the brain, and parses
     `{reply, proposal}` out of the model text (regex-extract a JSON object, tolerate junk around it).
-  - `solomonConsoleExecute` (`:82-129`) — the executor: per action it RE-fetches the stage/deal/contact,
+  - `solomonConsoleExecute` — the executor: per action it RE-fetches the stage/deal/contact,
     RE-checks the enum, runs the mutation, and `audit()`s it. Unknown/non-whitelisted action → rejected.
-- **Routes** — `worker/admin.ts:387-388` (`POST solomon/chat`, `POST solomon/execute`), under the gated
+- **Routes** — `worker/admin.ts` (`POST solomon/chat`, `POST solomon/execute`), under the gated
   `/api/admin/*` block so only a staff session reaches them.
-- **UI** — `public/admin/admin.js:118-150`: a chat thread, and for a proposal a card showing the action +
+- **UI** — `public/admin/admin.js`: a chat thread, and for a proposal a card showing the action +
   rationale + params with **Confirm & run** / **Dismiss** buttons; confirm POSTs to `solomon/execute`.
 
 ## How to reapply it

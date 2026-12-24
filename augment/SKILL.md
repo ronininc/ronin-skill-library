@@ -15,8 +15,7 @@ description: >-
 
 # augment — local-model helper (save Claude limits)
 
-`augment` is a local-first CLI (on PATH; repo `~/Projects/offline-augment`, also
-`ronininc/offline-augment` on GitHub) that reuses Solomon's routing + model
+`augment` is a local-first CLI (on PATH, installed separately) that reuses the assistant's routing + model
 selection + egress gate to run work on a local Ollama model. Use it to move
 mechanical work OFF Claude's usage budget.
 
@@ -62,7 +61,7 @@ returns `{value, confidence, reason}` as JSON you can branch on.
 ## Non-negotiables
 
 - **Source stays local.** `edit`/`explain`/`review`/`scaffold`, refactors, and
-  piped stdin are marked sensitive — Solomon's egress gate refuses all cloud
+  piped stdin are marked sensitive — the assistant's egress gate refuses all cloud
   tiers. Never pass proprietary source to a cloud tier.
 - **Calibration ≠ correctness.** A small local model (esp. the 8GB tier) can be
   confidently wrong. Gate on `confidence`, pin a stronger model with `-m` for

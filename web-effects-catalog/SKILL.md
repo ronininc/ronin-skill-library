@@ -105,7 +105,7 @@ touch; Enter/Space toggles for keyboard. Reduced-motion → labels reveal static
 
 ## The mix-and-match principle (why this skill exists)
 
-Our big skills (website, sports, commerce-spine, crm-build-standard, the Solomon engines) each bundle
+Our big skills (website, sports, commerce-spine, crm-build-standard, the governance engines) each bundle
 many capabilities. The house direction is to **decompose them into atoms that can be recombined** —
 so a build pulls exactly the parts it needs. This catalog is the first worked example of that for the
 motion layer. The cross-skill decomposition index lives in

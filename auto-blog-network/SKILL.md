@@ -31,8 +31,10 @@ niche blogs without a CMS or per-article writing cost. **What it composes with:*
 (optional: better authorship models with fallback), and `crm-build-standard` (the CTA funnels
 readers into the CRM as leads).
 
-## Reference implementation (ronininc-site — OPEN these)
-- **`worker/blog.ts:1-289`** — the whole engine:
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **`worker/blog.ts`** — the whole engine:
   - Helpers: `slugSeg`/`postSlug` (14,25-27), `sanitize` (28-33 — strips
     script/style/iframe/object/embed/link/meta + `on*` handlers + `javascript:`, caps 60 KB),
     `parseTopics` (22-24).
@@ -51,13 +53,13 @@ readers into the CRM as leads).
 - **`migrations/0026_blog.sql`** — the original single-blog schema (`blog_settings` + `blog_posts`).
 - **`migrations/0027_ventures_multiblog.sql`** — the multi-instance upgrade: the `blogs` registry
   table, carrying the single 0026 blog forward as the first instance, and `blog_posts.blog_id`.
-- **`worker/index.ts:133-141`** — the public routes: `/blog` (directory), `/blog/<slug>` (index),
+- **`worker/index.ts`** — the public routes: `/blog` (directory), `/blog/<slug>` (index),
   `/blog/<slug>/<post>` (post), served OUTSIDE the strict app security headers so the AdSense CSP
   from `BLOG_HEADERS` applies.
-- **`worker/index.ts:210-214`** — cron wiring: `runDailyBlog(env)` in `scheduled()`, `.catch()`-guarded.
-- **`worker/admin.ts:346-349`** — gated admin routes (`blog`, `blog/settings`, `blog/generate`,
+- **`worker/index.ts`** — cron wiring: `runDailyBlog(env)` in `scheduled()`, `.catch()`-guarded.
+- **`worker/admin.ts`** — gated admin routes (`blog`, `blog/settings`, `blog/generate`,
   `blog/post`).
-- **`public/admin/admin.js:1732-1822`** — the admin UI (blog list, per-blog settings, post table).
+- **`public/admin/admin.js`** — the admin UI (blog list, per-blog settings, post table).
 
 ## How to reapply it into a client build
 1. **Migrations.** Apply `0026` then `0027` (renumber). If the client only ever wants ONE blog you
@@ -68,12 +70,12 @@ readers into the CRM as leads).
 3. **Handlers.** Drop in `worker/blog.ts`. Rebrand the hardcoded brand strings in `shell` (256-260 —
    the CTA copy, footer, "→" link) to the client's brand; make them env/settings-driven if reused
    across clients. Point the CTA link at the client's own conversion page.
-4. **Public routes.** Wire `index.ts:133-141` BEFORE the static asset fall-through and OUTSIDE
+4. **Public routes.** Wire `index.ts` BEFORE the static asset fall-through and OUTSIDE
    `withSecurity` (the blog sets its own AdSense-permitting CSP). Add `/blog*` to
    `run_worker_first` in `wrangler.jsonc`.
 5. **Cron.** Ensure a cron trigger exists and call `runDailyBlog(env)` from `scheduled()`,
-   `.catch()`-guarded (`index.ts:210-214`). It runs at each blog's local `daily_hour`.
-6. **Admin routes + UI.** Add `admin.ts:346-349` behind your staff gate; port or rebuild the UI.
+   `.catch()`-guarded (`index.ts`). It runs at each blog's local `daily_hour`.
+6. **Admin routes + UI.** Add `admin.ts` behind your staff gate; port or rebuild the UI.
 7. **Per-blog config.** Operator sets: title/tagline, timezone, `daily_hour`, `posts_per_day` (1-5),
    the topic list (rotated by `topic_cursor`), model, `adsense_client` (e.g. `ca-pub-…`), affiliate
    disclosure, and flips `enabled`.

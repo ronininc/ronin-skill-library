@@ -31,41 +31,43 @@ address), `lead-qualifier` + `outbound-compliance-gate` (fit + permission to sen
 `governed-email-outreach` (send only to `domain-valid`/`smtp-deliverable` contacts). This skill owns
 **existence/deliverability grading**; it does not decide fit or consent.
 
-## Reference implementation (ronininc)
-- `worker/discovery/enrichment.ts` (whole file, ~350 lines) — confirmed read.
-- `worker/discovery/verifier-callback.ts` (55 lines) — the off-edge SMTP callback receiver.
-- `worker/discovery/disposable-domains.ts` (33 lines) — compact CC0 blocklist (extend from
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- `worker/discovery/enrichment.ts` — confirmed read.
+- `worker/discovery/verifier-callback.ts` — the off-edge SMTP callback receiver.
+- `worker/discovery/disposable-domains.ts` — compact CC0 blocklist (extend from
   disposable-email-domains/disposable-email-domains).
 - Schema: `migrations/0009_business_enrichment.sql`.
 
 ⚠️ **Ships DISCONNECTED in the source.** The `enrichment.ts` code, its `BUSINESS_ENRICHMENT` workflow,
 `checkEmail`/`triggerEnrichment`/`receiveEmailVerdict` handlers and the `0009` schema all exist and are
-type-referenced in `Env` (`types.ts:66,77`), but the workflow is **not** declared in `wrangler.jsonc`,
+type-referenced in `Env` (`types.ts`), but the workflow is **not** declared in `wrangler.jsonc`,
 no cron calls `runEnrichmentTick`, and no `/api/admin/*` route reaches `triggerEnrichment`/`checkEmail`
 or a public route reaches `receiveEmailVerdict` (verified by grep across `worker/`). Reapplying this
 means shipping its bindings + routes + cron yourself (see step 5). This is the same disconnected Phase
-1-3 discovery spine that `index.ts:183-185` describes.
+1-3 discovery spine that `index.ts` describes.
 
 Key spans:
-- **HTML harvest** `extractPage()` L111-138: `redirect:'manual'` loop (≤3), 15s timeout, `text/html`
-  guard, then `HTMLRewriter` with `AnchorCollector` (L77-96: mailto/tel/social/contact-page anchors) +
-  `JsonLdCollector` (L98-109 → `addJsonLd` L61-75: `email`/`telephone`/`sameAs`/Person `name`), plus a
+- **HTML harvest** `extractPage()`: `redirect:'manual'` loop (≤3), 15s timeout, `text/html`
+  guard, then `HTMLRewriter` with `AnchorCollector` (mailto/tel/social/contact-page anchors) +
+  `JsonLdCollector` (→ `addJsonLd`: `email`/`telephone`/`sameAs`/Person `name`), plus a
   raw-regex email sweep on the byte-capped body.
-- **MX + disposable verdict** `domainVerdict()` L140-175: Cloudflare DoH (`cloudflare-dns.com/dns-query
+- **MX + disposable verdict** `domainVerdict()`: Cloudflare DoH (`cloudflare-dns.com/dns-query
   ?type=MX`), an MX answer is valid only if `type===15` and not the null `"0 ."` root; result cached in
   `domain_enrichment_cache` for 7 days per `(tenant,domain)`.
-- **Deterministic contact id** `contactId()` L177-180: `SHA-256(business|kind|value)` → stable upsert
+- **Deterministic contact id** `contactId()`: `SHA-256(business|kind|value)` → stable upsert
   key so re-enrichment is idempotent.
-- **Save with provenance** `saveContact()` L182-197: stores `source`, `verdict`, `confidence`,
+- **Save with provenance** `saveContact()`: stores `source`, `verdict`, `confidence`,
   `detail_json`; `ON CONFLICT(tenant,business,kind,value)` updates in place.
-- **Pattern inference (last resort)** `inferredEmails()` L203-210 + L249-254: only when NO verified
+- **Pattern inference (last resort)** `inferredEmails()`: only when NO verified
   email found and the domain has MX — writes `info@/contact@/hello@/sales@` and `first.last@` at
   confidence **0.25** with `do_not_send_without_further_verification:true`. Never marked deliverable.
-- **Phone normalization** L256-262: `libphonenumber-js` `parsePhoneNumberFromString(raw, region)`,
-  region inferred `ON→CA else US` (`region()` L199-201), only `isValid()` numbers stored (0.72).
+- **Phone normalization**: `libphonenumber-js` `parsePhoneNumberFromString(raw, region)`,
+  region inferred `ON→CA else US` (`region()`), only `isValid()` numbers stored (0.72).
 - **Off-edge SMTP callback** `receiveEmailVerdict()` (verifier-callback.ts): a separate service does the
   actual RCPT probe (never from the Worker's shared IPs) and POSTs back; the Worker verifies an
-  **HMAC-SHA256** over `timestamp.body` with a **timing-safe** compare (L10-15), rejects a timestamp
+  **HMAC-SHA256** over `timestamp.body` with a **timing-safe** compare, rejects a timestamp
   skew >300s (replay guard), then batches an upsert into `email_verification_callbacks` + an UPDATE of
   the matching `business_contacts` to `smtp-<verdict>` (deliverable→0.97, risky→0.45, else 0).
 
@@ -101,6 +103,6 @@ Key spans:
 - **Pattern-inferred addresses are a trap:** they exist only to give a human something to verify. They
   carry `do_not_send_without_further_verification` and confidence 0.25 — never promote them to a send.
 - **Byte cap + timeouts** (400 KB, 15s, ≤3 redirects) are per-page DoS guards against hostile sites;
-  the contact-page follow (L227-233) is best-effort and must not fail the whole enrichment.
+  the contact-page follow is best-effort and must not fail the whole enrichment.
 - **Disconnected spine:** enrichment only ever runs if you wire step 5 — the reference repo never calls
   it in production. Don't assume it "already works" because the code and types are present.

@@ -41,29 +41,31 @@ It pairs with any CRM record store (`crm-build-standard`, `commerce-spine`) as t
 preferences" annotation on a contact, and with any personalization/draft step that should consume the
 merged value.
 
-## Reference implementation (exact files — lift from here)
-**The merge spine** — `server/src/storage/knowledge-preference-store.ts` (TSS-own)
-- `MemorySpec` L12-20: `{ tenantId, kind: 'fact'|'preference', key, value, confidence, source, updatedAt }`.
-- Fail-closed normalizers L31-46: `normalizeTenantId` / `normalizeKey` **throw** on empty (never a
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+**The merge spine** — `server/src/storage/knowledge-preference-store.ts`
+- `MemorySpec`: `{ tenantId, kind: 'fact'|'preference', key, value, confidence, source, updatedAt }`.
+- Fail-closed normalizers: `normalizeTenantId` / `normalizeKey` **throw** on empty (never a
   cross-tenant or keyless write); `clampConfidence` pins to `[0,1]`, defaulting `0.5`.
-- Writers L48-70: `writeFact` (default confidence `0.7`, source `observed`) and `writePreference`
+- Writers: `writeFact` (default confidence `0.7`, source `observed`) and `writePreference`
   (default confidence `1`, source `explicit`) both call `writeSpec`, which **upserts** by key — writing
   the same key again overwrites the prior value of that kind.
-- Readers L72-88: `readFact` / `readPreference` (one kind), `readSpecs` (both kinds for a key).
-- **The rule** `mergeSpecs` L90-113 — resolve all specs for one key to the single governing spec,
+- Readers: `readFact` / `readPreference` (one kind), `readSpecs` (both kinds for a key).
+- **The rule** `mergeSpecs` — resolve all specs for one key to the single governing spec,
   order-independent:
   1. `KIND_RANK = { preference: 1, fact: 0 }` — an explicit preference always outranks an inferred fact;
   2. within the same kind, the most recently `updatedAt` wins;
   3. tie → higher `confidence`;
   4. tie → lexicographic on the serialized value (pure determinism).
   It throws if the specs don't all share one key (a guard against merging apples and oranges).
-- `readMergedSpec(tenantId, key)` L116-119 — the one-call read side: gather every spec for the key,
+- `readMergedSpec(tenantId, key)` — the one-call read side: gather every spec for the key,
   return the resolved winner or `null`.
 
 **The backing store** — `server/src/storage/db.ts` (an isolated per-node SQLite table; the store above
 persists through it so a read touches only this concern, never the app's main tables)
-- `putNodeRecord` L276-288 / `getNodeRecords` L291-297: a generic `node_records(recordId, tenantId,
-  kind, recordKey, valueJson, …)` upsert/read. Note L279-282: the default `recordId` is
+- `putNodeRecord` / `getNodeRecords`: a generic `node_records(recordId, tenantId,
+  kind, recordKey, valueJson, …)` upsert/read. Note: the default `recordId` is
   `tenantId:kind:key` — **the tenant is part of the row identity**, so two tenants sharing a store can't
   collide on the primary key and silently overwrite each other. This is the same tenant-in-the-key
   discipline `d1-tenancy-wall` enforces.

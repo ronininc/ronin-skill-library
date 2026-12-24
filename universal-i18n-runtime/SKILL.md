@@ -39,41 +39,43 @@ routing (e.g. which inbox/agent handles an inbound message). It is the ENGINE; t
 translated copy is a separate concern (`spanish-regional-localization` for Spanish; a human/LLM for
 others — see Gotchas on gating).
 
-## Reference implementation (lift the pure functions from here)
-Source: `/Users/robbiebrown/Projects/TSS/server/src/runtime/language-runtime.ts` — extract ONLY the
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+Source: `server/src/runtime/language-runtime.ts` — extract ONLY the
 region-agnostic plumbing below. (The same file also wraps this core in a product-specific
 governance/metadata object — `resolveLanguageRuntimeMetadata` / `attachLanguageRuntimeMetadata`,
-lines 96-169 — which is app-internal; do NOT copy that part into a client build.)
+which is app-internal; do NOT copy that part into a client build.)
 
-- **Supported-language registry** — L8-12: a `PRIORITY_LANGUAGE_CODES` array (the languages you
+- **Supported-language registry**: a `PRIORITY_LANGUAGE_CODES` array (the languages you
   ship first) spread into a broader `SUPPORTED_LANGUAGE_CODES` array (~30 codes: en, es, zh, tl, vi,
   ar, fr, ko, ru, pt, hi, de, it, ja, pl, he, fa, ur, uk, el, nl, tr, th, id, ms, bn, pa, gu, ta,
   te, ml, kn, sw, am, so, ht, hy). The registry is the single source of truth — everything else
   validates against it.
-- **Alias table** — L14-21: `LANGUAGE_ALIASES`, a plain `Record<string, code>` mapping human names
+- **Alias table**: `LANGUAGE_ALIASES`, a plain `Record<string, code>` mapping human names
   and endonyms (`english`, `spanish`, `espanol`, `español`, `mandarin`, `cantonese`, `filipino`,
   `farsi`…) to codes, so a `<select>` value or a spoken/typed language name resolves.
-- **Locale + alias resolver** — `parseSupportedLanguage(value)` L33-39: lowercases, `_`→`-`
+- **Locale + alias resolver** — `parseSupportedLanguage(value)`: lowercases, `_`→`-`
   normalizes, takes the base before the first `-` (so `en-US`→`en`, `es-MX`→`es`), checks the alias
   table first, then the registry; returns the code or `null`. This is the one function you call for
   a query param, a cookie, a `navigator.language`, or an `Accept-Language` token.
-- **Deterministic detector** — `detectLanguageFromText(text)` L65-94, the crown jewel:
-  - **Script ranges first** (unambiguous, L69-79): Hiragana/Katakana `぀-ヿ`→ja, Hangul
+- **Deterministic detector** — `detectLanguageFromText(text)`, the crown jewel:
+  - **Script ranges first** (unambiguous): Hiragana/Katakana `぀-ヿ`→ja, Hangul
     `가-힯`→ko, CJK `一-鿿`→zh, Hebrew `֐-׿`→he, Thai `฀-๿`→th,
     Devanagari `ऀ-ॿ`→hi, Bengali `ঀ-৿`→bn, Tamil `஀-௿`→ta, Telugu
-    `ఀ-౿`→te, Arabic `؀-ۿ`→ar. Note the **Cyrillic disambiguation** L78:
+    `ఀ-౿`→te, Arabic `؀-ۿ`→ar. Note the **Cyrillic disambiguation**:
     `Ѐ-ӿ` is Ukrainian if it contains `[іїєґ]`, else Russian — the pattern for
     "same script, different language."
-  - **Latin-script signal words** (L80-93): Spanish is scored by 3 regexes (diacritics/`¿¡`,
+  - **Latin-script signal words**: Spanish is scored by 3 regexes (diacritics/`¿¡`,
     content words, function words) and wins on **≥2 signals** or any `¿¡`; Vietnamese, French,
     Portuguese, German, Italian, Tagalog each detected by diacritic ranges + a short function-word
     set. Falls through to `en`. The **signal-count threshold** (not first-match) is what stops
     single shared words from false-positiving.
-- **Multi-field request resolver** — `requestedLanguageFromRequest` L46-63 shows the pattern:
+- **Multi-field request resolver** — `requestedLanguageFromRequest` shows the pattern:
   try an ordered list of candidate fields (explicit `language`, `preferredLanguage`,
   `targetLanguage`, a nested inputs object, then the locale) through `parseSupportedLanguage`, first
   hit wins. Generalize the field names to your own request shape.
-- **Bounded locale** — `localeFrom` L41-44: trim and `.slice(0, 32)` so a locale string can't be
+- **Bounded locale** — `localeFrom`: trim and `.slice(0, 32)` so a locale string can't be
   abused as an unbounded field.
 
 ## How to reapply (in a CLIENT build)

@@ -31,27 +31,29 @@ ask and the honest answer is "only the parts that can't hurt me."
 
 **Composes with:** **crm-mcp-server** (same transport — a Zod-typed MCP server in the Worker's own D1; this
 is the minimal-scope instance of it), **scoped-bearer-token** (the token store + hash + revoke — this
-authenticates against it, it does not mint its own), **governance-diode** / a Kingmaker-style oversight feed
+authenticates against it, it does not mint its own), **governance-diode** / an oversight feed
 (reuse its already-sanitized aggregates instead of computing new ones that might leak), and
 governed-operator-console (the human surface where the captured `[Assistant]` notes surface for action).
 
-## Reference implementation — EXACT source
-`ronininc-site/worker/muse-mcp.ts` (a `/mcp/<assistant>` route for an external AI connector):
-- **The privacy boundary — the allowlist view**: `worker/muse-mcp.ts:38-46` (`museContactView` returns
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/assistant-mcp.ts` (a `/mcp/<assistant>` route for an external AI connector):
+- **The privacy boundary — the allowlist view**: `worker/assistant-mcp.ts` (`assistantContactView` returns
   ONLY `name`, `company`, `status`, `last_touched`; email/phone/tags/notes are read from D1 but never
-  returned — the comment at `:36-37` states the rule).
-- Server + tools: `worker/muse-mcp.ts:48-97` (`createMuseServer`).
-  - Aggregate-only, reusing the oversight feed: `business_snapshot` `:52-57` and `list_alerts` `:59-64`
-    both call `statusSnapshot` / `alerts` imported from the Kingmaker oversight module (`:24`) — "totals
+  returned — the comment states the rule).
+- Server + tools: `worker/assistant-mcp.ts` (`createAssistantServer`).
+  - Aggregate-only, reusing the oversight feed: `business_snapshot` and `list_alerts`
+    both call `statusSnapshot` / `alerts` imported from the oversight module — "totals
     only, no names."
-  - `find_contact` capped + reduced: `:66-81` (`MAX_MATCHES=5` at `:27`; the SQL selects more columns but
-    the response maps every row through `museContactView`).
-  - The lone write, scope-gated: `capture_note` `:83-94` — refuses unless the token carries the
-    `muse:capture` scope (`:89`), and only inserts a `[Assistant]`-tagged row into the `captures` inbox.
-- Host + scope gate on every request: `worker/muse-mcp.ts:99-110` (`handleMuseMcp`): `ALLOWED_HOSTS` /
-  `.workers.dev` check `:101` (`ALLOWED_HOSTS` at `:26`), token authenticated via the shared
-  `authenticateMcp` (`:23`), and a hard `muse:read`-scope requirement `:104` before the handler mounts.
-- Wiring: routed alongside the trusted MCP endpoints in `worker/index.ts:301-306` (imported `:72`).
+  - `find_contact` capped + reduced: (`MAX_MATCHES=5`; the SQL selects more columns but
+    the response maps every row through `assistantContactView`).
+  - The lone write, scope-gated: `capture_note` — refuses unless the token carries the
+    `muse:capture` scope, and only inserts a `[Assistant]`-tagged row into the `captures` inbox.
+- Host + scope gate on every request: `worker/assistant-mcp.ts` (`handleAssistantMcp`): `ALLOWED_HOSTS` /
+  `.workers.dev` check (`ALLOWED_HOSTS`), token authenticated via the shared
+  `authenticateMcp`, and a hard `muse:read`-scope requirement before the handler mounts.
+- Wiring: routed alongside the trusted MCP endpoints in `worker/index.ts` (imported).
 
 ## How to reapply — the schema + THE INVARIANT
 1. Write the ALLOWLIST view FIRST: `assistantView(record) => { …only safe fields… }`. Select whatever you
@@ -71,15 +73,15 @@ governed-operator-console (the human surface where the captured `[Assistant]` no
 
 ## Gotchas — real pitfalls from the code + how it's validated
 - **The SQL can over-select; the response must under-return.** `find_contact` reads `email`/`phone`/`tags`
-  from D1 (`worker/muse-mcp.ts:74`) but the mapping through `museContactView` (`:80`) drops them. If you
+  from D1 (`worker/assistant-mcp.ts`) but the mapping through `assistantContactView` drops them. If you
   return raw rows you leak — always map. Validated by reading the tool's response shape, not the query.
 - **Reuse the PII-free aggregate, don't recompute.** `business_snapshot`/`list_alerts` call the SAME
-  `statusSnapshot`/`alerts` the oversight feed uses (`:24`, `:57`, `:64`) — a hand-rolled "summary" is
+  `statusSnapshot`/`alerts` the oversight feed uses — a hand-rolled "summary" is
   where names slip back in.
 - **Scope the write separately from the read.** A single `assistant:read` scope must NOT authorize the
-  capture write; `capture_note` re-checks `muse:capture` (`:89`) even though the handler already required
+  capture write; `capture_note` re-checks `muse:capture` even though the handler already required
   `muse:read` — least privilege is per-tool, not per-connection.
-- **Host-lock the endpoint.** `handleMuseMcp` refuses any host outside the allowlist (`:101`) so the
+- **Host-lock the endpoint.** `handleAssistantMcp` refuses any host outside the allowlist so the
   connector can't be pointed at a look-alike; keep the allowlist tight.
 - **Deployment gap to check:** the route can be wired in code yet not live in prod (this reference was
   built-and-routed but pending a prod deploy). Confirm the third party actually reaches it before telling

@@ -34,22 +34,24 @@ gameable). Reach for it whenever an admin/owner asks "is my team actually workin
   this is the *productivity read-model* over the same activity stream.
 - Every read is tenant-scoped (`d1-tenancy-wall`): pass the bound tenant + that tenant's own accounts as the roster.
 
-## Reference implementation — exact source
-- **Engine (pure core + durable I/O):** `TSS: server/src/runtime/crm-workforce-productivity.ts`
-  - `computeWorkforceProductivity(events, options)` — the PURE function (lines ~112–200): flat `ActivityEvent[]`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- **Engine (pure core + durable I/O):** `server/src/runtime/crm-workforce-productivity.ts`
+  - `computeWorkforceProductivity(events, options)` — the PURE function: flat `ActivityEvent[]`
     → per-employee + team `WorkforceDataset`. No DB, no time-of-call ambiguity (`options.now` injectable).
-  - `recordActivity(input)` — append one work event, best-effort (lines ~213–236).
-  - `getWorkforceProductivity(tenantId, options)` — read the tenant's window + compute (lines ~239–246).
-  - `DEFAULT_ACTIVITY_WEIGHTS` / `DEFAULT_PRESENCE_THRESHOLDS` (lines ~27–46) — the tunable defaults.
-- **Route + roster wiring:** `TSS: server/src/routes/merchant.ts`
-  - `GET /crm/workforce` (~line 208), role-gated (`requireRoles(['ROOT','OPERATOR'])`), `windowDays` clamped 1–90,
+  - `recordActivity(input)` — append one work event, best-effort.
+  - `getWorkforceProductivity(tenantId, options)` — read the tenant's window + compute.
+  - `DEFAULT_ACTIVITY_WEIGHTS` / `DEFAULT_PRESENCE_THRESHOLDS` — the tunable defaults.
+- **Route + roster wiring:** `server/src/routes/merchant.ts`
+  - `GET /crm/workforce`, role-gated (`requireRoles(['ROOT','OPERATOR'])`), `windowDays` clamped 1–90,
     roster = the tenant's own non-banned accounts mapped to `{employeeId, employeeName}`.
-  - `recordActivity({...})` fired best-effort from the action attributor (~line 130) — never fails the real action.
-- **Framework-neutral panel:** `TSS: app/src/dashboard/components/workforce-panel.ts`
+  - `recordActivity({...})` fired best-effort from the action attributor — never fails the real action.
+- **Framework-neutral panel:** `app/src/dashboard/components/workforce-panel.ts`
   - `renderWorkforcePanelHTML(dataset)` — PURE (dataset → XSS-escaped HTML string), so it is testable in Node.
   - `mountWorkforcePanel(el, endpoint)` — DOM-only fetch→render loop with loading + honest-failure states. React
     wraps it via a ref; a vanilla client CRM includes the file verbatim and calls `mountWorkforcePanel`.
-- **Proof:** `TSS: tests/crm-workforce-productivity/run.ts` and `tests/crm-workforce-panel/run.ts`.
+- **Proof:** `tests/crm-workforce-productivity/run.ts` and `tests/crm-workforce-panel/run.ts`.
 
 ## How to reapply
 1. **Schema** — one append-only table:

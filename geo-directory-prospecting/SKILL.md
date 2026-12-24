@@ -31,35 +31,37 @@ atom, extracted from this file), `rotating-leadgen-scheduler` (run it daily acro
 `governed-email-outreach` (send to what it queues). This is the SOURCE stage — it does not send, score
 fit long-term, or dial; those belong to the skills above.
 
-## Reference implementation (ronininc)
-`worker/lead-generation.ts` (whole file, ~646 lines) — confirmed read. Live and WIRED: workflow class
-exported at `index.ts:42`, launched from admin route `outreach/generate` (`admin.ts:389`), binding
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`worker/lead-generation.ts` — confirmed read. Live and WIRED: workflow class
+exported at `index.ts`, launched from admin route `outreach/generate` (`admin.ts`), binding
 `LEAD_GENERATION` in `wrangler.jsonc`. Schema: `migrations/0007_lead_generation_workflow.sql`
 (+`0022_lead_tracks.sql` for the partner/direct column).
 
 Key spans:
-- **Geocode → bbox** `discover()` L128-151: Nominatim `format=jsonv2&limit=1`, then **clamp** the bbox
+- **Geocode → bbox** `discover()`: Nominatim `format=jsonv2&limit=1`, then **clamp** the bbox
   to ±0.18 lat / ±0.22 lon around center so a large municipal boundary can't make Overpass enumerate a
   whole county.
-- **Vertical → OSM selectors** `selectors()` L77-94 (data-driven map) and `overpassQuery()` L96-106
+- **Vertical → OSM selectors** `selectors()` (data-driven map) and `overpassQuery()`
   (`nwr[...](bbox);out center tags N;`). The `~` in a selector becomes a regex clause.
-- **Overpass failover** L159-176: three endpoints tried in order, 25s `AbortSignal.timeout`, honest
+- **Overpass failover**: three endpoints tried in order, 25s `AbortSignal.timeout`, honest
   "temporarily unavailable" if all fail.
-- **Dedup** L182-193: `Set` keyed on email || website || `name|address`.
-- **Website enrichment** `enrich()` L354-385 → follows ≤2 `/about|/team|/leadership` pages
-  (`likelyTeamPages` L308-321), harvests emails (`emailsFromHtml` L244-249), finds the decision-maker
-  (`decisionMakerFromPage` L272-306, see decision-maker-email-extractor skill).
-- **Cold-start ranking** `rank()` L387-428: `need` (missing social/conversion/automation/legacy-stack
+- **Dedup**: `Set` keyed on email || website || `name|address`.
+- **Website enrichment** `enrich()` → follows ≤2 `/about|/team|/leadership` pages
+  (`likelyTeamPages`), harvests emails (`emailsFromHtml`), finds the decision-maker
+  (`decisionMakerFromPage`, see decision-maker-email-extractor skill).
+- **Cold-start ranking** `rank()`: `need` (missing social/conversion/automation/legacy-stack
   signals), `capacity` (scale/category/credibility words), `budgetFit` from `targetDealCents` via a
   log10 required-capacity curve, `matchScore = need*.42 + budgetFit*.43 + dataQuality*.15`.
-- **Prepare + queue** `prepareLead()` L430-457 (upsert `contacts` ON CONFLICT(email), blend with the
-  learned email score from `lead-learning`), `queueLead()` L459-477 (INSERT OR IGNORE into
+- **Prepare + queue** `prepareLead()` (upsert `contacts` ON CONFLICT(email), blend with the
+  learned email score from `lead-learning`), `queueLead()` (INSERT OR IGNORE into
   `campaign_recipients`, honor `outreach_suppressions`, store the score components + `match_reason` for
   auditability).
-- **Workflow orchestration** `LeadGenerationWorkflow.run()` L487-582: `step.do` per phase, per-batch
+- **Workflow orchestration** `LeadGenerationWorkflow.run()`: `step.do` per phase, per-batch
   enrich-and-rank (`ENRICHMENT_BATCH_SIZE=1`), a `skip-unreadable-*` step so one bad site never fails
   the run, final `queue-best-learned-matches` slice to `targetCount`.
-- **Public entry** `startLeadGeneration()` L608-646: validates location/count(1-100)/deal($500-$1M),
+- **Public entry** `startLeadGeneration()`: validates location/count(1-100)/deal($500-$1M),
   refuses a second concurrent run, creates the campaign, launches.
 
 ## How to reapply it
@@ -77,7 +79,7 @@ Key spans:
 5. **Route.** Wire an admin POST (e.g. `outreach/generate`) to `startLeadGeneration`. Optionally add
    the rotating-leadgen-scheduler skill to run it unattended.
 6. **User-Agent + contact email.** Set a real UA and contact email on the Nominatim/Overpass fetches
-   (L14, L133) per each service's usage policy.
+ per each service's usage policy.
 
 ## Gotchas (from the code + memory)
 - **Nominatim/Overpass etiquette:** one geocode per run, a descriptive User-Agent, a contact email in
@@ -86,14 +88,14 @@ Key spans:
   trip; an unquoted regex value yields Overpass **400**; concurrent Overpass calls get rate-limited, so
   keep it one-in-flight.
 - **Under-deliver on purpose:** the run returns fewer than `targetCount` rather than padding the queue
-  with weak matches (thresholds `MIN_HIGH_VALUE_MATCH=65 / NEED=55 / CAPACITY=40`, L19-21). Don't
+  with weak matches (thresholds `MIN_HIGH_VALUE_MATCH=65 / NEED=55 / CAPACITY=40`). Don't
   "fix" this by lowering thresholds to hit a volume number.
-- **Free-plan CPU:** enrichment keeps a raw 9 KB HTML prefix instead of full DOM cleanup (L376-378) and
+- **Free-plan CPU:** enrichment keeps a raw 9 KB HTML prefix instead of full DOM cleanup and
   batches one candidate per durable step; heavy regex on a rendered page will blow the CPU limit.
-- **SSRF:** `isPublicWebsite()` L212-224 rejects localhost/`.local`/`.internal`/IP-literal/non-80-443
+- **SSRF:** `isPublicWebsite()` rejects localhost/`.local`/`.internal`/IP-literal/non-80-443
   ports before any fetch — keep it; candidate websites are attacker-influenced input.
-- **One run at a time:** L621 refuses to start if a `queued`/`running` run exists; the scheduler relies
+- **One run at a time:** refuses to start if a `queued`/`running` run exists; the scheduler relies
   on this. A stuck run blocks the schedule until it completes or is marked failed.
 - **Email is the identity key:** `contacts` upsert is `ON CONFLICT(email)`; a candidate with no public
-  email is dropped at `prepareLead` (L432). Sourcing volume is gated by email discovery — pair with
+  email is dropped at `prepareLead`. Sourcing volume is gated by email discovery — pair with
   contact-enrichment-deliverability / decision-maker-email-extractor to lift it.

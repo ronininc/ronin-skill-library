@@ -28,27 +28,28 @@ Composes with: **gltf-draco-model-normalizer** (supplies `loadModel`), **paramet
 (supplies `loadProcedural`), **immersive-evidence-workspace** (the gallery that hands a product to this
 studio), **website-build-standard** (the host page), **web-effects-catalog** (page-level motion around it).
 
-## Reference implementation — exact source
-Repo: `~/Projects/clients/supercar-garage`.
-- Scene + renderer setup — `public/js/studio.js:48-104`
-  - PBR-correct renderer: sRGB encoding + ACES Filmic tone mapping + exposure — `studio.js:51-53`
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Scene + renderer setup — `public/js/studio.js`
+  - PBR-correct renderer: sRGB encoding + ACES Filmic tone mapping + exposure — `studio.js`
   - **Free reflections with no HDR file**: PMREM-bake a `RoomEnvironment` into `scene.environment` —
-    `studio.js:65-66` (this is what makes clearcoat paint look wet without shipping an .hdr)
-  - Floor disc + cylindrical backdrop wall (BackSide) — `studio.js:68-77`
-  - Key directional (shadow-casting) + hemisphere fill + tinted rim spotlight — `studio.js:79-88`
-  - OrbitControls with damping + distance/polar clamps; `start` event kills auto-rotate — `studio.js:90-94`
-- Per-item tinted backdrop + floor glow, generated on a 2D canvas — `studio.js:26-46`, applied in
-  `setGlow` — `studio.js:118-122`
-- Cinematic fly-in / reframe camera tween — `frameHero` `studio.js:124-133`, eased in
-  `frame()` `studio.js:261-278` (idle turntable + wheel spin + tween all live in `frame`)
-- **Live repaint** — `setPaint` `studio.js:249`; the body material is a `MeshPhysicalMaterial` with
-  `clearcoat:1.0` over a metallic base — see `carBuilder.js:67-69` (procedural) and `studio.js:202-203`
+    `studio.js` (this is what makes clearcoat paint look wet without shipping an .hdr)
+  - Floor disc + cylindrical backdrop wall (BackSide) — `studio.js`
+  - Key directional (shadow-casting) + hemisphere fill + tinted rim spotlight — `studio.js`
+  - OrbitControls with damping + distance/polar clamps; `start` event kills auto-rotate — `studio.js`
+- Per-item tinted backdrop + floor glow, generated on a 2D canvas — `studio.js`, applied in
+  `setGlow` — `studio.js`
+- Cinematic fly-in / reframe camera tween — `frameHero` `studio.js`, eased in
+  `frame()` `studio.js` (idle turntable + wheel spin + tween all live in `frame`)
+- **Live repaint** — `setPaint` `studio.js`; the body material is a `MeshPhysicalMaterial` with
+  `clearcoat:1.0` over a metallic base — see `carBuilder.js` (procedural) and `studio.js`
   (model). Recolor is a single `material.color.set(hex)`.
 - Clean teardown on product swap — `clearCurrent` disposes geometry + materials + textures —
-  `studio.js:106-116`
-- App wiring (the pattern to copy): open studio + build swatches + load — `public/js/app.js:77-99`;
-  swatch dock builds from a `paints:[{name,hex}]` array — `app.js:105-123`; button/keyboard wiring +
-  `Studio.init` in boot — `app.js:205-225`.
+  `studio.js`
+- App wiring (the pattern to copy): open studio + build swatches + load — `public/js/app.js`;
+  swatch dock builds from a `paints:[{name,hex}]` array — `app.js`; button/keyboard wiring +
+  `Studio.init` in boot — `app.js`.
 
 ## How to reapply
 1. **Drop in** `studio.js` + the bundled `vendor/` (three.min.js, OrbitControls, RoomEnvironment; add
@@ -58,19 +59,19 @@ Repo: `~/Projects/clients/supercar-garage`.
    repaint, camera) is identical.
 3. **UI**: a canvas `#stage`, a swatch dock built from `product.paints` (each swatch calls
    `Studio.setPaint`), and Spin/Reset/Front buttons wired to `setAutoRotate/resetView/frontView`
-   (`app.js:211-221`).
+   (`app.js`).
 4. **Resize contract**: call `Studio.resize()` on a `requestAnimationFrame` AND again on a short timeout
-   after you reveal the canvas (`app.js:96-97`) — the container has no size until layout settles.
+   after you reveal the canvas (`app.js`) — the container has no size until layout settles.
 
 ## Gotchas (from the code)
 - **Dispose or you leak GPU memory.** Every product swap must traverse-and-dispose geometry, materials,
-  and every `material.map` (`studio.js:106-116`); WebGL does not garbage-collect these.
-- **PBR needs the two renderer settings.** Without sRGB encoding + ACES tone mapping (`studio.js:51-53`)
-  clearcoat paint and reflections look flat/washed. RoomEnvironment PMREM (`:65-66`) is what supplies the
+  and every `material.map` (`studio.js`); WebGL does not garbage-collect these.
+- **PBR needs the two renderer settings.** Without sRGB encoding + ACES tone mapping (`studio.js`)
+  clearcoat paint and reflections look flat/washed. RoomEnvironment PMREM is what supplies the
   reflections — you do NOT need to ship an HDR.
 - **Canvas is 0×0 until its container is laid out.** Size it after a rAF + a delayed second call, or the
-  first frame renders into a zero viewport (`app.js:96-97`, `studio.js:280-287` reads `clientWidth`).
+  first frame renders into a zero viewport (`app.js`, `studio.js` reads `clientWidth`).
 - **Orbit must cancel the turntable**, or the model fights the user; hook `controls` `start`
-  (`studio.js:94`) to clear `autoRotate` and any running tween.
+  (`studio.js`) to clear `autoRotate` and any running tween.
 - **Some baked single-texture meshes can't cleanly recolor** — gate the paint dock behind a per-product
-  `noPaint` flag and hide it rather than shipping a broken configurator (`app.js:87-89`).
+  `noPaint` flag and hide it rather than shipping a broken configurator (`app.js`).

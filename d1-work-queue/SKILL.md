@@ -29,10 +29,12 @@ invocations draw from one list and an item must be processed once — leads, job
 tasks. When you need the whole governed power-dialer (build the daily list + compliance +
 disposition→learning), use `crm-build-standard`; this is the claim-once mechanism underneath.
 
-## Reference implementation (extracted from — open before lifting)
-Wavelygth build (`~/Projects/clients/wavelygth`), a Cloudflare Worker + D1 shared "call_queue"
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+An investor-portal build, a Cloudflare Worker + D1 shared "call_queue"
 worked by multiple agent seats at once:
-- **Backend** `worker/index.js` L2451-2493 (`handleDialerNext`) — the two moves:
+- **Backend** `worker/index.js` (`handleDialerNext`) — the two moves:
   - **Stale reclaim** (before serving): `UPDATE call_queue SET status='queued', claimed_by=NULL
     WHERE day=? AND status='serving' AND (locked_at IS NULL OR locked_at < ?)` with a
     `now − 10min` cutoff — returns abandoned rows to the pool.

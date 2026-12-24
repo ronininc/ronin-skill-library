@@ -27,18 +27,20 @@ person consented, in the exact words shown, at a real IP/time — this is that r
   these writes). It is the precondition for `lead-marketplace-auto-match` and `predictive-dialer-pacing`.
 - **Use it** on any consent-gated intake: PI/accident, insurance, mortgage, debt-relief, home-services leads.
 
-## Reference implementation (exact source)
-- Gate + atomic commit: `/Users/robbiebrown/Projects/case-plug/src/index.js:93-160` (`handleIntake`).
-  - Consent gate (no consent -> 422, nothing stored): `index.js:109-110`.
-  - DNC scrub before any write: `index.js:111-115`.
-  - Matching-key sanitization (state/case_type constrained to safe values so no `%` wildcard match): `index.js:105-108`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Gate + atomic commit: `src/index.js` (`handleIntake`).
+  - Consent gate (no consent -> 422, nothing stored): `index.js`.
+  - DNC scrub before any write: `index.js`.
+  - Matching-key sanitization (state/case_type constrained to safe values so no `%` wildcard match): `index.js`.
   - **Atomic** lead + consent proof via `env.DB.batch([leadStmt, consentStmt])` with the consent bound to
-    `last_insert_rowid()`: `index.js:135-149`.
-  - Conflict disqualification (already-represented -> stored but `stage='disqualified'`, never matched): `index.js:152-157`.
-- Schema: `consents` (with `consent_text`, `consent_version`, `ip`, `user_agent`, `source_url`) `schema.sql:84-96`;
-  `dnc` `schema.sql:110-115`; `leads.already_represented` + stage CHECK `schema.sql:69-74`.
-- Certified-consent seam (TrustedForm/Jornaya): `consent_certs` table `schema.sql:249-253`; the dialer accepts
-  an intake consent **OR** a `status='claimed'` cert as the consent basis `dialer.js:48-52`.
+    `last_insert_rowid()`: `index.js`.
+  - Conflict disqualification (already-represented -> stored but `stage='disqualified'`, never matched): `index.js`.
+- Schema: `consents` (with `consent_text`, `consent_version`, `ip`, `user_agent`, `source_url`) `schema.sql`;
+  `dnc` `schema.sql`; `leads.already_represented` + stage CHECK `schema.sql`.
+- Certified-consent seam (TrustedForm/Jornaya): `consent_certs` table `schema.sql`; the dialer accepts
+  an intake consent **OR** a `status='claimed'` cert as the consent basis `dialer.js`.
 
 ## How to reapply
 1. **Schema** — three tables. `consents(lead_id, consented, consent_text, consent_version, ip, user_agent,
@@ -59,9 +61,9 @@ person consented, in the exact words shown, at a real IP/time — this is that r
   leaves a stored-but-unconsented lead — exactly the record you can't defend. The batch is the whole point.
 - **Never dedupe a repeat caller by phone/email.** A real person can be in an accident twice; idempotency is
   by submission key only (see `idempotent-public-submission`).
-- **Sanitize state/case_type before they touch a LIKE/IN.** `index.js:105-108` strips to `[A-Z]{2}` / `[a-z_]`
+- **Sanitize state/case_type before they touch a LIKE/IN.** `index.js` strips to `[A-Z]{2}` / `[a-z_]`
   so a crafted `case_type:"%"` can't wildcard-match (and bill) a partner downstream.
 - **Disqualified ≠ deleted.** A represented/conflicted lead is stored (you may owe a source ROI record) but
   its `stage='disqualified'` must exclude it from every match/dial query — enforce that in the WHERE, not by trust.
 - **A cert is only a consent basis once CLAIMED.** Never dial on an `unclaimed` `consent_certs` row.
-- **Public responses never leak internal error detail** (`index.js:336-340`) — a 500 is `{error:"server_error"}`.
+- **Public responses never leak internal error detail** (`index.js`) — a 500 is `{error:"server_error"}`.

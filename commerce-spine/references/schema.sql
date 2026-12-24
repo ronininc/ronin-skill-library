@@ -4,7 +4,7 @@
 -- (marked "-- ENC"); PAID / refund succeeded only from a verified gateway webhook.
 --
 -- Apply as numbered migrations (0001_init.sql, 0002_..., additive) exactly like
--- slik-team-board/worker/migrations and pineapple-disposables/worker/migrations.
+-- crew-portal and wholesale-store builds.
 -- SQLite PRAGMAs (set by the Worker, not here): WAL, synchronous=FULL, foreign_keys=ON.
 --
 -- D1 10 GB PER-DATABASE LIMIT: a node grows past it by spreading customers across

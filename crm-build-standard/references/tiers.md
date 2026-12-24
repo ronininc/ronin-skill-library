@@ -1,6 +1,6 @@
 # CRM tiers — good / better / best packaging
 
-The house way to **sell** the CRM: one build, three price points. The whole Ronin OS
+The house way to **sell** the CRM: one build, three price points. The whole CRM OS
 ships in every instance; a single `tier` value decides what's **unlocked**. Apps above
 the instance's tier render as **locked** (greyed, un-installable, "Upgrade to unlock") —
 that locked state *is* the upsell path, and upgrading a client is a one-field change, not
@@ -27,17 +27,17 @@ Everything a service business needs to run leads → work → get paid. No ML, n
 ### Tier 2 — BETTER · "CRM + Growth + AI"
 Everything in Good, plus the growth engine, the governed AI operator, and a team.
 - **Lead engine**: Lead Finder (find + qualify + decision-makers), outreach + deliverability, reactivation win-backs.
-- **Team**: Sales Team (recruit reps, distribute leads) + the **rep coaching tier of Solomon** (Workers-AI, whisper-in), scoreboard.
+- **Team**: Sales Team (recruit reps, distribute leads) + the **rep coaching tier of the assistant** (Workers-AI, whisper-in), scoreboard.
 - **Partners / referrals**.
 - **Studio**: content + auto-blog + 8am/8pm SEO cadence + social lines.
-- **Automation & AI**: Autopilot (reply triage), the Solomon console, and the **Solomon Pipeline** — the autonomous planner that reads live state and proposes/runs the next actions (Kingmaker gates money & sends).
+- **Automation & AI**: Autopilot (reply triage), the operator console, and the **Autonomous Pipeline** — the autonomous planner that reads live state and proposes/runs the next actions (the oversight system gates money & sends).
 - **Intelligence** (governed): explainable **scoring** + **forecasting** (pure-JS, zero neurons) and **LLM assist** (Workers AI, free within the daily neuron budget; never auto-sends).
 
-### Tier 3 — BEST · "Full Ronin OS"
+### Tier 3 — BEST · "CRM OS"
 Everything in Better, plus the full sovereign command surface and the multi-engine deal machine.
 - **Ops Map**: live targets, districts, routes, street view — the full-OS command surface.
-- **Ronin Wholesale**: the real-estate/other-vertical deal engine (find → score → match → draft → close), incl. the RE-wholesale planner vertical (`re_vertical`).
-- **Ronin Flipper** + **Ronin Dropshipping** + **Opportunity Markets**.
+- **The operator Wholesale**: the real-estate/other-vertical deal engine (find → score → match → draft → close), incl. the RE-wholesale planner vertical (`re_vertical`).
+- **flip-desk** + **the operator Dropshipping** + **Opportunity Markets**.
 - **Semantic** layer (embeddings-in-D1 + in-Worker cosine on free; Vectorize on Paid).
 - **Power dialer** (governed, DNC/TCPA/consent-gated; needs a telephony account, not a CF cost).
 
@@ -46,11 +46,11 @@ Everything in Better, plus the full sovereign command surface and the multi-engi
 
 ## How the gate works (the proven runtime mechanism)
 
-Built and proven in the Ronin OS codebase — reuse it, don't re-invent:
+Built and proven in the CRM OS codebase — reuse it, don't re-invent:
 
 - **`app_store.min_tier`** (migration `0061_crm_tiers.sql`): every app in the App Store catalog
   (`0035_app_store.sql`) carries `min_tier` 1/2/3. Each app owns one or more nav tabs.
-- **`instance_config`** (singleton, `0061`): the instance's `tier` (1/2/3, default 3 = Ronin's own
+- **`instance_config`** (singleton, `0061`): the instance's `tier` (1/2/3, default 3 = your own
   full OS) + optional white-label `client_name` / `brand_color`.
 - **`worker/app-store.ts`**:
   - `instanceTier(env)` — the current tier.
@@ -73,7 +73,7 @@ Fold the tier into the full-client chain from `SKILL.md` — recon → site → 
 as one extra parameter. When the operator says **"build a Tier-2 CRM for [client]"**:
 
 1. **Run the chain** exactly as in `SKILL.md` (business-profile-recon → website-build-standard →
-   this CRM brain → cf-deploy). The CRM brain provisions the Ronin OS instance and applies migrations
+   this CRM brain → cf-deploy). The CRM brain provisions the CRM OS instance and applies migrations
    `0001…` through the current head (which includes `0061`).
 2. **Set the sold tier** at provision time — the only tier-specific step. Either:
    - after the owner is seeded, call `POST /api/admin/instance/tier {tier: N}` as the owner, **or**

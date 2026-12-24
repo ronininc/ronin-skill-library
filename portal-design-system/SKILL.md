@@ -27,14 +27,16 @@ single-file SPA (it is the styling layer `vanilla-spa-shell`, `vanilla-svg-chart
 and `ops-console` all assume), and design it so `white-label-branding` can reskin
 it live by overriding three CSS vars.
 
-## Reference implementation
-Extracted from the Wavelygth investor portal (patterns only, no client data):
-- `~/Projects/clients/wavelygth/portal/index.html` **L11-166** — the entire `<style>`.
-  - **L12-18** — `:root` token block (the whole palette + type stacks + `--spectral` gradient).
-  - **L8-10** — the Google Fonts `<link>` (Fraunces + Space Grotesk) with `preconnect`.
-  - L19-23 reset + `.wrap` container; L26-40 header/crest/avatars; L42-54 `.pop`/`.popCard` modal shells; L56-63 panels + type scale + responsive `.grid`; L65-72 forms + `.cta`/`.err`/`.note`; L74-78 auth card; L80-89 dashboard hero + `.tabs`/`.tab`; L91-103 `.dropzone` + upload bars + `textarea`/`.kindBadge`; L105-117 tables + `.chip.verified/market/modeled/pending` + `.tblwrap`; L119-123 chart holders; L125-139 POF sheet **plus the `@media print` block**; L141-151 admin bits + `.sysAct`; **L152-162 the `@media(max-width:640px)` block**; L163-165 `.hidden` + `.toast`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
 
-## The token contract (copy L12-18 verbatim, then rename nothing)
+Extracted from the investor portal (patterns only, no client data):
+- `portal/index.html` — the entire `<style>`.
+  - `:root` token block (the whole palette + type stacks + `--spectral` gradient).
+  - the Google Fonts `<link>` (Fraunces + Space Grotesk) with `preconnect`.
+  - reset + `.wrap` container; header/crest/avatars; `.pop`/`.popCard` modal shells; panels + type scale + responsive `.grid`; forms + `.cta`/`.err`/`.note`; auth card; dashboard hero + `.tabs`/`.tab`; `.dropzone` + upload bars + `textarea`/`.kindBadge`; tables + `.chip.verified/market/modeled/pending` + `.tblwrap`; chart holders; POF sheet **plus the `@media print` block**; admin bits + `.sysAct`; ** the `@media(max-width:640px)` block**; `.hidden` + `.toast`.
+
+## The token contract (copy verbatim, then rename nothing)
 ```css
 :root{
   --ink:#05070a; --panel:#0a0e13; --panel2:#0e141b; --fg:#eef2f6; --muted:#8b97a6;
@@ -50,9 +52,9 @@ is the signature gradient for CTAs, avatars, and the wordmark. **Every rule read
 var — no rule hard-codes a hex.** That is what makes the whole system re-skinnable.
 
 ## How to reapply it
-1. In `<head>`: add the fonts `<link>` (L8-10) — always with real fallbacks
+1. In `<head>`: add the fonts `<link>` — always with real fallbacks
    (`system-ui`, `Georgia`) so it renders before/without the webfont.
-2. Paste the full `<style>` (L11-166) into the page. Nothing else is required; it
+2. Paste the full `<style>` into the page. Nothing else is required; it
    is self-contained and dependency-free.
 3. Build markup against the class vocabulary:
    - Layout: `.wrap` (max 1120px, gutter) → `<header><div class="wrap bar">…` → `<main class="wrap">`.

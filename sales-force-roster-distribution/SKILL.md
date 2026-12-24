@@ -38,26 +38,28 @@ captures leads and the operator wants them routed to a human sales force instead
 - **cf-abuse-guard** — the /join honeypot here is minimal; add its rate-limit/Turnstile for a hardened
   public recruiting form.
 
-## Reference implementation (ronininc — open and confirm before lifting)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 Catalog pointer: `CRM_SKILLS_CATALOG.md` → "sales-force-roster-distribution".
-- **`worker/sales-team.ts` L1–151** — the whole engine:
-  - `ARCHETYPES` / `STATUSES` / `STATUS_RANK` sets + `MAX_ASSIGN_PER_RUN = 200` (per-tick ceiling) — L13–16
-  - `dayStart()` — UTC-midnight epoch seconds, the daily-cap boundary — L21–24
+- **`worker/sales-team.ts`** — the whole engine:
+  - `ARCHETYPES` / `STATUSES` / `STATUS_RANK` sets + `MAX_ASSIGN_PER_RUN = 200` (per-tick ceiling)
+  - `dayStart()` — UTC-midnight epoch seconds, the daily-cap boundary
   - `salesTeamDashboard(env)` — roster + `counts` by status + `active_reps` + `recommended_daily_leads`
-    (`SUM(leads_per_day) WHERE status='active'`) + `unassigned_pool` — L28–49
-  - `saveRep(request, env)` — admin create/update; email is UNIQUE → **409** on duplicate insert — L53–82
+    (`SUM(leads_per_day) WHERE status='active'`) + `unassigned_pool`
+  - `saveRep(request, env)` — admin create/update; email is UNIQUE → **409** on duplicate insert
   - `applyRep(request, env, url)` — public /join: same-origin gate, `website_hp` honeypot,
-    `ON CONFLICT(email) DO UPDATE` upsert, `status='applied'`, `source='join-page'` — L85–106
-  - `distributeLeads(env)` — the round-robin cron core — L114–151
+    `ON CONFLICT(email) DO UPDATE` upsert, `status='applied'`, `source='join-page'`
+  - `distributeLeads(env)` — the round-robin cron core
 - **`migrations/0024_sales_team.sql`** — `reps` table; `ALTER TABLE contacts ADD COLUMN assigned_rep_id`
   + `assigned_at` + index; and `campaigns.campaign_kind`/`archetype` (so one recruiting campaign per
   archetype reuses the outreach engine — outreach itself is governed-email-outreach, not this skill).
-- **Routing:** `worker/admin.ts` **L314–316** — `GET sales-team`, `POST sales-team/rep`,
-  `POST sales-team/distribute`; gated behind the `team` section in `SUB_SECTION` (`auth.ts` L185).
-- **Public route + cron:** `worker/index.ts` **L59** (`/api/join` → `applyRep`) and **L207**
+- **Routing:** `worker/admin.ts` — `GET sales-team`, `POST sales-team/rep`,
+  `POST sales-team/distribute`; gated behind the `team` section in `SUB_SECTION` (`auth.ts`).
+- **Public route + cron:** `worker/index.ts` (`/api/join` → `applyRep`) and
   (`distributeLeads(env)` inside the `scheduled` handler's `Promise.all`, `.catch`-guarded so it can
-  never abort the other cron tasks). Import at **L21**.
-- **UI:** `public/admin/admin.js` **L2026–2104** — `loadSalesTeam` (metrics + add-rep form + roster with
+  never abort the other cron tasks). Import.
+- **UI:** `public/admin/admin.js` — `loadSalesTeam` (metrics + add-rep form + roster with
   inline status/commission/allotment edit + "Distribute leads now" button) and `stRepRow`.
 
 ## How to reapply it
@@ -70,7 +72,7 @@ Catalog pointer: `CRM_SKILLS_CATALOG.md` → "sales-force-roster-distribution".
    `Math.min/Math.max/Math.floor`, `validEmail` with CRLF rejection). Keep the dashboard's
    `recommended_daily_leads` = sum of active allotments — it's the operator's capacity readout.
 3. **Wire the distributor into cron.** Add `distributeLeads(env).catch(...)` to your `scheduled`
-   `Promise.all` (mirror index.ts:207) so a throw never aborts the other tasks. Also expose a manual
+   `Promise.all` (mirror index.ts) so a throw never aborts the other tasks. Also expose a manual
    `POST .../distribute` (returns `{assigned, reps_fed, pool_remaining}`) for a "distribute now" button.
 4. **Public /join route.** Route `/api/join` → `applyRep`; it self-guards (same-origin + honeypot).
    Ship a static `/join/` page that POSTs `{name,email,phone,archetype,message,website_hp}`.
@@ -79,7 +81,7 @@ Catalog pointer: `CRM_SKILLS_CATALOG.md` → "sales-force-roster-distribution".
 6. **UI.** Copy `loadSalesTeam`/`stRepRow` — metric strip, add-rep form, roster rows with inline
    status/commission/allotment `<select>`+number inputs and per-row Save, plus the Distribute button.
 
-### The distribution algorithm (the reusable core — worker/sales-team.ts L114–151)
+### The distribution algorithm (the reusable core — worker/sales-team.ts)
 - Select active reps with `leads_per_day > 0`, **`ORDER BY COALESCE(last_assigned_at,0) ASC`** — the rep
   fed least recently goes first (round-robin fairness), `LIMIT 200`.
 - Per rep: `done = COUNT(contacts WHERE assigned_rep_id=rep AND assigned_at>=dayStart())`;

@@ -15,8 +15,8 @@ What is an entity here, and what do you know about it?
 ## 2. The pipeline (`pipeline_stages`)
 The stages a record moves through, as DATA not code. Examples:
 - **Service/sales:** new → contacted → qualified → proposal → won / lost.
-- **PI lead-gen (case-plug):** captured → consented → matched → billed.
-- **Wholesale (pineapple):** prospect → first-order → repeat → at-risk → churned.
+- **PI lead-gen (a lead-marketplace build):** captured → consented → matched → billed.
+- **Wholesale (a wholesale-store build):** prospect → first-order → repeat → at-risk → churned.
 - **Support/portal:** onboarding → active → dormant.
 Each stage change writes an `activities` row (`kind:'stage_change'`). Stage transitions are where you
 hang triggers (notify owner, start a dialer session, send a governed draft).
@@ -28,7 +28,7 @@ staff see all records or only `owner_user_id = me`.
 
 ## 4. Channels + intelligence + outreach (each behind its guardrail)
 - **Capture channels:** which `cf-forms` (contact, booking, lead, RSVP) feed the CRM.
-- **Intelligence** (`references/intelligence/`): pick what fits and write the feature extractors —
+- **Intelligence** (`references/intelligence/`): pick what fits and write the feature extractors
   - **scoring** → lead-conversion / churn / reorder propensity (pure-JS, explainable, no egress);
   - **forecasting** → reorder/demand or cost/duration off the `activities`/ledger series;
   - **semantic** → dedup + "find similar" + recommendations (Vectorize);

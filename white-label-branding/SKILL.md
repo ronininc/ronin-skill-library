@@ -27,17 +27,19 @@ persists in D1 and re-themes the app — and the login card — at runtime by
 overriding CSS variables. One portal, reskinned per client. Use whenever a build
 is resold to multiple tenants/partners or the client wants to own the look.
 
-## Reference implementation
-`~/Projects/clients/wavelygth` (patterns only, no client data):
-- **portal/index.html L2073-2100** — `DEFAULT_BRAND`, `applyBranding(s)` (overrides `--blue`/`--cyan`/`--ink` + rebuilds `--spectral`, swaps header + login crest), `loadBranding()` (GETs the public endpoint).
-- **portal/index.html L2200-2244** — the admin settings modal: open/prefill, live-preview `input` listeners on the color pickers, logo upload (750 KB guard) + clear, save (PUT), reset.
-- **portal/index.html L12-18** — the `:root` CSS-var tokens being overridden.
-- Markup: header crest **L202-208**, login-card crest **L173-175**, settings modal **L659-680** (color inputs `setPrimary`/`setAccent`/`setBg`, `setName`, `logoInput`, `setLogoPrev`).
-- **worker/index.js L432-475** — `BRAND_KEYS`, `readSettings()`, `handleSettingsGet()` (public), `handleSettingsUpdate()` (admin; hex + image + size validation, batched upsert/delete, audit).
-- **worker/index.js L3095** — `GET /api/settings` (PUBLIC, before auth). **L3225** — `PUT /api/admin/settings` (admin-gated).
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+`your project` (patterns only, no client data):
+- **portal/index.html** — `DEFAULT_BRAND`, `applyBranding(s)` (overrides `--blue`/`--cyan`/`--ink` + rebuilds `--spectral`, swaps header + login crest), `loadBranding()` (GETs the public endpoint).
+- **portal/index.html** — the admin settings modal: open/prefill, live-preview `input` listeners on the color pickers, logo upload (750 KB guard) + clear, save (PUT), reset.
+- **portal/index.html** — the `:root` CSS-var tokens being overridden.
+- Markup: header crest, login-card crest, settings modal (color inputs `setPrimary`/`setAccent`/`setBg`, `setName`, `logoInput`, `setLogoPrev`).
+- **worker/index.js** — `BRAND_KEYS`, `readSettings()`, `handleSettingsGet()` (public), `handleSettingsUpdate()` (admin; hex + image + size validation, batched upsert/delete, audit).
+- **worker/index.js** — `GET /api/settings` (PUBLIC, before auth). — `PUT /api/admin/settings` (admin-gated).
 - **worker/migrations/0006_profile_branding.sql** — the `app_settings(key,value,updated_at)` table.
 
-## The core trick — apply branding by overriding CSS vars (L2076-2096)
+## The core trick — apply branding by overriding CSS vars
 ```js
 const DEFAULT_BRAND = { brand_primary:'#5b8cff', brand_accent:'#38e6d0', brand_bg:'#05070a', portal_name:'AppName', logo_data:'' };
 let BRAND = { ...DEFAULT_BRAND };
@@ -64,7 +66,7 @@ async function loadBranding(){ try{ applyBranding((await api('/api/settings')).s
 Because it only sets a few custom properties, **every rule in the design system
 that reads those vars re-colors for free** — no per-element restyling.
 
-## The server side (worker/index.js L437-475)
+## The server side (worker/index.js)
 - `BRAND_KEYS = ['brand_primary','brand_accent','brand_bg','portal_name','logo_data']` — the only writable keys.
 - Validate on write: colors against `HEX_RE = /^#[0-9a-fA-F]{3,8}$/`; `portal_name` truncated to 60; `logo_data` must match `^data:image/(png|jpeg|jpg|gif|webp|svg\+xml);base64,` and be under `LOGO_MAX` (~1 MB); `null`/`''` deletes the key (→ falls back to default).
 - Upsert via `INSERT … ON CONFLICT(key) DO UPDATE`, all in one `env.DB.batch()`, then `audit(env, me.id, 'settings_updated', null)`.
@@ -73,16 +75,16 @@ that reads those vars re-colors for free** — no per-element restyling.
 ## How to reapply it
 1. Build on `portal-design-system` (or any app whose colors are CSS vars). Give the crest two states in markup — a default SVG/wordmark and a hidden `<img>` — on BOTH the header and the login card, with the id quads above.
 2. Migration: `CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT NOT NULL);` (0006). It's shared with other settings consumers (e.g. `ops-console` email config) — additive, key/value.
-3. Worker: add `readSettings`, `handleSettingsGet`, `handleSettingsUpdate` (L432-475) with the hex/image/size validation. Route `GET /api/settings` in the PUBLIC/pre-auth block; `PUT /api/admin/settings` admin-gated.
-4. Front end: paste `applyBranding` + `loadBranding`; call `loadBranding()` at the very top of your auth init (`vanilla-spa-shell`'s `initAuth` does exactly this, L711) so the login screen is themed before sign-in.
-5. Admin modal (L2200-2244): color `<input type=color>` pickers with `input` listeners that call `applyBranding({...BRAND, …})` for LIVE preview; a logo picker that reads the file to a data-URI with a client size guard; Save → `PUT` then `applyBranding(d.settings)`; **Close → `loadBranding()` to discard the unsaved preview**; Reset → PUT all-null.
+3. Worker: add `readSettings`, `handleSettingsGet`, `handleSettingsUpdate` with the hex/image/size validation. Route `GET /api/settings` in the PUBLIC/pre-auth block; `PUT /api/admin/settings` admin-gated.
+4. Front end: paste `applyBranding` + `loadBranding`; call `loadBranding()` at the very top of your auth init (`vanilla-spa-shell`'s `initAuth` does exactly this) so the login screen is themed before sign-in.
+5. Admin modal: color `<input type=color>` pickers with `input` listeners that call `applyBranding({...BRAND, …})` for LIVE preview; a logo picker that reads the file to a data-URI with a client size guard; Save → `PUT` then `applyBranding(d.settings)`; **Close → `loadBranding()` to discard the unsaved preview**; Reset → PUT all-null.
 6. Gate the ⚙ settings button to admins (`vanilla-spa-shell` reveals it in `enter()`).
 
 ## Gotchas
 - **Public read is the whole point — but it's PUBLIC.** Only ever expose the brand keys through it; never fold private settings into the same `app_settings` read that `/api/settings` returns (the email API key, Google secrets, etc. are read by *other* handlers, never returned by `handleSettingsGet`). Keep the public getter to brand fields.
-- **Live preview must be discarded on cancel.** The color `input` listeners mutate the live page immediately; if the admin closes without saving you must re-`loadBranding()` (L2211) or the page keeps the un-saved colors until reload.
-- **`pendingLogo` tri-state:** `undefined` = unchanged (don't send), `''` = cleared (send to delete), string = new data-URI. Only include `logo_data` in the PUT when it's not `undefined` (L2201, L2231) — otherwise a color-only save would wipe the logo.
+- **Live preview must be discarded on cancel.** The color `input` listeners mutate the live page immediately; if the admin closes without saving you must re-`loadBranding()` or the page keeps the un-saved colors until reload.
+- **`pendingLogo` tri-state:** `undefined` = unchanged (don't send), `''` = cleared (send to delete), string = new data-URI. Only include `logo_data` in the PUT when it's not `undefined` — otherwise a color-only save would wipe the logo.
 - **Validate colors AND the logo server-side.** The client guard (750 KB) is UX; the server cap (`LOGO_MAX`) and `HEX_RE` are the real gate — a bad hex string injected into a CSS var could break the theme, and an oversized/foreign data-URI must be rejected (`handleSettingsUpdate` returns `bad(...)`).
 - **Two crests, one config.** Forgetting the login-card crest ids means the app themes but the login screen doesn't — the most common miss. Keep both rows in the `applyBranding` loop.
 - **`--spectral` is derived, not stored.** It's rebuilt from accent+primary on every apply; don't try to persist a gradient string. `--violet` stays fixed as the third stop.
-- **`readJson` cap must exceed the logo:** the update handler reads the body with a ~1.4 MB cap (L451) so a ~1 MB logo data-URI fits. If you tighten `readJson`, logos will 413.
+- **`readJson` cap must exceed the logo:** the update handler reads the body with a ~1.4 MB cap so a ~1 MB logo data-URI fits. If you tighten `readJson`, logos will 413.

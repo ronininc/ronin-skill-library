@@ -1,5 +1,5 @@
 // WORKFORCE PRODUCTIVITY — framework-neutral view core (browser, zero deps).
-// Mirrors TSS app/src/dashboard/components/workforce-panel.ts (canonical). Copy into the client CRM's
+// Copy into the client CRM's
 // public/ and include with <script type="module">. Renders GET /api/workforce; polls. DOM + fetch only.
 
 function esc(s) {

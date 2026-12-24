@@ -28,19 +28,21 @@ replay-safe ledger of what a member has spent across every channel and flips the
 when they're both verified and over the line. Reach for it on any merchant CRM with a loyalty/wholesale
 threshold and orders arriving from more than one place (in-store, portal, public retail store).
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/members.js`:
-- `memberProgress(business)` L23–31 — pure: spend/threshold/remaining/pct/unlocked/verified for display + tests.
-- `businessByContact(db, {email, phone})` L50–62 — the cross-channel match: exact lowercased email,
+- `memberProgress(business)` — pure: spend/threshold/remaining/pct/unlocked/verified for display + tests.
+- `businessByContact(db, {email, phone})` — the cross-channel match: exact lowercased email,
   else phone by LAST 10 DIGITS (formatting-proof); members are few so the phone pass loads them.
-- `accrueSpend(db, {businessId, amountCents, source, orderId, cloverOrderId, …})` L84–110 — inserts an
+- `accrueSpend(db, {businessId, amountCents, source, orderId, cloverOrderId, …})` — inserts an
   `member_spend_ledger` row; a UNIQUE-violation on the order id ⇒ `{accrued:false, duplicate:true}`
   (idempotent); then RECOMPUTES `spend_cents` as `SUM(amount_cents)` and calls `maybeUnlock`.
-- `maybeUnlock(db, businessId)` L116–125 — the TWO-GATE rule: returns true (and applies the tier) only
-  if `verified_in_store` AND `spend_cents ≥ threshold`; `grantWholesale` L128–134 is the audited admin override.
-- `verifyMember(db, env, businessId)` L153–183 — sets verified, creates the linked customer at the base
+- `maybeUnlock(db, businessId)` — the TWO-GATE rule: returns true (and applies the tier) only
+  if `verified_in_store` AND `spend_cents ≥ threshold`; `grantWholesale` is the audited admin override.
+- `verifyMember(db, env, businessId)` — sets verified, creates the linked customer at the base
   tier, upserts the member to the POS as a customer, then re-checks unlock.
-- `setThreshold` L226–232 — per-member override of the default threshold.
+- `setThreshold` — per-member override of the default threshold.
 - **Schema:** `member_spend_ledger` + partial UNIQUE indexes in `worker/migrations/0007_member_crm.sql`
   (backing the idempotent accrual).
 
@@ -50,7 +52,7 @@ All in `worker/lib/members.js`:
    indexes on `order_id` and the POS order id.
 2. Feed `accrueSpend` from every paid-order path (portal checkout, webhook, poll). For a RETAIL order
    whose POS customer id doesn't match, resolve the member via `businessByContact`, accrue, and backfill
-   `clover_customer_id` (see `worker/index.js` L1264 `businessByContact` → L1271 accrue).
+   `clover_customer_id` (see `worker/index.js` `businessByContact` → accrue).
 3. A `CREDIT_RETAIL_MEMBERS` var toggles whether retail orders count (default on).
 
 ## Gotchas (from the code)

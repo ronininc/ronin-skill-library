@@ -5,7 +5,7 @@
 // fields from free text. Every output is ADVISORY and human-in-the-loop — this
 // module NEVER sends, posts, or mutates. A draft comes back with
 // `requiresApproval: true`; sending is a separate, explicitly-approved action in
-// the app. This mirrors the Solomon governance doctrine (propose → confirm → act)
+// the app. This follows a simple governance rule (propose → confirm → act)
 // and is the invariant the proof pins.
 //
 // The AI binding is injected via `env`, so routing + governance are testable with

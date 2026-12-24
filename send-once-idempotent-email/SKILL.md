@@ -27,19 +27,21 @@ Any time a receipt/alert can be triggered by both a webhook and a poll (or a ret
 the customer gets exactly one. It is not a provider — pair it with email-provider-honest-degrade (or a
 native binding) for the actual send; this owns "have we already sent this, and did it land."
 
-## Reference implementation (patterns only, no client data)
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
 All in `worker/lib/email.js`:
-- `sendEmail(env, msg)` L43–67 — the low-level send over the **native `env.EMAIL.send`** Cloudflare
+- `sendEmail(env, msg)` — the low-level send over the **native `env.EMAIL.send`** Cloudflare
   binding; never throws; returns `{ok}` / `{ok:false, skipped, retryable}` / `{ok:false, uncertain}`
   (a throw AFTER possible acceptance ≠ rejection).
-- `sendOnce(env, db, {kind, ref, to, subject, html, text})` L87–136 — the core: the claim `INSERT …
-  ON CONFLICT DO UPDATE … WHERE email_log.status='error'` L94–100 (only `error` rows re-claim);
-  changes≥1 gate L105–108; three-state finalize L121–128 (`sent`/`uncertain`/`error`); fail-closed on
-  a claim-write throw L101–104; degrades to a plain send when no ledger (db/kind/ref) is present.
-- Two-lane cost model — `emailFrom`/`storeInbox`/`customerEmailEnabled`/`emailAvailable` L23–32:
+- `sendOnce(env, db, {kind, ref, to, subject, html, text})` — the core: the claim `INSERT …
+  ON CONFLICT DO UPDATE … WHERE email_log.status='error'` (only `error` rows re-claim);
+  changes≥1 gate; three-state finalize (`sent`/`uncertain`/`error`); fail-closed on
+  a claim-write throw; degrades to a plain send when no ledger (db/kind/ref) is present.
+- Two-lane cost model — `emailFrom`/`storeInbox`/`customerEmailEnabled`/`emailAvailable`:
   a FREE "store alert" lane to a verified destination address vs a PAID "customer" lane (arbitrary
   recipient, needs an onboarded sending domain), gated by an `EMAIL_CUSTOMER='1'` var.
-- `notifyStore` L139–143 and `emailInvoiceIfEnabled` L197–205 — the two lanes calling `sendOnce`.
+- `notifyStore` and `emailInvoiceIfEnabled` — the two lanes calling `sendOnce`.
 - **Schema:** `worker/migrations/0016_email_log.sql` — `email_log(kind, ref, recipient, subject,
   status, error, created_at, sent_at)` with `CREATE UNIQUE INDEX ux_email_log_kind_ref ON
   email_log(kind, ref)` (the index that serializes the claim). Status lifecycle documented in the file.

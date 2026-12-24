@@ -28,21 +28,23 @@ allocation, territory/opportunity claiming) needs this exact shape.
   mirrored here), `tcpa-consent-capture` (only consented, non-conflicted leads are ever surfaced),
   `prepaid-wallet-ledger` (the OWED balance is settled later by the real money path), `append-only-audit-log`.
 
-## Reference implementation (exact source)
-- Whole module: `/Users/robbiebrown/Projects/case-plug/src/attorney-portal.js` (437 lines).
-  - Masked teaser (contact hidden until claim): `maskLead` `attorney-portal.js:113-122`; full-contact reveal `fullContact` `:123-126`.
-  - Coverage-scoped available leads (state IN / case_type IN + consent EXISTS + no active claim): `availableLeads` `:131-148`.
+## How a working build is laid out
+File and function names below show how a working build is laid out. The code itself is not included here; write your own to this shape.
+
+- Whole module: `src/attorney-portal.js`.
+  - Masked teaser (contact hidden until claim): `maskLead` `attorney-portal.js`; full-contact reveal `fullContact`.
+  - Coverage-scoped available leads (state IN / case_type IN + consent EXISTS + no active claim): `availableLeads`.
   - **Claim** (re-verifies stage/consent/coverage/eligibility, refuses if already claimed, then an atomic
-    `batch`: insert `lead_claims` OWED + lead→matched + insert accepted match + audit): `claim` `:181-220`.
-  - **Release** back to the pool (claim→released, lead→qualified, audit): `release` `:223-239`.
-  - Invoice/owed summary for the buyer dashboard: `invoiceSummary` `:164-178`.
-  - Session (HMAC over `SESSION_SECRET`, fail-closed if unset): `:42-57`; PBKDF2 hashing (100k cap): `:71-92`;
-    admin-provisions-login (Bearer): `adminCreateLogin` `:242-262`.
-  - Router mounting the whole `/attorney*` space, gating itself: `handleAttorneyPortal` `:278-331`; mounted before
-    the generic admin gate in `src/index.js:301-303`.
-- Schema: `lead_claims` `schema.sql:298-305` and the **exclusivity lock** —
-  `CREATE UNIQUE INDEX ... ON lead_claims(lead_id) WHERE status != 'released'` `schema.sql:306`;
-  `attorney_users` (PBKDF2 columns) `schema.sql:292-297`.
+    `batch`: insert `lead_claims` OWED + lead→matched + insert accepted match + audit): `claim`.
+  - **Release** back to the pool (claim→released, lead→qualified, audit): `release`.
+  - Invoice/owed summary for the buyer dashboard: `invoiceSummary`.
+  - Session (HMAC over `SESSION_SECRET`, fail-closed if unset):; PBKDF2 hashing (100k cap):;
+    admin-provisions-login (Bearer): `adminCreateLogin`.
+  - Router mounting the whole `/attorney*` space, gating itself: `handleAttorneyPortal`; mounted before
+    the generic admin gate in `src/index.js`.
+- Schema: `lead_claims` `schema.sql` and the **exclusivity lock** —
+  `CREATE UNIQUE INDEX ... ON lead_claims(lead_id) WHERE status != 'released'` `schema.sql`;
+  `attorney_users` (PBKDF2 columns) `schema.sql`.
 
 ## How to reapply
 1. **Schema**: `lead_claims(lead_id, buyer_id, price_cents, status IN ('claimed','released','invoiced','paid'),
@@ -66,10 +68,10 @@ allocation, territory/opportunity claiming) needs this exact shape.
 - **Reveal only after the claim row exists.** Return `fullContact` in the same response that records the claim
   — never in the browse list. The masked teaser is deliberately un-actionable (initial only).
 - **Re-verify coverage on the claim.** A buyer can POST any `lead_id`; don't trust that it came from their
-  browse list. `claim` recomputes coverage + all gates before touching anything (`:191-206`).
+  browse list. `claim` recomputes coverage + all gates before touching anything.
 - **A claim records OWED; it does not charge.** Money movement is a separate, explicit path
   (`prepaid-wallet-ledger`). Keeping "owe" and "charge" separate is what lets legal/finance reconcile later.
 - **Fail closed on the session secret.** An unset `SESSION_SECRET` yields *no* valid session — never sign with
-  a dev fallback key (`:44`, `:49`).
+  a dev fallback key.
 - **Use a distinct cookie name per portal** (`cp_atty` vs staff `cp_sess` vs ambassador `cp_amb`) so sessions
   for different roles on the same origin never collide.

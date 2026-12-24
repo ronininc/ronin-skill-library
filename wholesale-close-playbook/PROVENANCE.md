@@ -1,10 +1,10 @@
 ```yaml
 name: wholesale-close-playbook
 description: "Knowledge base for a wholesaling agent: top creators' teachings → playbook, ready-to-contract checklist, failure fixes, state laws + TCPA, contract terms and guardrails that keep the owner out of debt."
-path: wholesale-close-playbook/SKILL.md
-source: research for Solomon's autonomous close mode, 2026-10-06 (two read-only research passes; search-index text only — every page fetch was blocked by the sandbox proxy)
+path: SKILL.md
+source: research for the assistant's autonomous close mode, 2026-10-06 (two read-only research passes; search-index text only — every page fetch was blocked by the sandbox proxy)
 date_added: 2026-10-06
-category: solomon-capability
+category: agent-capability
 ```
 
 Asked for by the owner (2026-10-06): an autonomous close mode "which it should learn from the knowledge base of the top ten wholesalers that make content right now in the current market … just make damn sure i dont end up in debt."
