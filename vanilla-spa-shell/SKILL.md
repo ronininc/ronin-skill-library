@@ -69,7 +69,7 @@ $('tabs').addEventListener('click', (ev) => {
   const b = ev.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b));
   VIEWS.forEach(v => $('view-'+v).classList.toggle('hidden', v !== b.dataset.view));
-  LOADERS[b.dataset.view]?.();  // lazy-load this view's data on entry
+  LOADERS[b.dataset.view]?.();   // lazy-load this view's data on entry
 });
 ```
 

@@ -56,12 +56,12 @@ File and function names below show how a working build is laid out. The code its
 - Bounded fetch that never overrides a caller-supplied signal, else caps with `AbortSignal.timeout`:
   `timedFetch`.
 - Breaker state (a `Map` keyed `tenant::adapter`) + queries + record-failure/record-success:
-  (`connectorBreakerOpen`, `connectorBreakerCooldownRemaining`,
+ (`connectorBreakerOpen`, `connectorBreakerCooldownRemaining`,
   `recordConnectorTransportFailure` opens at threshold, `recordConnectorTransportSuccess` resets).
 - The funnel: check breaker → if OPEN, return fail-closed with cooldown seconds WITHOUT touching the
   provider; else dispatch under a try/catch where ONLY a thrown/timed-out error records a
   failure and an `EXECUTED` result records success (`executeConnectorTransport`, dispatch).
-- A test seam to shorten the timeout so the bound is provable without a 30s wait; a test-only
+- A test seam to shorten the timeout so the bound is provable without a 30s wait:; a test-only
   breaker reset — the runtime never calls either.
 
 Proof: `tests/connector-transport-resilience/run.ts` stubs `globalThis.fetch` per case and asserts:

@@ -44,7 +44,7 @@ is literally its percentage. Each slice is one `<circle>` with
 function renderDonut(entries) {           // entries: [ [label, value], … ]
   const total = entries.reduce((a,[,v]) => a+v, 0) || 1;
   const svg = $('donut'); svg.innerHTML = '';
-  let off = 25;                           // 25 → start at 12 o'clock
+  let off = 25;                            // 25 → start at 12 o'clock
   entries.forEach(([label, v], i) => {
     const pct = v/total*100;
     const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -53,7 +53,7 @@ function renderDonut(entries) {           // entries: [ [label, value], … ]
     c.setAttribute('stroke-width',4);
     c.setAttribute('stroke-dasharray', `${pct} ${100-pct}`);
     c.setAttribute('stroke-dashoffset', off);
-    svg.appendChild(c); off -= pct;       // walk the offset so slices abut
+    svg.appendChild(c); off -= pct;        // walk the offset so slices abut
   });
   // legend: one <span><i bg=color></i>label · NN%</span> per entry
 }
@@ -71,7 +71,7 @@ async function renderLine(series) {        // series: [ {total:Number}, … ]
   const W=600, H=190, PAD=8;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const vals = series.map(s => s.total);
-  const min = Math.min(...vals), max = Math.max(...vals), span = (max-min)||1; // autoscale, never assume 0
+  const min = Math.min(...vals), max = Math.max(...vals), span = (max-min)||1;  // autoscale, never assume 0
   const pts = series.map((s,i) => [ PAD + i/(series.length-1)*(W-PAD*2),
                                     H - PAD - (s.total-min)/span*(H-PAD*2) ]);
   const line = pts.map((p,i) => (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
@@ -79,7 +79,7 @@ async function renderLine(series) {        // series: [ {total:Number}, … ]
     `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#38e6d0"/><stop offset=".5" stop-color="#5b8cff"/><stop offset="1" stop-color="#a884ff"/></linearGradient>`
     + `<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff" stop-opacity=".25"/><stop offset="1" stop-color="#5b8cff" stop-opacity="0"/></linearGradient></defs>`
     + `<path d="${line} L ${pts.at(-1)[0]} ${H} L ${pts[0][0]} ${H} Z" fill="url(#fill)"/>`   // filled area
-    + `<path d="${line}" fill="none" stroke="url(#lg)" stroke-width="2"/>`;                   // stroked line
+    + `<path d="${line}" fill="none" stroke="url(#lg)" stroke-width="2"/>`;                    // stroked line
 }
 ```
 

@@ -88,7 +88,7 @@ return json({ url: authUrl });
 ```js
 const rec = state && await env.DB.prepare('SELECT state, created_at FROM google_oauth_state WHERE state=?').bind(state).first();
 if (!code || !rec || (now() - rec.created_at) > 900) return new Response('That connection attempt is invalid or expired. Start again.', { status: 400, headers: { 'content-type': 'text/plain' } });
-await env.DB.prepare('DELETE FROM google_oauth_state WHERE state=?').bind(state).run();      // single use
+await env.DB.prepare('DELETE FROM google_oauth_state WHERE state=?').bind(state).run();       // single use
 const tok = await fetch(cfg.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams({ code, client_id: cfg.id, client_secret: cfg.secret, redirect_uri: redirectUri, grant_type: 'authorization_code' }) }).then(r => r.json()).catch(() => null);
 if (!tok?.access_token) return new Response('Google connection failed.', { status: 400 });
@@ -105,7 +105,7 @@ async function googleAccessToken(env) {
   const cfg = await googleConfig(env); if (!cfg) return null;
   const row = await env.DB.prepare("SELECT * FROM google_tokens WHERE id='default'").first();
   if (!row) return null;
-  if (row.expiry && row.expiry > now() + 60) return row.access_token;  // 60s skew guard
+  if (row.expiry && row.expiry > now() + 60) return row.access_token;   // 60s skew guard
   if (!row.refresh_token) return row.access_token;
   const tok = await fetch(cfg.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: cfg.id, client_secret: cfg.secret, refresh_token: row.refresh_token, grant_type: 'refresh_token' }) }).then(r => r.json()).catch(() => null);

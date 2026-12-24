@@ -40,7 +40,7 @@ async function submitForm(req, env, url) {
     ? await req.json().catch(() => ({}))
     : Object.fromEntries((await req.formData()).entries());
 
-  if (b._gotcha) return json({ ok: true });          // honeypot: silently drop bots
+  if (b._gotcha) return json({ ok: true });           // honeypot: silently drop bots
   if (!b.email && !b.phone) return json({ error: 'Add an email or phone.' }, 400);
 
   // Turnstile (see turnstile-spin skill) — verify b['cf-turnstile-response'] server-side.

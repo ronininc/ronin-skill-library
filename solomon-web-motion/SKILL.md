@@ -142,7 +142,7 @@ gsap.registerPlugin(useGSAP);
 function Hero() {
   const root = useRef(null);
   const { contextSafe } = useGSAP(() => {
-    gsap.from(".title", { y: 40, autoAlpha: 0 });          // ".title" is searched inside root only
+    gsap.from(".title", { y: 40, autoAlpha: 0 });           // ".title" is searched inside root only
   }, { scope: root });
   const onClick = contextSafe(() => gsap.to(".title", { scale: 1.05, yoyo: true, repeat: 1 }));
   return <section ref={root}><h1 className="title" onClick={onClick}>Hello</h1></section>;
@@ -217,7 +217,7 @@ const walk = (d) => !fs.existsSync(d) ? [] : fs.readdirSync(d, { withFileTypes: 
 
 // 1. Toolchain facts, read from the installed packages.
 const has = (n) => fs.existsSync(path.join(root, 'node_modules', n, 'package.json'));
-const gsap = has('gsap') ? (await import('gsap')).default : null;  // each engine is checked only if the project has it
+const gsap = has('gsap') ? (await import('gsap')).default : null;   // each engine is checked only if the project has it
 if (!gsap) defer('GSAP checks', 'gsap is not installed in this project');
 else {
 const [maj, min] = pkg('gsap').version.split('.').map(Number);

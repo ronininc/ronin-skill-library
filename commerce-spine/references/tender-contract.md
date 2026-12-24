@@ -12,10 +12,10 @@ lifecycle). Adapters reuse the host system runtime: `stripe-checkout-adapter.ts`
 
 ```ts
 interface TenderCapabilities {
-  cardPresent: boolean;       // false for a website (CNP only) — informational
+  cardPresent: boolean;        // false for a website (CNP only) — informational
   tips: boolean;
-  surcharge: boolean;         // surcharge / cash-discount adjustment
-  vaultSavedCard: boolean;    // gateway tokenized saved-card (token only; never a PAN)
+  surcharge: boolean;          // surcharge / cash-discount adjustment
+  vaultSavedCard: boolean;     // gateway tokenized saved-card (token only; never a PAN)
   partialCapture: boolean;
   void: boolean;
   partialRefund: boolean;
@@ -33,20 +33,20 @@ interface PaymentProcessor {
   createCheckout(order, opts: { tipCents?; surchargeCents?; currency; vaultToken? })
     : Promise<{ gatewayRef: string; hostedUrl: string }>;
 
-  capture(tenderId, amountCents?): Promise<TenderResult>;  // amountCents omitted = full
+  capture(tenderId, amountCents?): Promise<TenderResult>;   // amountCents omitted = full
   void(tenderId): Promise<TenderResult>;
 
   refund(req: {
     tenderId: string;
-    amountCents: number;             // partial when < captured; equals captured = full
+    amountCents: number;              // partial when < captured; equals captured = full
     reasonCode: RefundReasonCode;
-    reasonNote?: string;             // stored ENC
+    reasonNote?: string;              // stored ENC
     actor: string;
   }): Promise<{ gatewayRefundId: string; status: 'processing' }>;
 
   // Reconciliation source — settled tenders + refund resolutions come back through here / webhooks.
   getSettlement(range): Promise<SettlementRow[]>;
-  verifyWebhook(req): boolean;       // constant-time shared-secret / signature check
+  verifyWebhook(req): boolean;        // constant-time shared-secret / signature check
 }
 
 type TenderResult = { status: 'AUTHORIZED'|'CAPTURED'|'VOIDED'|'FAILED'; capturedCents: number };
@@ -72,9 +72,9 @@ interface PeerPlatform {
   readonly provider: 'toast' /* | other vertical POS */;
   probe(env): Promise<{ state: ReadinessState; verdict }>;
 
-  pullSales(range): Promise<SaleRow[]>;     // decrement master stock + write inventory_ledger
-  pullMenu(): Promise<MenuItem[]>;          // seed / reconcile the catalog
-  pullGuests(range): Promise<GuestRow[]>;   // feed CRM (customers + customer_events)
+  pullSales(range): Promise<SaleRow[]>;      // decrement master stock + write inventory_ledger
+  pullMenu(): Promise<MenuItem[]>;           // seed / reconcile the catalog
+  pullGuests(range): Promise<GuestRow[]>;    // feed CRM (customers + customer_events)
   // NO tender methods. Payments stay with the peer platform, untouched, by design.
 }
 ```

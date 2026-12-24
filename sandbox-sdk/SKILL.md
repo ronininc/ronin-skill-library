@@ -50,7 +50,7 @@ When implementing features, fetch the relevant doc page or example first.
 
 ```typescript
 import { getSandbox } from '@cloudflare/sandbox';
-export { Sandbox } from '@cloudflare/sandbox'; // Required export
+export { Sandbox } from '@cloudflare/sandbox';  // Required export
 ```
 
 ## Quick Reference

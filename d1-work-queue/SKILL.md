@@ -79,8 +79,8 @@ worked by multiple agent seats at once:
      const claim = await env.DB.prepare(
        "UPDATE work_queue SET status='serving', claimed_by=?, locked_at=? WHERE partition=? AND item_id=? AND status='queued'")
        .bind(me.id, iso(), part, r.item_id).run().catch(() => ({ meta: { changes: 0 } }));
-     if (!claim?.meta || claim.meta.changes < 1) continue; // someone grabbed it first
-     return serve(r);                                       // this row is exclusively ours
+     if (!claim?.meta || claim.meta.changes < 1) continue;  // someone grabbed it first
+     return serve(r);                                        // this row is exclusively ours
      ```
    - If the loop exhausts candidates, report why (`none_available` vs `list_complete`).
 3. **Release.** The completion handler flips `serving → done` (or `skipped`); a re-queue path

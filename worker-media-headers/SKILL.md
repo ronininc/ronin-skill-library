@@ -59,15 +59,15 @@ function withSecurityHeaders(res, url) {
   h.set('x-content-type-options', 'nosniff');
   h.set('referrer-policy', 'strict-origin-when-cross-origin');
   if (url.protocol === 'https:') h.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
-  h.set('cache-control', 'no-store');  // the auth-aware app shell must never be edge-cached stale
+  h.set('cache-control', 'no-store');   // the auth-aware app shell must never be edge-cached stale
 
   // Dual CSP: the app SPA calls only same-origin /api + Google Fonts (tight); the marketing
   // site self-hosts fonts and plays same-origin media (looser). One shared policy silently
   // breaks the other — a portal-shaped CSP blocks self-hosted marketing fonts.
   const portal = url.pathname === '/app' || url.pathname.startsWith('/app/');
   h.set('content-security-policy', portal
-    ? "default-src 'self'; img-src 'self' data; media-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-    : "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob; media-src 'self' blob; font-src 'self' data; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+    ? "default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    : "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   return new Response(res.body, { status: res.status, headers: h });
 }
 ```
@@ -108,7 +108,7 @@ async function serveStatic(req, env) {
 let res;
 if (url.pathname.startsWith('/api/')) res = await handleApi(req, env, url);
 else res = await serveStatic(req, env);
-return withSecurityHeaders(res, url);  // HTML gets headers; media passes through untouched
+return withSecurityHeaders(res, url);   // HTML gets headers; media passes through untouched
 ```
 
 **4. `wrangler.jsonc`** — Worker-first on documents, native pipeline for pure static dirs:

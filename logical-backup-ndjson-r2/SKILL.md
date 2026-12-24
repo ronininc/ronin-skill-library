@@ -190,7 +190,7 @@ async function dumpDatabase(env) {                                     // surviv
     tables++;
     const redact = SECRET_COLUMNS[name] || [];
     for (const r of res.results || []) {
-      for (const c of redact) if (c in r) r[c] = null;                // the row survives, the credential doesn't
+      for (const c of redact) if (c in r) r[c] = null;                 // the row survives, the credential doesn't
       ndjson += JSON.stringify({ _t: name, r }) + '\n'; rows++;
     }
   }
@@ -203,13 +203,13 @@ async function runBackup(env, trigger = 'manual') {
   try {
     const dump = await dumpDatabase(env); tables = dump.tables; rows = dump.rows;
     if (env.BUCKET) {                                                  // your private R2 binding
-      const gz = await gzip(dump.ndjson); bytes = gz.byteLength;      // record the COMPRESSED size
+      const gz = await gzip(dump.ndjson); bytes = gz.byteLength;       // record the COMPRESSED size
       key = `backups/${new Date(t * 1000).toISOString().replace(/[:.]/g, '-')}.ndjson.gz`; // sorts chronologically
       await env.BUCKET.put(key, gz, { httpMetadata: { contentType: 'application/gzip' } });
       try {                                                            // retention — best-effort, never fails the backup
         const KEEP = Math.max(1, parseInt(env.BACKUP_KEEP || '14', 10) || 14);
         const listed = await env.BUCKET.list({ prefix: 'backups/' });
-        const keys = (listed.objects || []).map((o) => o.key).sort(); // one sort spans legacy .ndjson AND new .ndjson.gz
+        const keys = (listed.objects || []).map((o) => o.key).sort();  // one sort spans legacy .ndjson AND new .ndjson.gz
         for (const stale of keys.slice(0, Math.max(0, keys.length - KEEP))) await env.BUCKET.delete(stale).catch(() => {});
       } catch { /* pruning is best-effort */ }
     } else { bytes = dump.ndjson.length; }                            // no R2: still return a size

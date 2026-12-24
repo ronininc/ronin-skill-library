@@ -76,17 +76,17 @@ const tier = (v, {allowDraft=true, allowAuto=true}={}) => {
   const x = String(v||'').trim();
   if (!TIERS.has(x)) return null;
   if (!allowDraft && x==='draft') return null;
-  if (!allowAuto  && x==='auto')  return null;  // <- money/irreversible stages
+  if (!allowAuto  && x==='auto')  return null;   // <- money/irreversible stages
   return x;
 };
 ```
 
 **3. Cron switch.** In the tick, gate each stage on its tier — and NEVER write an `auto` branch for a money/irreversible stage:
 ```ts
-if (!s.enabled) return;                         // feature-activation-gate first
+if (!s.enabled) return;                          // feature-activation-gate first
 if (s.auto_booking !== 'off') await bookingStage(env, s.auto_booking); // off skips
 // bookingStage: tier==='auto' -> send; tier==='draft' -> prepare + log once
-if (s.settle_tier === 'draft') await stageSettlementForApproval(env); // no 'auto' case exists
+if (s.settle_tier === 'draft') await stageSettlementForApproval(env);  // no 'auto' case exists
 ```
 The `draft` branch must be **idempotent** (log/prepare once — guard on an existing audit row) so repeated ticks don't re-stage.
 

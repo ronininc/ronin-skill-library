@@ -63,7 +63,7 @@ An investor-portal build, a Cloudflare Worker + D1 + single-file SPA:
    );
    CREATE INDEX IF NOT EXISTS ix_user_devices_user ON user_devices(user_id);
    ALTER TABLE work_sessions ADD COLUMN presence_device TEXT;
-   ALTER TABLE work_sessions ADD COLUMN presence_at     TEXT;  -- ISO timestamp of last heartbeat
+   ALTER TABLE work_sessions ADD COLUMN presence_at     TEXT;   -- ISO timestamp of last heartbeat
    ```
 2. **Backend helpers.** `PRESENCE_TTL_MS = 60000`; `requiresPresence(env)` reads a settings key
    default ON; `userDevices(env, userId)`; a device CRUD handler that caps registrations and
@@ -72,7 +72,7 @@ An investor-portal build, a Cloudflare Worker + D1 + single-file SPA:
    `presence_device`+`presence_at` on the session; and the gate:
    ```js
    async function presenceOk(env, me, sessionId) {
-     if (!(await requiresPresence(env))) return true;     // operator disabled it
+     if (!(await requiresPresence(env))) return true;      // operator disabled it
      if (!sessionId) return false;
      const s = await env.DB.prepare('SELECT presence_device, presence_at FROM work_sessions WHERE id=? AND user_id=?')
        .bind(sessionId, me.id).first().catch(() => null);
