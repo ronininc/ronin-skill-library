@@ -1,3 +1,8 @@
+---
+name: map-explorer
+description: "Explore an area on a map - find places, pin them, then open hours, ratings, photos and reviews. Use when asked what is around an address or neighborhood, to show restaurants or shops in a city, or for any place request easier to read on a map than in a list. Needs the browser.search, map widget and geocoding tools."
+---
+
 # Map Explorer
 
 Explore any area like Google Maps — search what's around, see it on a map, tap in for details. Combines place discovery, map visualization, and rich place details into one flow.

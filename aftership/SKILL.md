@@ -1,3 +1,8 @@
+---
+name: aftership
+description: "Track store shipments through the managed AfterShip connector - detect the courier, register a tracking number, read delivery status. Use when asked where a package is, whether an order was delivered, or to register tracking for a store order. Commands run through muse.exec."
+---
+
 # AfterShip Package Tracking
 
 Track shipments through Hatch's managed AfterShip connector. Package tracking for store orders and fulfillment.

@@ -1,6 +1,6 @@
 {
   "schema": "ronin-skill-catalog-v1",
-  "generated": "2026-12-21T04:52:42.000Z",
+  "generated": "2026-12-24T04:39:57.663Z",
   "source": "github.com/ronininc/ronin-skill-library",
   "skillCount": 197,
   "recipeCount": 6,
@@ -502,7 +502,7 @@
       "slug": "aftership",
       "dir": "aftership",
       "name": "aftership",
-      "description": "",
+      "description": "Track store shipments through the managed AfterShip connector - detect the courier, register a tracking number, read delivery status. Use when asked where a package is, whether an order was delivered, or to register tracking for a store order. Commands run through muse.exec.",
       "path": "aftership/SKILL.md"
     },
     {
@@ -593,7 +593,7 @@
       "slug": "briefing-animation",
       "dir": "briefing-animation",
       "name": "briefing-animation",
-      "description": "",
+      "description": "Generate a validated character animation loop from an avatar image and ordered page directions. Use when a reel, presentation or PWA onboarding needs an animated character briefing. Takes a JSON request; the command runs through muse.exec.",
       "path": "briefing-animation/SKILL.md"
     },
     {
@@ -922,7 +922,7 @@
       "slug": "etsy",
       "dir": "etsy",
       "name": "etsy",
-      "description": "",
+      "description": "Manage the store's Etsy shop through Open API v3 - listings, inventory, orders and receipts. Use for anything involving the Etsy shop, such as checking orders, reviewing listings or stock, or pulling receipts. Read-only by default; creating, updating or deleting a listing needs the owner's explicit approval. Commands run through muse.exec.",
       "path": "etsy/SKILL.md"
     },
     {
@@ -1174,7 +1174,7 @@
       "slug": "map-explorer",
       "dir": "map-explorer",
       "name": "map-explorer",
-      "description": "",
+      "description": "Explore an area on a map - find places, pin them, then open hours, ratings, photos and reviews. Use when asked what is around an address or neighborhood, to show restaurants or shops in a city, or for any place request easier to read on a map than in a list. Needs the browser.search, map widget and geocoding tools.",
       "path": "map-explorer/SKILL.md"
     },
     {
@@ -1538,7 +1538,7 @@
       "slug": "shop-wallet",
       "dir": "shop-wallet",
       "name": "shop-wallet",
-      "description": "",
+      "description": "Work with the Shopify Shop wallet for the store through its CLI - wallet status, wallet payments and store checkout flows. Use for anything involving the Shop wallet. Status checks are read-only; payments must go through the store's fulfillment flow. Commands run through muse.exec.",
       "path": "shop-wallet/SKILL.md"
     },
     {
