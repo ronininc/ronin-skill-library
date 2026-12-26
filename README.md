@@ -14,9 +14,26 @@ AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md
 - [skill-catalog.json](skill-catalog.json): the generated catalog for discovery. The tracked skill files are the source of truth when the catalog and tree differ.
 - [skill-harvest/](skill-harvest/): the catalog-building workflow and its generator.
 
+## Verified inventory (December 25, 2026)
+
+The tracked catalog and the actual top-level `<skill>/SKILL.md` files agree:
+
+| Catalog component | Count |
+|---|---:|
+| Reusable skills (unique, with tracked SKILL.md) | 197 |
+| Composition recipes | 6 |
+| Composition packs | 31 |
+| Foundation skill references | 17 |
+| Build-order stages | 7 |
+| Orphaned composition references | 0 |
+
+The index below lists all 197 skills exactly once across nine categories. The counts exclude repository assets, nested support files and top-level links without a tracked `SKILL.md`; they are not a count of installed integrations or executable tools. Composition packs and recipes reuse the same skills, so the categories should not be added together.
+
+Start with [PALACE.md](PALACE.md) to browse, [CRM_COMPOSITION_INDEX.md](CRM_COMPOSITION_INDEX.md) for composition, or [skill-catalog.json](skill-catalog.json) for machine-readable discovery. The source files define the methods; a catalog listing does not certify a live connector, compatible runtime, paid provider, or approval to execute a skill. Kingmaker and Solomon/TSS implement the runtime, model routing, tool approval and evidence handling separately. Signed compatible app updates may refresh supported catalog metadata; newly executable behaviors still require the application's release and approval process.
+
 ## The Ronin family
 
-Every public app works on its own. None of them needs the Launcher. Where an app has an account, it is your email address.
+Each public app has its own repository and installation instructions. Availability and compatibility depend on the relevant application and release. Where an app has an account, follow its own sign-in instructions.
 
 | App | What it does | How to get it |
 |---|---|---|
