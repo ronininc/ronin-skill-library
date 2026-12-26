@@ -1,6 +1,6 @@
 # The Skill Palace
 
-All 197 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
+All 232 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
 
 **To find a skill:** choose the job in the floor plan, open that room, then open the skill.
 
@@ -14,8 +14,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 |---|---|---|
 | [1. The Gatehouse](#1-the-gatehouse) | Sign-up, login and who may enter | 11 |
 | [2. The Great Hall](#2-the-great-hall) | Websites and how they look | 8 |
-| [3. The Hall of Moving Mirrors](#3-the-hall-of-moving-mirrors) | Motion and effects on the page | 4 |
-| [4. The Tower of Voices](#4-the-tower-of-voices) | Being found and being understood | 5 |
+| [3. The Hall of Moving Mirrors](#3-the-hall-of-moving-mirrors) | Motion and effects on the page | 6 |
+| [4. The Tower of Voices](#4-the-tower-of-voices) | Being found and being understood | 6 |
 | [5. The Map Room](#5-the-map-room) | Maps and places | 6 |
 
 **Second floor: where customers are won**
@@ -23,7 +23,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 | Room | What you find there | Skills |
 |---|---|---|
 | [6. The Front Office](#6-the-front-office) | CRM foundations | 9 |
-| [7. The Hunting Lodge](#7-the-hunting-lodge) | Finding leads | 9 |
+| [7. The Hunting Lodge](#7-the-hunting-lodge) | Finding leads | 10 |
 | [8. The Weighing Room](#8-the-weighing-room) | Scoring and choosing leads | 7 |
 | [9. The Switchboard](#9-the-switchboard) | Calls, texts, email and DMs | 14 |
 | [10. The Clockwork Gallery](#10-the-clockwork-gallery) | Pipelines that follow up by themselves | 7 |
@@ -36,14 +36,14 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 | [12. The Market Hall](#12-the-market-hall) | Selling products | 9 |
 | [13. The Treasury](#13-the-treasury) | Tracking and protecting money | 11 |
 | [14. The Counting Desk](#14-the-counting-desk) | Invoices, jobs and bookings | 6 |
-| [15. The Harbor](#15-the-harbor) | Connections to other services | 11 |
+| [15. The Harbor](#15-the-harbor) | Connections to other services | 12 |
 
 **Fourth floor: where things are made**
 
 | Room | What you find there | Skills |
 |---|---|---|
-| [16. The Theater](#16-the-theater) | Making video | 9 |
-| [17. The Sculpture Studio](#17-the-sculpture-studio) | 3D and games | 6 |
+| [16. The Theater](#16-the-theater) | Making video | 15 |
+| [17. The Sculpture Studio](#17-the-sculpture-studio) | 3D and games | 14 |
 | [18. The Print Room](#18-the-print-room) | Images and social posting | 6 |
 | [19. The Archive](#19-the-archive) | Collecting and recovering media | 4 |
 
@@ -53,7 +53,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 |---|---|---|
 | [20. The Boiler Room](#20-the-boiler-room) | Hosting, databases and storage | 13 |
 | [21. The Vaults](#21-the-vaults) | Data in, data out, backups | 8 |
-| [22. The Thinking Room](#22-the-thinking-room) | AI and MCP | 8 |
+| [22. The Thinking Room](#22-the-thinking-room) | AI and MCP | 16 |
 
 **The roof: where you keep watch**
 
@@ -61,8 +61,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 |---|---|---|
 | [23. The Council Chamber](#23-the-council-chamber) | Who decides, and what needs approval | 7 |
 | [24. The Watchtower](#24-the-watchtower) | Running daily operations | 4 |
-| [25. The Armory](#25-the-armory) | Security and records | 7 |
-| [26. The Master Workshop](#26-the-master-workshop) | Skills that make skills and apps | 4 |
+| [25. The Armory](#25-the-armory) | Security and records | 10 |
+| [26. The Master Workshop](#26-the-master-workshop) | Skills that make skills and apps | 9 |
 
 ## Ground floor: where visitors arrive
 
@@ -107,6 +107,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [solomon-web-motion](solomon-web-motion/): GSAP and Motion, house rules
 - [scroll-scrub-video](scroll-scrub-video/): Scrolling plays the video
 - [resilient-hero-video-sequence](resilient-hero-video-sequence/): Hero video that never shows a blank box
+- [megabrowser-neural-rendering-pass](megabrowser-neural-rendering-pass/): Neural rendering pass for the browser
+- [s-tier-web-stack](s-tier-web-stack/): The top-shelf web animation stack
 
 [Back to the floor plan](#floor-plan)
 
@@ -119,6 +121,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [auto-blog-network](auto-blog-network/): Self-running niche blogs
 - [universal-i18n-runtime](universal-i18n-runtime/): Show a site in the visitor's language
 - [spanish-regional-localization](spanish-regional-localization/): Spanish that sounds local to the region
+- [hoid-ai-answer-seeding](hoid-ai-answer-seeding/): Helps AI answers find the real Hoid
 
 [Back to the floor plan](#floor-plan)
 
@@ -166,6 +169,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [contact-enrichment-deliverability](contact-enrichment-deliverability/): Website in, verified contacts out
 - [multi-source-identity-resolver](multi-source-identity-resolver/): One handle into a full profile
 - [public-relationship-graph](public-relationship-graph/): Who knows whom, from public data
+- [stealth-rollup-domain-radar](stealth-rollup-domain-radar/): New domains hint at deals forming
 
 [Back to the floor plan](#floor-plan)
 
@@ -293,6 +297,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [drive-rich-doc-generator](drive-rich-doc-generator/): Create documents in Google Drive
 - [signed-webhook-intake](signed-webhook-intake/): Accept only genuine webhooks
 - [connector-egress-circuit-breaker](connector-egress-circuit-breaker/): Cuts off a failing outside service
+- [instaaddict-self-healing-ui-driver](instaaddict-self-healing-ui-driver/): App-driving pattern that survives UI changes
 
 [Back to the floor plan](#floor-plan)
 
@@ -311,6 +316,12 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [briefing-animation](briefing-animation/): Animated character briefings
 - [video-walkthrough](video-walkthrough/): Recorded tour of an app
 - [cinematic-evidence-walkthrough](cinematic-evidence-walkthrough/): Full-screen video tour player
+- [blender-blockout-keyframe-video](blender-blockout-keyframe-video/): Block the shot in 3D first
+- [happwan-previz-to-final](happwan-previz-to-final/): Rough preview first, final matches it
+- [hybrid-video-code-pass](hybrid-video-code-pass/): Code draws the details film can't
+- [oiioii-ps2-character-shorts](oiioii-ps2-character-shorts/): Storyboard-first retro character shorts
+- [show-the-build-proof-reel](show-the-build-proof-reel/): Film the build working, end to end
+- [video-texture-facial-animation](video-texture-facial-animation/): Faces performed from real video
 
 [Back to the floor plan](#floor-plan)
 
@@ -324,6 +335,14 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [gltf-draco-model-normalizer](gltf-draco-model-normalizer/): Makes any 3D model load properly
 - [aaa-render-sources](aaa-render-sources/): Open assets for high-end renders
 - [universal-modder](universal-modder/): Mod PC games you own
+- [actionmesh-video-to-4d](actionmesh-video-to-4d/): One video becomes an animated 3D scene
+- [ai-recycling-crowd-lod](ai-recycling-crowd-lod/): Ten thousand extras, forty real minds
+- [angelo-blender-fork-agent](angelo-blender-fork-agent/): An agent drives its own Blender
+- [belief-state-npc-perception](belief-state-npc-perception/): Characters notice, doubt and remember
+- [blender-anything-video-to-scene](blender-anything-video-to-scene/): Phone video becomes a measured 3D scene
+- [hearthwick-detailed-greybox](hearthwick-detailed-greybox/): Build the grey version nearly finished
+- [limbkit-blender-limbs](limbkit-blender-limbs/): Hands and feet from adjustable parts
+- [single-style-raymarching-engine](single-style-raymarching-engine/): One small renderer for one look
 
 [Back to the floor plan](#floor-plan)
 
@@ -400,6 +419,14 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [crm-mcp-server](crm-mcp-server/): Lets an AI drive your CRM
 - [least-privilege-mcp-connector](least-privilege-mcp-connector/): A narrow door for outside AIs
 - [governed-mcp-tool-actuator](governed-mcp-tool-actuator/): Lets AI use outside tools safely
+- [hardwired-model-asic](hardwired-model-asic/): A model frozen into a chip
+- [latentflow-node-training-studio](latentflow-node-training-studio/): Training pipelines as wired diagrams
+- [loyal-puli-ternary-30b](loyal-puli-ternary-30b/): A 30B model squeezed to 7 GB
+- [moe-expert-offloading](moe-expert-offloading/): Big models on small graphics cards
+- [muse-glimmer-1-5-local-brain](muse-glimmer-1-5-local-brain/): A 30B local brain, honestly graded
+- [neural-engine-prefill-offload](neural-engine-prefill-offload/): The idle neural chip reads prompts
+- [stardive-ios-voice-driver](stardive-ios-voice-driver/): Voice drives the phone, hands free
+- [tinyasr-on-device-asr](tinyasr-on-device-asr/): Tiny speech recognition on the device
 
 [Back to the floor plan](#floor-plan)
 
@@ -441,6 +468,9 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [sandbox-sdk](sandbox-sdk/): Run untrusted code in isolation
 - [governance-diode](governance-diode/): Reports flow one way only
 - [federation-inbound-sandbox](federation-inbound-sandbox/): Treats incoming reports as hostile
+- [garak-llm-vulnerability-scanner](garak-llm-vulnerability-scanner/): Attack a model before others do
+- [per-bug-report](per-bug-report/): One bounty report per root cause
+- [steam-ai-disclosure-provenance](steam-ai-disclosure-provenance/): Say exactly where AI helped
 
 [Back to the floor plan](#floor-plan)
 
@@ -452,6 +482,11 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [skill-matchmaker](skill-matchmaker/): Which skills does this project need?
 - [app-remake-belt](app-remake-belt/): Rebuild a tool's abilities as your own
 - [spec-contract-scaffold-pipeline](spec-contract-scaffold-pipeline/): A description into a running app
+- [awesome-llm-apps-catalog](awesome-llm-apps-catalog/): 149K-star app templates, cherry-picked
+- [freecomputeruse-teach-replay](freecomputeruse-teach-replay/): Show it once, it replays alone
+- [mac-ai-team-stack](mac-ai-team-stack/): A whole AI team on one Mac
+- [recursive-agent-harnessing](recursive-agent-harnessing/): The harness that improves itself
+- [sharp-builder-agent-ops](sharp-builder-agent-ops/): Five habits of a sharp builder
 
 [Back to the floor plan](#floor-plan)
 
