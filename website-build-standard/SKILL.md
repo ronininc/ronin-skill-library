@@ -130,3 +130,8 @@ exist yet.
   (drop media via Edit Media → Export → deploy), and any open items.
 - If real image/video files can't reach you, that's fine — the whole reason the editor
   exists is so the client drops them in themselves. Say so plainly.
+
+
+## Visual acceptance reference
+
+For owner-requested reference-matching or premium website work, consult the [website visual and motion reference index](references/visual-quality-index.md) when reviewing the finished site. This documents independent website-specific acceptance criteria, research sources, visual examples, and licensing limits. It does not add executable tools, change runtime routing, authorize external access, or certify an untested output. Static HTML validation is not a substitute for observed visual and motion fidelity.
