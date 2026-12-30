@@ -17,7 +17,7 @@ Two jobs are worth it: a small picture that repeats without a seam, and a quick 
 Everything it makes is colour only. It was good early on and has hardly moved since, so check the versions before you start.
 
 - **Source:** https://github.com/carson-katri/dream-textures, read at commit `5895fcb` (2026-09-17), version 0.4.1 (2024-08-25). Checked 2026-12-30.
-- **Licence:** GPL-3.0-or-later; the models have their own, see below · **Runs on:** Windows with an NVIDIA or DirectX 12 card, Mac with Apple chip, Linux with NVIDIA from source; **Blender 3.1 to 5.0**
+- **Licence:** GPL-3.0-or-later; the models have their own, see below · **Runs on:** Windows with an NVIDIA or DirectX 12 card, Mac with Apple chip, Linux from source; **Blender 3.1 to 5.0**
 - **An agent drives it by:** Blender's Python in an open Blender, for example through `blender-mcp-agent-control`
 - **Tried here:** the add-on's own code in Blender 5.3.1, without a graphics card and without its big packages. It switches
   on, recognises all four models named below by their description files, and accepts the settings of step 3. **No model was
@@ -49,6 +49,8 @@ Everything it makes is colour only. It was good early on and has hardly moved si
   add-on itself unpacks to 1.1 GB on a Mac and 2.5 GB in the DirectX version; with NVIDIA it is more.
 - The Python inside Blender decides: 3.10 up to Blender 4.0, 3.11 from 4.1 to 5.0, 3.13 from 5.1. The add-on needs PyTorch
   2.3.1, and that does not exist for 3.13.
+- NVIDIA cards of the RTX 50 series do not work with the NVIDIA package: they need PyTorch 2.7 or newer. On Windows the
+  DirectX package may run on them (not tried); otherwise take `armorpaint-model-painting`.
 
 ## Install
 
@@ -71,7 +73,15 @@ printf '%s\n' torch==2.3.1 diffusers==0.27.2 huggingface_hub==0.24.6 transformer
 <blender folder>/5.0/python/bin/python3.11 -m pip install -r pins.txt --target .python_dependencies
 ```
 
-That these fit together was looked up for Linux and Python 3.11; the full set was not installed here.
+That these fit together was looked up for Linux and Python 3.11; the full set was not installed here. For an AMD card take
+PyTorch 2.3.1 from `https://download.pytorch.org/whl/rocm6.0`; the project's own AMD list names rocm6.1, for which PyTorch
+lists no 2.3.1. Not tried.
+
+If macOS blocks parts of the add-on, run this once in Terminal, with your Blender version in the path:
+
+```bash
+xattr -r -d com.apple.quarantine ~/Library/Application\ Support/Blender/5.0/scripts/addons/dream_textures/.python_dependencies
+```
 
 ## The working loop
 

@@ -18,7 +18,7 @@ fight or dance. For people and animals of an open world it is the shortest way f
 - **Source:** https://github.com/Mesh2Motion/mesh2motion-app, read at commit `342da14` (2026-11-29), no numbered versions. Checked 2026-12-30.
 - **Licence:** code MIT, movements CC0, five of the ready-made models need more care (below) · **Runs on:** a current desktop browser; the files work anywhere
 - **An agent drives it by:** the GLB files and `scripts/move-character.mjs`. The app itself has no command line and no MCP server
-- **Tried here:** the script put movements onto all 29 ready-made people, the animals, and three people made with MPFB2. A second engine (Babylon.js, without a screen) loaded six of the finished figures: every arm and leg pointed where it points in the original, to a hundredth of a degree. No picture was rendered, and the browser app was not opened.
+- **Tried here:** the script put movements onto all 29 ready-made people, the animals, and three people made with MPFB2. A second engine (Babylon.js, without a screen) loaded six of the finished figures: every arm and leg pointed where it points in the original, to a hundredth of a degree. A figure packed with Meshopt went through as well. No picture was rendered, and the browser app was not opened.
 
 ## Pick it when
 
@@ -53,6 +53,9 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/Mesh2Motion/m
 git -C mesh2motion-app sparse-checkout set static/assets/fox static/assets/human/animations
 npm install @gltf-transform/core @gltf-transform/extensions meshoptimizer gl-matrix fflate
 ```
+
+This brings the fox family and the human movements. More: `git -C mesh2motion-app sparse-checkout add static/assets/horse
+static/assets/human/variations` (the second is the 29 ready-made people, 21 MB; also `bird`, `dragon`, `kaiju`, `spider`, `snake`, `shark`).
 
 The app: https://app.mesh2motion.org, or `npm install` and `npm run dev` in the full copy, then the address it prints.
 
@@ -94,6 +97,8 @@ lists rigs, models and movements with length, loop and licence. It needs no key.
 - **Floating or sunken feet.** Clips are made for one body height. The app corrects this with numbers typed in by hand
   (0.92 to 1.55), and its public list leaves them out. The script measures the hips and came within 0.03 of each number.
 - **Compressed clips.** They use `EXT_meshopt_compression`. A loader without that decoder shows an empty movement or an error.
+- **A figure packed with Draco** stops the script with an error about `DT_FLOAT32`. Open it in Blender and export it without
+  compression first.
 - **`-rm` in the file name** means the figure travels through the room (root motion). All other clips walk on the spot,
   and the game moves the figure. Mixing the two makes people slide or jump back.
 - **Walking speed.** Set the game's speed to the clip, not the other way round, or the feet skate.

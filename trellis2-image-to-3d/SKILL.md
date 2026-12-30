@@ -24,7 +24,8 @@ single picture, with the material values a game engine wants. The result is one 
 
 - The object is seen from outside and stays in one piece: props, street furniture, statues, parked cars, plants.
 - Colour and material should come from the picture as well.
-- You own a grey model and want it coloured after a picture (`example_texturing.py`).
+- You own a grey model and want it coloured after a picture: copy `example_texturing.py`, replace `microsoft/TRELLIS.2-4B` by
+  your changed folder `TRELLIS.2-4B`, put in your model and picture, take out `extension_webp=True`. NVIDIA's limit below holds here too.
 - Not for people who walk, not for wheels that turn, not for a machine without an NVIDIA card.
 
 ## Licence: what you may do
@@ -44,16 +45,19 @@ single picture, with the material values a game engine wants. The result is one 
 
 ## What it needs
 
-- Linux, an NVIDIA card with 24 GB (the makers used A100 and H100), CUDA toolkit 12.4, conda.
+- Linux, an NVIDIA card with 24 GB (the makers used A100 and H100), CUDA toolkit 12.4, conda, administrator rights for one
+  system package. The setup asks once for a yes and may ask for the password.
 - 16 GB for the model, about 2 GB more for its helpers.
 - An account at Hugging Face. DINOv3 and RMBG-2.0 sit behind forms that ask for name and employer, Meta's also for the date
-  of birth. **The owner fills them in**, not an agent.
+  of birth. **The owner fills them in**, not an agent. After the swap below only DINOv3's form is needed.
 
 ## Install
 
 ```bash
 git clone -b main --recursive https://github.com/microsoft/TRELLIS.2 && cd TRELLIS.2
 . ./setup.sh --new-env --basic --flash-attn --nvdiffrast --cumesh --o-voxel --flexgemm
+pip install "transformers==4.57.6"     # newer ones moved a part this program reaches into
+hf auth login                          # the owner enters the access key, once Meta has let the account in to DINOv3
 hf download microsoft/TRELLIS.2-4B --local-dir TRELLIS.2-4B
 sed -i 's#briaai/RMBG-2.0#ZhengPeng7/BiRefNet#' TRELLIS.2-4B/pipeline.json TRELLIS.2-4B/texturing_pipeline.json
 ```
@@ -87,13 +91,14 @@ glb.export(out)
 ```
 
 3. **Try three seeds** at `pipeline_type="512"`, choose, then repeat the winner at `1024_cascade` or `1536_cascade`.
-4. **Bring it down to game size.** 100,000 triangles is the smallest the demo offers. A bench wants 2,000 to 10,000:
-   continue with `gltf-draco-model-normalizer`.
+4. **Bring it down to game size.** 100,000 triangles is the smallest the demo offers, not the smallest possible. For a bench
+   set `decimation_target=10_000` or less and make it again: the texture is written onto the reduced shape. Look at the result.
 5. **Give it its real size.** Every object comes out about one unit big, whether cup or lorry.
 
 ## Pitfalls
 
-- **"Access denied" at the very start.** The program loads the background remover even when the picture needs none. Swap it as above.
+- **"Access denied" at the very start.** DINOv3 is always needed: wait for Meta's yes and sign in. RMBG-2.0 is loaded even when
+  the picture needs none: swap it as above.
 - **Glass looks solid.** The GLB is marked opaque. The transparency is stored in the picture's alpha channel: switch the material to blending.
 - **Textures missing in an engine.** The project's example exports WebP pictures. Leave `extension_webp=True` out, as above.
 - **Small holes** are a known weakness. Check from behind and below before printing or using it for collisions.

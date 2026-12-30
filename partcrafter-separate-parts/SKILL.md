@@ -2,8 +2,8 @@
 name: partcrafter-separate-parts
 description: >-
   PartCrafter turns one picture into a 3D object that already comes apart: wheels, doors, lids and legs as separate
-  meshes, 1 to 16 of them, on an NVIDIA card with 8 GB. Code and model are MIT; the background remover it loads is not
-  free for business, and this skill takes it out. Comes with a tested script that turns the loose parts into one GLB in
+  meshes, 1 to 16 of them, on an NVIDIA card with 8 GB. Code and model are MIT; its background remover is not free for
+  business and one decoder not for every country, and this skill takes both out. Comes with a tested script that turns the loose parts into one GLB in
   which every part has a name and turns around its own middle. Use WHENEVER someone says "separate parts", "car with
   wheels that turn", "door that opens", "split the model into pieces", "exploded view", "image to 3D with parts", or when
   a generated model came out as one lump and something on it has to move. Pairs with trellis2-image-to-3d (one solid,
@@ -16,7 +16,7 @@ Most generators hand back one solid lump, and then the wheels of the car cannot 
 object out of parts. It is the one to take when something has to roll, open or come off.
 
 - **Source:** https://github.com/wgsxm/PartCrafter, read at commit `3d773bf` (2026-04-17), no numbered release; models https://huggingface.co/wgsxm/PartCrafter and https://huggingface.co/wgsxm/PartCrafter-Scene. Checked 2026-12-30.
-- **Licence:** MIT for code and models; one helper forbids business use, see below · **Runs on:** Linux with an NVIDIA card of at least 8 GB
+- **Licence:** MIT for code and models; two parts inside have narrower terms, see below · **Runs on:** Linux with an NVIDIA card of at least 8 GB
 - **An agent drives it by:** one command per picture, then the script below
 - **Tried here:** the project's own run script with a stand-in for the model, because there was no graphics card: how it
   handles the picture, which models it downloads, which files it writes; and the script below on those files. **The model
@@ -33,17 +33,20 @@ object out of parts. It is the one to take when something has to roll, open or c
 
 | Part | Licence | Sell a game made with it | Ship it inside your product |
 | --- | --- | --- | --- |
-| Code and both models | MIT | Yes | Yes, keep the notice |
+| Code and both models | MIT, see the first note | Yes | Yes, keep the notices |
 | DINOv2, reads the picture | Apache-2.0 | Yes | Yes, keep the notice |
 | RMBG-1.4, cuts away the background | bria's non-commercial licence | **No**, take it out as shown below | No |
-| "Flash" decoder, off by default | From Tencent's FlashVDM; the repository does not mention that licence | Leave it off | No |
+| "Flash" decoder, **always on**, whatever its switch says | From Tencent's FlashVDM (not for the EU, the UK or South Korea, results included); the repository does not mention that licence | **No**, take it out as shown below | No |
 
+- The main model file still prints Tencent's HunyuanDiT licence (not for the EU, results included). TripoSG, where the file
+  comes from, called that a mistake in December 2026 and put Apache-2.0 there; PartCrafter has not yet. If you sell in the EU,
+  ask its makers to confirm.
 - The start script downloads RMBG-1.4 every time, even when it is not needed.
 - A brand's car stays the brand's design, whoever generated the model.
 
 ## What it needs
 
-- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda, administrator rights for one system package.
+- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda, administrator rights for one system package (without them: `conda install -c conda-forge libegl libglu pyopengl`).
 - 4 GB for the model, another 4 GB for the version that builds rooms.
 - No account, no key, unless you use the two Google options below.
 
@@ -54,11 +57,14 @@ conda create -n partcrafter python=3.11.13 -y && conda activate partcrafter
 pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
 git clone https://github.com/wgsxm/PartCrafter.git && cd PartCrafter
 bash settings/setup.sh
+pip install "diffusers==0.36.0" "transformers==4.57.6"   # the newest ones no longer fit
 sed -i '/RMBG-1.4/d;/BriaRMBG/d;/rmbg_net.eval/d;s/rmbg_net=rmbg_net,$/rmbg_net=None,/' scripts/inference_partcrafter.py
+sed -i '/self.vae.set_flash_decoder()/d' src/pipelines/pipeline_partcrafter.py
 ```
 
-The last line takes the non-commercial background remover out. Tried here: the changed script asks for the MIT model only
-and hands over a transparent picture exactly like the original.
+The first `sed` takes the non-commercial background remover out. Tried here: the changed script asks for the MIT model only
+and hands over a transparent picture exactly like the original. The second takes the Tencent decoder out; the ordinary one
+does the work. Not run with the model.
 
 ## The working loop
 
@@ -100,7 +106,8 @@ print("empty parts:", empty or "none")
 
    The list it prints tells you which part is which: four parts of equal size low at the corners are the wheels.
 5. **Turn a wheel** in the engine by turning its node. For a door, move the node's middle to the hinge first.
-6. **Colour and size:** UV map in Blender, then `material-maker-textures` or `armorpaint-model-painting`; scale to metres.
+6. **Triangles, colour and size:** first reduce each part in Blender (Decimate); the program has no switch for it. Then UV map,
+   `material-maker-textures` or `armorpaint-model-painting`; scale to metres.
 
 ## Pitfalls
 
@@ -108,7 +115,8 @@ print("empty parts:", empty or "none")
 - **Raw parts turn around the middle of the whole object**, so a wheel flies off in a circle. The script moves that point.
 - **More parts need more memory.** Lower `--num_tokens` (1024) or the number of parts when the card is full.
 - **Inside faces:** parts are closed bodies that may overlap. Look into the open door before you promise an interior.
-- **No versions in its package list.** A new install takes whatever is newest that day. Once it works, keep `pip freeze`.
+- **No versions in its package list.** On 2026-12-30 the newest diffusers and transformers no longer fit this code and torch 2.5.1,
+  so the install above names two (looked up, not run). Once it works, keep `pip freeze`.
 - `scripts/inference_partcrafter_scene.py` splits a picture of a room into furniture. It learned from living rooms, not streets.
 
 ## What leaves the computer

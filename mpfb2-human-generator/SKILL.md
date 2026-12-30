@@ -20,7 +20,7 @@ people in the background of an open world.
 - **Source:** https://github.com/makehumancommunity/mpfb2, read at commit `33c2ef9` (2026-12-29), version 2.0.18. Checked 2026-12-30.
 - **Licence:** code GPL-3.0-or-later, bundled assets CC0, results free to use · **Runs on:** Blender 4.2 or newer on any computer, no graphics card needed
 - **An agent drives it by:** Blender Python, through the add-on's own services; works without a window
-- **Tried here:** Blender 5.3.1 without a window. Single people from numbers with the 53-bone game skeleton went out as GLB files of 0.9 MB, half a second each. The crowd command made 12 different people in 13 seconds, and the same seed made the same people again. The asset packs (eyes, hair, clothes, skins) were not installed, and no picture was rendered here.
+- **Tried here:** Blender 5.3.1 without a window. Single people from numbers with the 53-bone game skeleton went out as GLB files of 0.9 MB, half a second each. The crowd command made 12 different people in 13 seconds, and the same seed made the same people again; with the settings below all were adults. A box hung on each as a stand-in for clothes went out with its person. The asset packs (eyes, hair, clothes, skins) were not installed, and no picture was rendered here.
 
 ## Pick it when
 
@@ -49,8 +49,8 @@ licence of every pack you use.
 
 ## Install
 
-1. In Blender: Edit, Preferences, Get Extensions, search for MPFB, install. (It is listed at extensions.blender.org/add-ons/mpfb; that copy can be older than the repository.)
-2. Download the system asset pack from the project's asset page and load the zip in the MPFB panel: Apply assets, Library settings, "Load pack from zip file".
+1. In Blender: Edit, Preferences, Get Extensions, search for MPFB, install. (It is listed at extensions.blender.org/add-ons/mpfb; that copy can be older than the repository; the crowd command below needs 2.0.17 or newer.)
+2. Download "MakeHuman system assets" from https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html (all packs: https://static.makehumancommunity.org/assets/assetpacks.html). Load the zip, still packed, in the MPFB panel: Apply assets, Library Settings, "Load pack from zip file". Safari unpacks zips by itself; switch that off first.
 3. Keep a copy of the packs you use. By its home page (web search) the project closed its old forum and asset server in October 2026; the packs stayed online.
 
 ## The working loop
@@ -68,6 +68,17 @@ def load(module, cls):
 Human, Target = load("humanservice", "HumanService"), load("targetservice", "TargetService")
 Export, Objects = load("exportservice", "ExportService"), load("objectservice", "ObjectService")
 
+def export(rig, name):
+    root = Export.create_character_copy(rig, name_suffix="_game")   # the original stays editable
+    root.location.x = root.location.y = root.rotation_euler.z = 0   # a crowd stands spread out and turned at random
+    mesh = Objects.find_object_of_type_amongst_nearest_relatives(root)
+    Target.bake_targets(mesh)                                    # fix the shape
+    Export.bake_modifiers_remove_helpers(mesh, bake_masks=True, bake_subdiv=False, remove_helpers=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in (root, *root.children_recursive):                   # body, eyes, hair and clothes
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB", use_selection=True)
+
 people = {                                         # every number runs from 0 to 1
     "old_man":    dict(gender=1.0, age=0.85, muscle=0.4, weight=0.55, height=0.45),
     "tall_woman": dict(gender=0.0, age=0.5, muscle=0.6, weight=0.45, height=0.8),
@@ -76,28 +87,24 @@ for name, numbers in people.items():
     macro = Target.get_default_macro_info_dict()
     macro.update(numbers)
     body = Human.create_human(macro_detail_dict=macro)
-    rig = Human.add_builtin_rig(body, "game_engine")             # 53 bones
-    root = Export.create_character_copy(rig, name_suffix="_game")   # the original stays editable
-    mesh = Objects.find_object_of_type_amongst_nearest_relatives(root)
-    Target.bake_targets(mesh)                                    # fix the shape
-    Export.bake_modifiers_remove_helpers(mesh, bake_masks=True, bake_subdiv=False, remove_helpers=True)
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in (root, mesh):
-        o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB", use_selection=True)
+    export(Human.add_builtin_rig(body, "game_engine"), name)     # 53 bones
 ```
 
-3. A whole crowd in one call. The settings stand on the scene:
+3. A whole crowd in one call, dressed if the asset packs are loaded: skin, eyes, hair and clothes come by themselves. The
+   settings stand on the scene. This goes on in the same file:
 
 ```python
 s = bpy.context.scene
 s.MPFB_RAND_batch_count, s.MPFB_RAND_seed, s.MPFB_RAND_add_rig = 12, 7, "game_engine"
 s.MPFB_RAND_discrete_age = True                    # pick from the ages allowed below
 s.MPFB_RAND_age_allow_baby = s.MPFB_RAND_age_allow_child = False
+s.MPFB_RAND_skin_type = s.MPFB_RAND_asset_material_type = s.MPFB_RAND_eyes_material_type = "GAMEENGINE"   # materials made for export
 bpy.ops.mpfb.create_random_human_batch()           # new collection "Random humans"
+for rig in [o for o in bpy.data.collections["Random humans"].objects if o.type == "ARMATURE" and not o.parent]:
+    export(rig, rig.name)
 ```
 
-4. Dress them, lower the detail, add movement, export.
+4. Lower the detail, add movement.
 
 ## Pitfalls
 

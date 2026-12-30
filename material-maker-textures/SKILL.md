@@ -54,7 +54,9 @@ tar -xzf material_maker_1_8_linux.tar.gz                      # the program is m
 ```
 
 It is also on itch.io and Steam. In the commands below `material_maker` stands for the program and `NODES` for its folder
-`nodes`; in the repository that is `addons/material_maker/nodes`.
+`nodes`. `nodes`, `examples` and `export` lie beside the program; in the repository `nodes` is `addons/material_maker/nodes`. On
+a Mac all of it is inside the app: `"/Applications/Material Maker.app/Contents/MacOS/Material Maker"` is the program and
+`"/Applications/Material Maker.app/Contents/MacOS/nodes"` the folder.
 
 ## The working loop
 
@@ -83,15 +85,27 @@ json.dump(m, open("rust_bumpy.ptex", "w"), indent="\t")
 
    The inputs of the block `Material`: 0 colour, 1 metal, 2 roughness, 3 glow, 4 relief (normal map), 5 corners in shadow,
    6 height, 7 transparency, 8 light going through. Sizes in the file are powers of two: 11 means 2048.
-4. **Variations:** each block may carry `"seed_int"`; another whole number gives another pattern. Without it the seed comes
-   from the block's position, so moving a block changes the picture.
+4. **Variations:** each block may carry `"seed_int"`, a whole number from 0 to 4294967295. Spread the numbers over the whole
+   range: 1, 2 and 3 give the same picture. Without it the seed comes from the block's position, so moving a block changes the
+   picture. `ptex.py set` cannot write it; thirty walls that differ:
+
+```python
+import json, random
+m = json.load(open("bricks.ptex"))
+random.seed(7)                                           # the same thirty every time
+for n in range(30):
+    for block in m["nodes"]:
+        block["seed_int"] = random.randrange(2**32)
+    json.dump(m, open(f"bricks_{n:02}.ptex", "w"), indent="\t")
+```
+
 5. **Export:**
 
 ```bash
-material_maker --export-material -t "GLTF/Plane" --size 2048 -o textures rust_fine.ptex rust_bumpy.ptex
+material_maker --export-material --target "GLTF/Plane" --size 2048 -o "$PWD/textures" "$PWD/rust_fine.ptex" "$PWD/rust_bumpy.ptex"
 ```
 
-| Target (`-t`) | What it writes besides `_albedo.png` |
+| Target (`--target`) | What it writes besides `_albedo.png` |
 | --- | --- |
 | `GLTF/Plane`, for web engines | `_orm.png` (shadow, roughness, metal in red, green, blue), `_normal.png`, `_emission.png`, a `.gltf` |
 | `Blender` | `_rough.exr`, `_metal.exr`, `_normal.png`, `_displace.exr`, `_occlusion.exr` |
@@ -105,10 +119,13 @@ material_maker --export-material -t "GLTF/Plane" --size 2048 -o textures rust_fi
 ## Pitfalls
 
 - **The export never reports an error.** It always ends normally. Count the files afterwards.
+- **Write `--target`, not `-t`, and give full paths.** The Godot engine keeps `-t` for itself, and you get the Godot files without
+  a warning. Short paths are looked for in the program's own folder. (Read in the source, not run.)
 - **A misspelled target is not refused:** the most similar one is taken, with one line in the output.
 - **A picture appears only if its input is connected.** No `_normal.png` means no relief in the network.
 - **Unreal needs its own target.** Its relief picture has the green channel turned round; with any other target the bumps
-  look like dents there.
+  look like dents there. Once before the first import: in Unreal, Project Settings, Plugins, Python, "Additional paths", add the
+  full path of Material Maker's folder `export` and restart. Then run the script in Unreal's Python prompt.
 - **A misspelled setting is ignored without a word.** `ptex.py check` lists such settings. In older files it also lists
   harmless leftovers from earlier versions.
 - **Everything looks the same everywhere:** break it up with a second, much larger pattern, or paint dirt by hand on top.

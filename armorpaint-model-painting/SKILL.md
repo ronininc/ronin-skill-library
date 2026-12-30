@@ -115,8 +115,11 @@ void main() {
 6. **Export** from the window, or without it (a graphics card is still needed):
 
 ```bash
+mkdir -p textures            # the program does not create it and does not complain
 ArmorPaint car.arm --background --export-textures png unreal textures/
 ```
+
+   Count the pictures afterwards.
 
 | For | Preset | Pictures |
 | --- | --- | --- |

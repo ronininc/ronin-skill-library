@@ -16,10 +16,11 @@ A post on Threads, read in December 2026, listed open-source projects as "a 3D g
 project it names has its own skill in this library. This page puts them in order: what first, what next, what your computer
 can do, and what you may sell.
 
-- **Read:** 18 repositories, each at the commit named in its skill. Checked 2026-12-30.
+- **Read:** 18 projects, each at the commit named in its skill. Checked 2026-12-30.
 - **Tried together:** a block of ten houses imported with Blosm from an invented map, twelve people from MPFB2 with the walk from Mesh2Motion, and
   its dog, in the Babylon.js world with the code below. The player walked down the street and was stopped by a house wall. People
-  and dog stood on the ground at the height asked for. Two copies with one step taken out failed the test. The engine only calculated: **no picture was rendered.**
+  and dog stood on the ground at the height asked for and looked where they walked. Three copies with one fault each failed the test.
+  The engine only calculated: **no picture was rendered.**
 
 ## The short answer
 
@@ -30,7 +31,7 @@ When somebody only says "build me an open world", take this row. It needs no NVI
 3. **Things:** `infinigen-procedural-worlds` for furniture, lamps and plants that all differ.
 4. **Surfaces:** `material-maker-textures`, or free scanned ones from `aaa-render-sources`.
 5. **People:** `mpfb2-human-generator`, then a walk from `mesh2motion-rig-and-animate`.
-6. **The few pieces everybody looks at,** last: one car, one hero, one landmark.
+6. **The few pieces everybody looks at,** last: one car (ready ones: `aaa-render-sources`), one hero, one landmark.
 
 ## Step by step
 
@@ -38,7 +39,8 @@ When somebody only says "build me an open world", take this row. It needs no NVI
 | --- | --- | --- |
 | Town, land, rooms | `blosm-real-city-import` | Invented town: `blender-mcp-agent-control`. Rooms and nature: `infinigen-procedural-worlds`. A place out of photos: `hunyuanworld-scene-generator`, licence first |
 | Engine | `babylonjs-game-engine` | One 3D view inside an app: `filament-realtime-engine`. A big engine such as Godot or Unreal takes the same GLB files |
-| Props and cars | `infinigen-procedural-worlds` | From a picture: `triposg-image-to-mesh`. Wheels and doors that move: `partcrafter-separate-parts`. Shape with colour, not for sale: `trellis2-image-to-3d` |
+| Props | `infinigen-procedural-worlds` | From a picture: `triposg-image-to-mesh`. Shape with colour, not for sale: `trellis2-image-to-3d` |
+| Cars | A ready CC0 model through `aaa-render-sources` (Kenney's car kit, simple style) | From a picture, with an NVIDIA card: `triposg-image-to-mesh`; with wheels and doors that move: `partcrafter-separate-parts` |
 | Surfaces | `material-maker-textures` | One model by hand, or words to a surface: `armorpaint-model-painting`. `dream-textures-blender` only with an older Blender |
 | People | `mpfb2-human-generator` | The one hero with hair and clothes: `humanoit-character-editor` |
 | Movement | `mesh2motion-rig-and-animate` | A movement no collection has: `kimodo-text-to-motion` |
@@ -51,10 +53,10 @@ One engine per game. Blender is the workbench in the middle: almost every model 
 
 | Computer | Works there |
 | --- | --- |
-| Any, also a server without a screen | `blosm-real-city-import`, `mpfb2-human-generator`, `infinigen-procedural-worlds` (shapes), the script of `mesh2motion-rig-and-animate`, tests with `babylonjs-game-engine` |
+| Any, also a server without a screen | `blosm-real-city-import`, `mpfb2-human-generator`, `infinigen-procedural-worlds` (shapes; Linux or Mac, Windows only as a trial), the script of `mesh2motion-rig-and-animate`, tests with `babylonjs-game-engine` |
 | Desktop with a screen and a normal graphics card | `blender-mcp-agent-control`, `material-maker-textures`, `armorpaint-model-painting`, `humanoit-character-editor`, `three-geospatial-sky`, `filament-realtime-engine`, `dream-textures-blender` |
-| NVIDIA card with 8 GB | `triposg-image-to-mesh`, `partcrafter-separate-parts` |
-| NVIDIA card with 17 GB, or 3 GB and patience | `kimodo-text-to-motion` |
+| NVIDIA card with 8 GB | `triposg-image-to-mesh`, `partcrafter-separate-parts` (Linux) |
+| NVIDIA card with 17 GB, or 3 GB, 32 GB of ordinary memory and patience | `kimodo-text-to-motion` (Linux; Windows through Docker) |
 | Linux and an NVIDIA card with 24 GB | `trellis2-image-to-3d`, the light mode of `hunyuanworld-scene-generator` |
 | Rocky Linux 9 or a Mac with Apple chip, and time to build it | `moonray-film-renderer` |
 
@@ -67,14 +69,14 @@ One engine per game. Blender is the workbench in the middle: almost every model 
 | `blosm-real-city-import` | GPL-3.0 | Yes, with "© OpenStreetMap contributors" | **Google's 3D tiles: never** |
 | `trellis2-image-to-3d` | MIT | **No, as it stands** | The step that writes the colours is NVIDIA's, for research only |
 | `triposg-image-to-mesh` | MIT | Yes | Take out the background remover |
-| `partcrafter-separate-parts` | MIT | Yes | The same background remover |
+| `partcrafter-separate-parts` | MIT | Yes | The same background remover, and the "Flash" decoder |
 | `material-maker-textures` | MIT | Yes | Shared materials each have their own licence |
 | `armorpaint-model-painting` | zlib | Yes | The finished download costs money, building it is free |
 | `dream-textures-blender` | GPL-3.0, model OpenRAIL++-M | Yes, within the model's rules | Its pose reader is for research only |
 | `three-geospatial-sky` | MIT, BSD-3-Clause, Apache-2.0 | Yes | The npm packages lack the notices, copy them over |
-| `filament-realtime-engine` | Apache-2.0 | Yes | The two sample skies: terms not stated |
+| `filament-realtime-engine` | Apache-2.0 | Yes | Pass on the notices of its bundled helpers |
 | `moonray-film-renderer` | Apache-2.0 | Yes | NVIDIA's OptiX may not be passed on |
-| `humanoit-character-editor` | MIT, the body under Epic's terms | Yes, Epic wants payment above a limit | Hair made from a photo: research only |
+| `humanoit-character-editor` | MIT, the body under Epic's terms | Yes. Epic wants its release form before the sale, and payment above a limit | Hair made from a photo: research only |
 | `mpfb2-human-generator` | GPL-3.0, its bodies CC0 | Yes | Extra packs each have their own licence |
 | `kimodo-text-to-motion` | Apache-2.0, model NVIDIA Open Model License | Yes | The SMPL-X model: research only |
 | `mesh2motion-rig-and-animate` | MIT, movements CC0 | Yes | Five ready-made models need credit or more care |
@@ -123,7 +125,7 @@ export async function addPeople(scene, file, places, { height, clip = "Walk", sp
   return places.map(([x, z, turn]) => {
     const copy = box.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true }), root = copy.rootNodes[0];
     root.scaling.scaleInPlace(height / size);                     // metres, whatever the file says
-    root.position.set(x, 0, z); root.rotationQuaternion = null; root.rotation.y = turn;
+    root.position.set(x, 0, z); root.rotationQuaternion = null; root.rotation.y = turn + Math.PI;   // half a turn, or they walk backwards
     for (const g of copy.animationGroups) g.name === clip ? g.start(true) : g.stop();
     return { root, walk: (dt) => { root.position.x += Math.sin(turn) * speed * dt; root.position.z += Math.cos(turn) * speed * dt; } };
   });

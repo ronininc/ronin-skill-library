@@ -27,7 +27,7 @@ impressive and it has the narrowest licence of all the tools here, so the licenc
 | --- | --- | --- | --- |
 | Photos or a short video of a real place | WorldMirror 2.0, inside HY-World-2.0 | A cloud of soft coloured spots (Gaussian splats) and a point cloud | One NVIDIA card; how much memory is not stated |
 | One picture or a sentence, and you need surfaces | HunyuanWorld-1.0 | A 360-degree picture, then layers of real mesh: ground, objects, sky | One card; the light mode fits an RTX 4090 |
-| One picture, and people should walk far | The five steps of HY-World-2.0 | A large splat world, or a mesh | Four or more data-centre cards |
+| One picture, and people should walk far | HY-World-2.0: first its 360-degree step (HY-Pano), then the five steps | A large splat world, or a mesh | Four or more data-centre cards |
 
 - Only for work that never reaches the three excluded regions, or for private experiments.
 - Not for a town where houses are separate things that you place, change and enter.
@@ -47,6 +47,7 @@ impressive and it has the narrowest licence of all the tools here, so the licenc
 - More than one million users a month across your products: ask Tencent for a licence first.
 - The results may not be used to improve any other AI model.
 - Anyone offering a service with it must say who runs it and that Tencent has nothing to do with it.
+- Whoever shows the result in public must say clearly that a machine made it.
 - So the only road without a non-commercial helper is WorldMirror 2.0, and the country limit still applies there.
 
 ## What it needs
@@ -54,7 +55,7 @@ impressive and it has the narrowest licence of all the tools here, so the licenc
 - **WorldMirror 2.0:** Linux, CUDA 12.8, Python 3.11, 5 GB for the model. No account.
 - **HunyuanWorld-1.0:** CUDA 12.4, Python 3.10, about 60 GB of downloads, and a Hugging Face account that has accepted the
   FLUX.1 form. **The owner accepts it**, not an agent.
-- **The five steps:** the model folder is 175 GB, WorldStereo another 68 GB, plus a language model with eyes running beside it
+- **The five steps:** the model folder is 175 GB, 169 of them for the 360-degree step, WorldStereo another 68 GB, plus a language model with eyes running beside it
   and Meta's SAM 3, which is given out by hand after a form.
 
 ## Install
@@ -64,12 +65,12 @@ WorldMirror 2.0, the part worth starting with:
 ```bash
 git clone https://github.com/Tencent-Hunyuan/HY-World-2.0 && cd HY-World-2.0
 conda create -n hyworld2 python=3.11.15 -y && conda activate hyworld2
-pip install -r requirements.txt
+grep -v zim_anything requirements.txt > wm.txt && pip install -r wm.txt onnxruntime   # without ZIM (non-commercial); WorldMirror does not use it
 pip install git+https://github.com/nerfstudio-project/gsplat.git
 pip install flash-attn --no-build-isolation
 ```
 
-HunyuanWorld-1.0: `conda env create -f docker/HunyuanWorld.yaml`, then Real-ESRGAN, ZIM and `hf auth login` as its README lists them.
+HunyuanWorld-1.0: `conda env create -f docker/HunyuanWorld.yaml`, then Real-ESRGAN, ZIM and `huggingface-cli login` as its README lists them.
 
 ## The working loop
 
@@ -82,7 +83,8 @@ HunyuanWorld-1.0: `conda env create -f docker/HunyuanWorld.yaml`, then Real-ESRG
 python -m hyworld2.worldrecon.pipeline --input_path photos --output_path out --no_interactive
 ```
 
-3. In `out/<name>/<time>/` lie `gaussians.ply` for showing, `points.ply` for measuring and `camera_params.json`.
+3. In `out/<name>/<time>/` lie `gaussians.ply` for showing, `points.ply` for the shape and `camera_params.json`. The unit is not stated and
+   the axes follow the first photo: turn it upright and scale it by something you know (a door is about 2 m) before you measure.
 4. Load `gaussians.ply` in the engine. Babylon.js reads `.ply`, `.splat`, `.spz` and `.sog`.
 5. **Give it a floor and walls.** Splats are only looks: a player falls through. Lay plain invisible boxes and a ground under them.
 

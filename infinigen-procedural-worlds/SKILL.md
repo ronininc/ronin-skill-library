@@ -79,7 +79,7 @@ infinigen chair_dining_rand export_usd --seed 2 --output out/chair_2_usd    # al
 
    Infinigen's materials are formulas inside Blender. A game cannot read them, so these exporters bake them to pictures first. That step runs Blender's render engine.
 4. Scenes work the same way: `room_livingroom_rand`, `room_kitchen_rand`, `house_furnished_rand`, `house_unfurnished_rand`.
-5. Make it light: open the export in Blender (for its USD files use Infinigen's own `import_usd`, which brings materials back), reduce the triangles, join what never moves, export GLB.
+5. Make it light: open the export in Blender (an FBX with File, Import, FBX), reduce the triangles, join what never moves, export GLB. For USD Infinigen has its own import, which restores more of the materials. It is Python and runs in the same environment (not run here): `from infinigen2.exporters.usd import import_usd`, `import_usd("out/chair_2_usd/scene.usdc")`, then save as `.blend`.
 6. Shapes only, for a grey level, need no baking. Run this with the Python of the same environment:
 
 ```python
@@ -118,7 +118,7 @@ os._exit(0)      # bpy 4.2 crashed while closing in the trial, after the file wa
 - Before: `hearthwick-detailed-greybox` decides which props a place really needs.
 - Next: `blender-mcp-agent-control` to place and simplify, `gltf-draco-model-normalizer` to shrink the GLB.
 - Beside: `material-maker-textures` for tiling surfaces, `mpfb2-human-generator` for the people in the rooms.
-- Out: GLB for `babylonjs-game-engine` or `web-3d-studio`, USD for `moonray-film-renderer`.
+- Out: GLB for `babylonjs-game-engine` or `web-3d-studio`, USD for `moonray-film-renderer`. The command line writes USD for NVIDIA's renderer, with a weaker sun and a turned sky; for MoonRay open the saved `.blend` in Python and call `export_usd(output_folder="…", target="usd_general")`.
 
 ## Before saying it is done
 

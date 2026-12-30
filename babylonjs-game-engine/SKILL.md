@@ -19,7 +19,7 @@ screen, so "does the player get through the gate?" is a test and not a guess.
 - **Source:** https://github.com/BabylonJS/Babylon.js, read at commit `1e37000` (2026-12-29); packages 9.40.0, physics (Havok) 1.3.14. Checked 2026-12-30.
 - **Licence:** Apache-2.0, the physics package MIT · **Runs on:** every current browser, phones included; tests in Node.js
 - **An agent drives it by:** JavaScript, TypeScript and seven MCP servers
-- **Tried here:** the world below passed its test in a second, and two copies with one setting removed failed it. Vite built the page (391 KB compressed, plus 669 KB for physics). GLB people and houses loaded with the right triangles and bones. The shape server built 200 trees that loaded with 19,200 triangles. No picture was rendered here.
+- **Tried here:** the world below passed its test in a second, and two copies with one setting removed failed it. Vite built the page (391 KB compressed, plus 669 KB for physics). The touch stick was tried with pretend touches, not on a phone. GLB people and houses loaded with the right triangles and bones. The shape server built 200 trees that loaded with 19,200 triangles. No picture was rendered here.
 
 ## Pick it when
 
@@ -47,7 +47,7 @@ npm install -D vite
 npx -y @babylonjs/mcp-servers nge        # a helper server; also nme, npe, nrge, gui, flow-graph, smart-filters
 ```
 
-The names stand for shapes (`nge`), materials (`nme`), particles (`npe`), picture steps (`nrge`), menus (`gui`) and game logic (`flow-graph`). In an MCP client the same words are command and arguments.
+They make shapes (`nge`), materials (`nme`), particles (`npe`), picture steps (`nrge`), menus (`gui`) and game logic (`flow-graph`). An MCP client takes the same words as command and arguments.
 
 ## The working loop
 
@@ -131,6 +131,7 @@ console.log("passed");
 ```js
 // main.js: the same world on a page
 import { Engine } from "@babylonjs/core/Engines/engine.js";
+import { VirtualJoystick } from "@babylonjs/core/Misc/virtualJoystick.js";
 import HavokPhysics from "@babylonjs/havok";
 import { makeWorld } from "./world.js";
 const engine = new Engine(document.querySelector("canvas"), true);
@@ -138,13 +139,19 @@ const { scene, camera, hero, wish } = makeWorld(engine, await HavokPhysics());
 const keys = {}, way = (a, b) => 4 * ((keys[a] ? 1 : 0) - (keys[b] ? 1 : 0));
 onkeydown = (e) => { keys[e.code] = true; if (e.code === "Space") wish.jump = true; };
 onkeyup = (e) => { keys[e.code] = false; };
+const stick = navigator.maxTouchPoints > 0 ? new VirtualJoystick(true) : null;   // phones: steer on the left half,
+stick?.setActionOnTouch(() => { wish.jump = true; });   // tap on the right half to jump
 scene.onBeforeRenderObservable.add(() => {
   wish.x = way("KeyD", "KeyA"); wish.z = way("KeyW", "KeyS");
+  if (stick?.pressed) { wish.x = 4 * stick.deltaPosition.x; wish.z = 4 * stick.deltaPosition.y; }
+  else stick?.deltaPosition.setAll(0);   // or the next touch starts with the old direction
   camera.position.copyFrom(hero.getPosition()).addInPlaceFromFloats(0, 2, -6);
 });
 engine.runRenderLoop(() => scene.render());
 onresize = () => engine.resize();
 ```
+
+   The stick covers the page with a layer of its own: a button beneath it gets no touch.
 
 4. Models: `import "@babylonjs/loaders/glTF/index.js"`, then `await ImportMeshAsync("/car.glb", scene)` from `@babylonjs/core/Loading/sceneLoader.js`. Give each house a plain box as its solid shape.
 5. For every new rule add one line to the test first.
@@ -157,11 +164,11 @@ onresize = () => engine.resize();
 - **Things tremble far from the start:** past a few kilometres create the engine with `useLargeWorldRendering: true`.
 - **Slow with many trees:** `thinInstanceAdd` for copies, `addLODLevel` for distance.
 - **The sky add-on** (`@babylonjs/addons`) is marked experimental.
-- **The helper servers make parts, not worlds.** Each writes one JSON file that the game loads.
+- **The helper servers make parts, not worlds:** one JSON file each, which the game loads.
 
 ## What leaves the computer
 
-- Decoders for packed models (`cdn.babylonjs.com`) and light tables (`assets.babylonjs.com`) come from Babylon's servers unless you host them. Their CDN is not meant for finished products.
+- Decoders for packed models (`cdn.babylonjs.com`) and light tables (`assets.babylonjs.com`) come from Babylon's servers unless you host them. They are not meant for finished products.
 - **`save_snippet` in every helper server except `flow-graph` and `smart-filters` puts the work on Babylon's public server.** Export to a file instead.
 - For watching, the servers open a page on this computer only (`localhost`).
 

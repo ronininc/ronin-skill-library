@@ -13,7 +13,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { unzipSync } from "fflate";
 import { mat3, mat4, quat, vec3 } from "gl-matrix";
-import { MeshoptDecoder } from "meshoptimizer";
+import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 
 const FPS = 30;
 const PEOPLE = /^(pelvis|spine_0\d|neck_01|head|(clavicle|upperarm|lowerarm|hand|thigh|calf|foot|ball|(thumb|index|middle|ring|pinky)_0\d)_[lr])$/;
@@ -94,8 +94,8 @@ function fromKimodo(file) {
   return [{ name, frames, bones: SOMA, where, turn, ankle }];
 }
 
-await MeshoptDecoder.ready;
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
+await MeshoptDecoder.ready; await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 const [character, out, ...files] = process.argv.slice(2);
 if (!files.length) throw new Error("use: node move-character.mjs character.glb out.glb movement [movement ...]");
 const doc = await io.read(character), nodes = doc.getRoot().listNodes(), rest = pose(nodes), bones = new Map(nodes.map((n) => [n.getName(), n]));

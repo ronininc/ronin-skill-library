@@ -2,7 +2,7 @@
 name: three-geospatial-sky
 description: >-
   A true sky for Three.js worlds in the browser: air that turns blue, orange and dark by itself from a place, a date and
-  a time, volumetric clouds that throw shadows, haze over distance, sun, moon and stars. The packages are
+  a time, volumetric clouds, haze over distance, sun, moon and stars. The packages are
   @takram/three-atmosphere and @takram/three-clouds by Takram / Shota Matsuda, MIT. Need a WebGL 2 graphics card and
   Three.js below 0.188; clouds are heavy on phones. Use WHENEVER someone says "real sunset in my game", "volumetric
   clouds", "day and night cycle", "the sky looks fake", "atmosphere for a big outdoor scene", or shows a 3D city or
@@ -14,13 +14,12 @@ description: >-
 # Three Geospatial: sky, sun and clouds for Three.js
 
 Give it a place on Earth and a time, and it works out where the sun stands and what the air does to its light. The same
-code makes noon, sunset and night. For an open world it is the quickest way from "grey boxes" to "a place", because the
-same light also falls on the buildings and tints everything far away.
+code makes noon, sunset and night, and the same light falls on the buildings and tints everything far away.
 
 - **Source:** https://github.com/takram-design-engineering/three-geospatial, read at commit `b012ad0` (2026-05-27); packages three-clouds 0.7.6, three-atmosphere 0.19.1, three-geospatial 0.9.1. Checked 2026-12-30.
 - **Licence:** MIT, with parts under BSD-3-Clause and Apache-2.0 · **Runs on:** browsers with WebGL 2 and a real graphics card
 - **An agent drives it by:** JavaScript or TypeScript, with React Three Fiber or with plain Three.js
-- **Tried here:** the packages were installed, the example below passed the type check and was bundled (405 KB compressed, Three.js and React included), and sunset times for Paris, Tokyo and Sydney agreed to the minute with the astronomy package it builds on. It was not opened in a browser: no picture was rendered here.
+- **Tried here:** the example below, its shadows and its running clock passed the type check. The example was bundled with Vite (448 KB compressed, Three.js and React included). Sunset times for Paris, Tokyo and Sydney agreed to the minute with the astronomy package it builds on. It was not opened in a browser: no picture was rendered here.
 
 ## Pick it when
 
@@ -53,21 +52,21 @@ same light also falls on the buildings and tints everything far away.
 ```bash
 npm install three@0.187 postprocessing @takram/three-atmosphere @takram/three-clouds @takram/three-geospatial
 npm install react react-dom @react-three/fiber @react-three/postprocessing @react-three/drei     # for React
-mkdir -p public/sky && cp node_modules/@takram/three-clouds/assets/* public/sky/
+mkdir -p public/sky && cp node_modules/@takram/three-clouds/assets/* node_modules/@takram/three-atmosphere/assets/stars.bin public/sky/
 curl -L -o public/sky/stbn.bin https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/9627216cc50057994c98a2118f3c4a23765d43b9/packages/core/assets/stbn.bin
 ```
 
-The last two lines put the five cloud files (3.9 MB) next to the game. Without them each player's browser fetches them from GitHub.
+The last two lines put the five cloud files (3.9 MB) and the stars next to the game. Without them each player fetches them from GitHub.
 
 ## The working loop
 
-1. Start with one white box at a real place and a real time. This file passed the type check:
+1. Start with one white box at a real place and a real time:
 
 ```tsx
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { EffectComposer, ToneMapping } from "@react-three/postprocessing";
-import { AerialPerspective, Atmosphere, Sky, SkyLight, SunLight, type AtmosphereApi } from "@takram/three-atmosphere/r3f";
+import { AerialPerspective, Atmosphere, Sky, SkyLight, Stars, SunLight, type AtmosphereApi } from "@takram/three-atmosphere/r3f";
 import { Clouds } from "@takram/three-clouds/r3f";
 import { Ellipsoid, Geodetic, radians } from "@takram/three-geospatial";
 import { ToneMappingMode } from "postprocessing";
@@ -90,13 +89,14 @@ export function World() {
       </mesh>
       <Atmosphere ref={stand} date={date}>
         <Sky />
+        <Stars data="/sky/stars.bin" />
         <SkyLight />
         <SunLight />
         <EffectComposer multisampling={0}>
           <Clouds qualityPreset="low" coverage={0.4} localWeatherTexture="/sky/local_weather.png"
             shapeTexture="/sky/shape.bin" shapeDetailTexture="/sky/shape_detail.bin"
             turbulenceTexture="/sky/turbulence.png" stbnTexture="/sky/stbn.bin" />
-          <AerialPerspective />
+          <AerialPerspective stbnTexture="/sky/stbn.bin" />
           <ToneMapping mode={ToneMappingMode.AGX} />
         </EffectComposer>
       </Atmosphere>
@@ -106,14 +106,24 @@ export function World() {
 ```
 
 2. Look at it in a browser. Change only `date` until the light is right, then `coverage` (0 clear, 1 covered).
-3. Swap the box for the town (GLB, one unit is one metre). Check that shadows and sun agree.
-4. For a running clock call `updateByDate(new Date(...))` on the same `ref` once per frame, and leave the `date` prop out.
+3. Swap the box for the town (GLB, one unit is one metre). Shadows are off until you ask for them: `shadows` on `Canvas`,
+   `town.traverse((o) => { o.castShadow = o.receiveShadow = true; })` on the loaded model, and this light, which covers 300 m:
+
+```tsx
+<SunLight castShadow distance={300} shadow-normalBias={0.1} shadow-mapSize={[2048, 2048]}>
+  <orthographicCamera attach="shadow-camera" args={[-150, 150, 150, -150, 0, 600]} />
+</SunLight>
+```
+
+   Then check that shadows and sun agree. Shadows of clouds on the ground: see the first pitfall.
+4. For a running clock keep `sky` in a `useRef` inside `stand` (`live.current = sky`). In a small component of its own inside
+   `Canvas`, call `live.current?.updateByDate(new Date(...))` in `useFrame`, and leave the `date` prop out.
 5. Measure on the weakest device you promise to support. First turn: `qualityPreset`; then `resolutionScale={0.5}`; then no clouds.
 6. Without React use `AerialPerspectiveEffect`, `CloudsEffect`, `SunDirectionalLight` and `SkyLightProbe`; the project's file `storybook/src/clouds/Clouds-Vanilla.tsx` is a complete example.
 
 ## Pitfalls
 
-- **Two ways to light, never both.** Either normal materials with `SunLight` and `SkyLight` (above; right for a town), or unlit `MeshBasicMaterial` with `<AerialPerspective sunLight skyLight />` and `enableNormalPass` (right for whole regions). Mixed, everything is lit twice.
+- **Two ways to light, never both.** Either normal materials with `SunLight` and `SkyLight` (above; right for a town), or unlit `MeshBasicMaterial` with `<AerialPerspective sunLight skyLight />` and `enableNormalPass` (right for whole regions; only here do clouds shade the ground). Mixed, everything is lit twice.
 - **Almost black or burnt white:** the light is in real units. The project's examples use an exposure of 10 and tone mapping as the last effect.
 - **The world lies on its side or in the dark:** the scene still sits at the centre of the Earth. The `worldToECEFMatrix` line is missing.
 - **Clouds too low in high country:** their height counts from sea level. Raise the layers (`CloudLayer altitude`, at most four layers).
@@ -123,7 +133,7 @@ export function World() {
 
 ## What leaves the computer
 
-- By default the player's browser loads the cloud files from `media.githubusercontent.com`. With your own copies, as above, nothing.
+- By default the player's browser loads the cloud files and the stars from `media.githubusercontent.com`. With your own copies, as above, nothing.
 - The air tables are computed on the player's graphics card at the start; no download is needed for them.
 - No tracking was found in the packages. The place and the time stay on the device.
 

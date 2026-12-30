@@ -64,6 +64,7 @@ you want.
 ## The working loop
 
 1. **Cut the object out** and save a PNG with a transparent background. Show it whole, a little from above, from a front corner.
+   A drawing is the exception: dark lines on plain white, no transparency.
 2. **Generate:**
 
 ```bash
@@ -71,7 +72,8 @@ python -m scripts.inference_triposg --image-input lamp.png --output-path raw.glb
 python -m scripts.inference_triposg_scribble --image-input sketch.png --prompt "a street lamp with two arms" --scribble-conf 0.3 --output-path raw.glb
 ```
 
-   `--faces` reduces the triangles; without it the file is very large. Try three seeds and keep the best.
+   `--faces` reduces the triangles; without it the file is very large. Only the first command has it: reduce a shape made from a
+   drawing in Blender (Decimate) before step 3. Try three seeds and keep the best.
 3. **Make it ready for paint.** Save this as `ready.py`. The last number is the height in metres:
 
 ```python
@@ -111,7 +113,8 @@ print("ready:", [o.name for o in parts], "scaled by", round(size, 3))
    Measured here on a 5,000-triangle ball and on a car body with four loose wheels: the height is exact, the lowest point is
    0, every wheel still turns around its own middle, and no two surfaces share a spot on the UV map.
 4. **Give it a surface:** `armorpaint-model-painting` by hand, `material-maker-textures` for metal, stone and rust.
-5. **For a real-time game** aim at 2,000 to 10,000 triangles for a street object: `gltf-draco-model-normalizer`.
+5. **For a real-time game** give the number to `--faces` in step 2 already, before unwrapping and painting: 2,000 to 10,000 for a
+   street object. The project's own example uses 5000.
 
 ## Pitfalls
 

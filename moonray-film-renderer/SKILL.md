@@ -17,7 +17,7 @@ MoonRay is a program with one job: scene in, picture out. It follows light as it
 tracing), the way animated films are made, and it takes its time. In an open-world project it belongs to the marketing side: a trailer,
 a poster, or a reference picture that shows how the light in the game should feel.
 
-- **Source:** https://github.com/OpenMoonRay/openmoonray, read at commit `4d9c3df` (2026-12-23), version tag v2026.51.0. The code itself sits in about twenty linked repositories. Checked 2026-12-30.
+- **Source:** https://github.com/OpenMoonRay/openmoonray, read at commit `4d9c3df` (2026-12-23); the newest version tag, v2026.51.0, is another commit. The code itself sits in about twenty linked repositories. Checked 2026-12-30.
 - **Licence:** Apache-2.0 · **Runs on:** Rocky Linux 9 (x86_64) or macOS 14 and newer on Apple silicon; a graphics card is optional
 - **An agent drives it by:** the command line: `moonray` for its own scene files, `usdrecord -r Moonray` for USD
 - **Not run here:** it has to be built from source first, and pictures are the only thing it makes. No picture was rendered here. Everything below comes from the build guides, the test scripts and the source code.
@@ -51,6 +51,9 @@ a poster, or a reference picture that shows how the light in the game should fee
 On a Mac, from the project's guide:
 
 ```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+xcodebuild -downloadComponent MetalToolchain      # on macOS 26
+brew install cmake git-lfs
 git lfs install
 git clone --recurse-submodules https://github.com/OpenMoonRay/openmoonray.git
 cd openmoonray
@@ -58,10 +61,10 @@ export MOONRAY_WORK_ROOT="$HOME/moonray-work"
 profile=macos-vfx2026
 cmake -S building --preset "$profile" -B "$MOONRAY_WORK_ROOT/build/$profile" -DMOONRAY_WORK_ROOT="$MOONRAY_WORK_ROOT"
 cmake --build "$MOONRAY_WORK_ROOT/build/$profile" --target moonray
-source "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release/scripts/setup.sh"     # in every new shell
+source "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release/scripts/setup.sh"     # in every new shell, after the export and the profile line
 ```
 
-On Rocky Linux 9 first run `sudo bash building/scripts/install-rocky9-prerequisites.sh`, choose the compiler as the guide says, and use the profile `rocky9-vfx2026`, or `rocky9-vfx2026-xpu` with an NVIDIA card. A build that was interrupted goes on with the same command.
+On Rocky Linux 9 first run `sudo bash building/scripts/install-rocky9-prerequisites.sh`, choose the compiler as `building/Rocky9/README.md` says, again in every shell that builds, and use the profile `rocky9-vfx2026`, or `rocky9-vfx2026-xpu` with an NVIDIA card. A build that was interrupted goes on with the same command.
 
 ## The working loop
 
@@ -76,9 +79,10 @@ bash building/scripts/smoke-test.sh "$MOONRAY_WORK_ROOT/install/${profile}-moonr
 
 ```bash
 USDIMAGINGGL_ENGINE_ENABLE_SCENE_INDEX=1 HDMOONRAY_EXEC_MODE=auto \
-  usdrecord -r Moonray --disableGpu --disableCameraLight -c medium -w 480 scene.usd test.png
+  usdrecord -r Moonray --camera Camera --disableGpu --disableCameraLight -c medium -w 480 scene.usd test.png
 ```
 
+   `--camera` is the camera's name in the USD file. Blender takes it from the camera's data, normally `Camera`. The tool prints a line `Camera: …`; with nothing behind it, it found none and invents a view of its own.
    `-w` is the width; `-c` is how finely curved surfaces are split. The file needs its own lights, because `--disableCameraLight` switches the helper lamp off.
 4. Look at it. Fix light and camera in the source scene, export again. Raise size and quality only when the picture is right.
 5. Scenes in MoonRay's own text format (`.rdla`) go through `moonray` itself and can be changed from the command line:

@@ -38,6 +38,7 @@ hardest first question, the street plan. It does not make the city pretty: that 
 | Google 3D tiles | Google Maps Platform terms, own key | **No** baking into a game | **No** |
 | 3D tiles published by a city | That city's licence | Read it first | Read it first |
 | Aerial pictures (ArcGIS, Mapbox) | Their terms, own key | Read them first | Read them first |
+| Terrain heights (Amazon S3) | Public data of many countries | Yes, with the credits listed in github.com/tilezen/joerd, `docs/attribution.md` | Same |
 
 - **Google tiles are for looking, not for keeping.** Google's Map Tiles policy, as quoted by a web search on 2026-12-30, forbids storing, offline use, and building own models by tracing the tiles. Read the live page before any use: developers.google.com/maps/documentation/tile/policies.
 - Some cities publish their own tiles. Blosm reads any address with the source `custom`; its test files use Helsinki, Aarhus and Strasbourg.
@@ -48,6 +49,7 @@ hardest first question, the street plan. It does not make the city pretty: that 
 - Blender 4.5 or newer, and a folder for downloaded data. Without that folder every map import stops, even from a local file.
 - Internet access allowed in Blender's settings for anything but local files.
 - For Google tiles a Google or Cesium ion key, for aerial pictures an ArcGIS or Mapbox key. Base OpenStreetMap import needs none.
+- With a billing address in the European Economic Area Google's own key gets error 403 for these tiles (by a web search on 2026-12-30); take the Cesium one.
 
 ## Install
 
@@ -83,7 +85,7 @@ bpy.ops.blosm.import_data()
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_extras=True)
 ```
 
-3. For a download by script set `osmSource = "server"` and `minLat`, `maxLat`, `minLon`, `maxLon`. For large areas use `"extracts"`: it loads a whole region from Geofabrik once and cuts pieces from it.
+3. For a download by script set `osmSource = "server"` and `minLat`, `maxLat`, `minLon`, `maxLon`. For large areas use `"extracts"`: it loads a whole region from Geofabrik once and cuts pieces from it. Above 1 GB, or when the size is unknown, Blosm asks first, and without a window the import stops there. Do that first download in an open Blender; afterwards the script uses the stored file.
 4. Check heights (below), then replace the plain blocks that the player comes close to with better houses. Keep the rest as skyline.
 5. Export one file per neighbourhood, so the game can load and drop them.
 
@@ -122,5 +124,5 @@ bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, 
 
 1. The number of buildings fits the map, and three heights were compared with the `height` tags.
 2. The size was measured: a known street length is right in metres.
-3. The credit line for OpenStreetMap stands in the game and in its store page.
+3. The credit lines for OpenStreetMap, and for the terrain if it was used, stand in the game and in its store page.
 4. No Google tile, and nothing traced from one, is inside the shipped files.

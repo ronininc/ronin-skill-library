@@ -15,7 +15,7 @@ description: >-
 Ready-made libraries have a walk and a dance. They rarely have "an old man looks around, then sits down slowly".
 Kimodo makes such a movement from the sentence. It learned from 700 hours of recorded actors.
 
-- **Source:** https://github.com/nv-tlabs/kimodo, read at commit `e1c219c` (2026-10-15), tag v1.2. Checked 2026-12-30.
+- **Source:** https://github.com/nv-tlabs/kimodo, read at commit `e1c219c` (2026-10-15), one commit after tag v1.2. Checked 2026-12-30.
 - **Licence:** code Apache-2.0, main models NVIDIA Open Model License · **Runs on:** Linux with an NVIDIA card; Windows best through Docker
 - **An agent drives it by:** the command line (`kimodo_gen`) or Python
 - **Not run here:** the model needs Meta's permission, which only a person can ask for, and its own converter needs PyTorch, which could not be downloaded here. **What was tried:** four sample movements from the repository were put onto five figures, three of them made with MPFB2. A second engine (Babylon.js, without a screen) found every arm and leg pointing as in the sample, to a hundredth of a degree. No picture was rendered.
@@ -41,8 +41,11 @@ contains no language model. Meta's terms also forbid using its results to improv
 
 ## What it needs
 
-- A graphics card with about 17 GB of memory, or under 3 GB when the text reader works on the processor.
-- Python 3.10, as in its own instructions, and PyTorch 2.0 or newer. Download: 1.1 GB for the movement model, about 16 GB for the text reader.
+- A graphics card with about 17 GB of memory, or under 3 GB when the text reader works on the processor. Then its 16 GB must fit
+  into the computer's ordinary memory: plan for 32 GB.
+- CMake and a C++ compiler (Ubuntu: `sudo apt install cmake build-essential`), because the install builds one small part itself.
+- Python 3.10, as in its own instructions, and PyTorch 2.4 or newer (its page says 2.0, but the text reader's package refuses
+  anything older than 2.4). Download: 1.1 GB for the movement model, about 16 GB for the text reader.
 - A Hugging Face account that Meta has let in to `meta-llama/Meta-Llama-3-8B-Instruct`. **The person asks for this and
   accepts the terms, not the agent.** Until the yes comes, nothing can be generated.
 
@@ -69,7 +72,8 @@ E=kimodo/kimodo/assets/demo/examples/kimodo-soma-rp
 node move-character.mjs my_person.glb zombie.glb $E/08_stylized_text/motion.npz
 ```
 
-   `move-character.mjs` comes from the skill `mesh2motion-rig-and-animate`. The person needs the bone names `pelvis`,
+   `move-character.mjs` lies in `scripts/` of the skill `mesh2motion-rig-and-animate`. Copy it here and run the `npm install` line
+   at its top first. The person needs the bone names `pelvis`,
    `spine_01`, `upperarm_l`, `thigh_l` and so on; people from `mpfb2-human-generator` (rig "game_engine") have them.
 
 2. **Generate.** Several tries at once, because the first is seldom the best:
@@ -81,9 +85,10 @@ kimodo_gen "A person walks forward. A person walking forward slows down and wave
 ```
 
    Four samples land in the folder `looks/` as `looks_00.npz` and so on, one sample as `waves.npz`. Many sentences in a
-   row: start `kimodo_textencoder` in a second window, so the text reader stays loaded.
+   row: start `GRADIO_SERVER_NAME=127.0.0.1 kimodo_textencoder` in a second window, so the text reader stays loaded.
 
-3. **Choose.** `kimodo_demo` opens a page at http://127.0.0.1:7860 with a timeline, where a person watches, sets key poses and draws a path.
+3. **Choose.** `SERVER_NAME=127.0.0.1 kimodo_demo` opens a page at http://127.0.0.1:7860 with a timeline, where a person watches, sets key poses and draws a path.
+   Without the words in front, this page and the text reader are open to the whole network.
 4. **Put it onto the character** with the command from step 1. For Blender add `--bvh --bvh_standard_tpose` and import the BVH.
 
 ## How to write the sentence

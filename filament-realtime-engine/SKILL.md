@@ -35,13 +35,13 @@ C++ or JavaScript, and the materials as short text files.
 | --- | --- | --- | --- |
 | Filament, its tools and Android libraries | Apache-2.0 | Yes | Yes, with the licence text |
 | Bundled helpers (`third_party/`) | Free licences of their own, each in its folder | Yes | Yes, with their notices |
-| The two sky lights in the release | Not stated in the release | Check first | Take a CC0 sky instead |
+| The two sky lights in the release | CC0, by the files beside their originals in `third_party/environments/` | Yes | Yes |
 
 - The name and logo of Google are not part of the licence.
 
 ## What it needs
 
-- **Android:** `minSdk` 21 and **Kotlin 2.3 or newer**. The example below compiled with Kotlin 2.3.0; with 2.2.21 and 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
+- **Android:** `minSdk` 21, **`compileSdk` 37** (the 1.82.0 libraries refuse less; the next release drops this) and **Kotlin 2.3 or newer**. The example below compiled with Kotlin 2.3.0; with 2.2.21 and 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
 - **Tools on Linux:** a very new system. The ready-made `matc` and `cmgen` want glibc 2.43 (Ubuntu 26.04 has it). On anything older they do not start; use the Mac or Windows package, or a container.
 - **Models:** GLB or glTF. **Light:** a sky picture (`.hdr`), turned into two `.ktx` files by `cmgen`.
 
@@ -68,7 +68,7 @@ curl -LO $BASE/filament-v$V-web.tgz        # filament.js, filament.wasm, filamen
 
 ## The working loop
 
-1. **Make the light first.** `cmgen -x evening --format=ktx --size=256 --extract-blur=0.1 evening.hdr` writes `evening_ibl.ktx` (light) and `evening_skybox.ktx` (what is seen).
+1. **Make the light first.** `cmgen -x evening --format=ktx --size=256 --extract-blur=0.1 evening.hdr` writes `evening/evening_ibl.ktx` (light) and `evening/evening_skybox.ktx` (what is seen).
 2. **Show the model.** This activity compiled (its package and import lines are left out here); put `car.glb` and the two `.ktx` files in `assets/`:
 
 ```kotlin
@@ -116,6 +116,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 material {
     name : WetRoad,
     shadingModel : lit,
+    reflections : screenspace,        // without this line the road mirrors only the sky
     requires : [ uv0 ],
     parameters : [ { type : sampler2d, name : baseColor }, { type : float, name : wetness } ]
 }
@@ -131,6 +132,10 @@ fragment {
 ```
 
    `matc -a opengl -a vulkan -p mobile -o wet_road.filamat wet_road.mat` builds it. Mistakes come back with a line number.
+   In the app: `Material.Builder().payload(buffer, buffer.remaining()).build(engine)`, then `createInstance()`. Set `baseColor`
+   (texture and `TextureSampler`) and `wetness` with `setParameter`. Find the road with `asset.getFirstEntityByName("Road")` and give
+   it the material with `renderableManager.setMaterialInstanceAt(renderableManager.getInstance(road), 0, instance)`. The folder
+   `android/samples/sample-textured-object` in the repository shows the loading.
 5. **Look at it on a real, cheap phone** and measure before adding effects.
 
 ## Pitfalls
