@@ -1,6 +1,6 @@
 # The Skill Palace
 
-All 232 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
+All 251 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
 
 **To find a skill:** choose the job in the floor plan, open that room, then open the skill.
 
@@ -46,6 +46,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 | [17. The Sculpture Studio](#17-the-sculpture-studio) | 3D and games | 14 |
 | [18. The Print Room](#18-the-print-room) | Images and social posting | 6 |
 | [19. The Archive](#19-the-archive) | Collecting and recovering media | 4 |
+| [27. The Backlot](#27-the-backlot) | Open worlds: places, light and engines | 9 |
+| [28. The Prop and Costume Shop](#28-the-prop-and-costume-shop) | Things, paint, people and movement for them | 10 |
 
 **Basement: what keeps the palace running**
 
@@ -367,6 +369,39 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [desktop-app-cache-media-recovery](desktop-app-cache-media-recovery/): Recover media from desktop chat apps
 - [screen-recording-ocr-text-recovery](screen-recording-ocr-text-recovery/): Text out of a screen recording
 - [local-media-transcription-pipeline](local-media-transcription-pipeline/): Transcripts made on your machine
+
+[Back to the floor plan](#floor-plan)
+
+### 27. The Backlot
+
+**Open worlds: places, light and engines.** *Picture this: a whole street of house fronts waits for somebody to switch on the sun.*
+
+- [open-world-3d-studio](open-world-3d-studio/): Start here: which tool does which step
+- [blender-mcp-agent-control](blender-mcp-agent-control/): An agent works inside your open Blender
+- [blosm-real-city-import](blosm-real-city-import/): Real streets and houses from the map
+- [infinigen-procedural-worlds](infinigen-procedural-worlds/): Rooms, furniture and nature made by rules
+- [hunyuanworld-scene-generator](hunyuanworld-scene-generator/): A photo or a sentence becomes a place
+- [three-geospatial-sky](three-geospatial-sky/): Real sky, sun and clouds for Three.js
+- [filament-realtime-engine](filament-realtime-engine/): Shiny cars and wet roads inside an app
+- [babylonjs-game-engine](babylonjs-game-engine/): Walk through it in the browser
+- [moonray-film-renderer](moonray-film-renderer/): Film light for trailer and poster
+
+[Back to the floor plan](#floor-plan)
+
+### 28. The Prop and Costume Shop
+
+**Things, paint, people and movement for them.** *Picture this: a suit of armour picks its own colour, stretches, and walks out of the door.*
+
+- [material-maker-textures](material-maker-textures/): Rust, stone and metal without a seam
+- [armorpaint-model-painting](armorpaint-model-painting/): Paint straight onto the model
+- [dream-textures-blender](dream-textures-blender/): Words become a surface, in older Blender
+- [triposg-image-to-mesh](triposg-image-to-mesh/): One picture, one clean grey shape
+- [partcrafter-separate-parts](partcrafter-separate-parts/): One picture, wheels and doors apart
+- [trellis2-image-to-3d](trellis2-image-to-3d/): One picture, shape and colour, not for sale
+- [mpfb2-human-generator](mpfb2-human-generator/): People for the streets, by numbers
+- [humanoit-character-editor](humanoit-character-editor/): The one hero: face, hair and clothes
+- [mesh2motion-rig-and-animate](mesh2motion-rig-and-animate/): Bones and 342 movements
+- [kimodo-text-to-motion](kimodo-text-to-motion/): Write a sentence, get a movement
 
 [Back to the floor plan](#floor-plan)
 
