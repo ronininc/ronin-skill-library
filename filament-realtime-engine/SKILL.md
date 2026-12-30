@@ -20,7 +20,7 @@ C++ or JavaScript, and the materials as short text files.
 - **Source:** https://github.com/google/filament, read at commit `4ba9a34` (2026-12-29); release 1.82.0. Checked 2026-12-30.
 - **Licence:** Apache-2.0 · **Runs on:** Android 5 and newer, iOS 11 and newer, Windows, macOS, Linux, browsers with WebGL 2
 - **An agent drives it by:** Kotlin or Java, Swift through C++, C++, JavaScript; command-line tools for materials and light
-- **Tried here:** both materials below were compiled with the release's own `matc` in about a second each (a copy with a typing mistake was refused), and the Android example compiled against the 1.82.0 libraries. Nothing was started on a phone and no picture was rendered here.
+- **Tried here:** the wet road below and a car paint were compiled with the release's own `matc` in about a second each (a copy with a typing mistake was refused), and the Android example compiled against the 1.82.0 libraries. Nothing was started on a phone and no picture was rendered here.
 
 ## Pick it when
 
@@ -69,7 +69,7 @@ curl -LO $BASE/filament-v$V-web.tgz        # filament.js, filament.wasm, filamen
 ## The working loop
 
 1. **Make the light first.** `cmgen -x evening --format=ktx --size=256 --extract-blur=0.1 evening.hdr` writes `evening_ibl.ktx` (light) and `evening_skybox.ktx` (what is seen).
-2. **Show the model.** This whole activity compiled; put `car.glb` and the two `.ktx` files in `assets/`:
+2. **Show the model.** This activity compiled (its package and import lines are left out here); put `car.glb` and the two `.ktx` files in `assets/`:
 
 ```kotlin
 class MainActivity : Activity(), Choreographer.FrameCallback {
@@ -154,7 +154,7 @@ fragment {
 | --- | --- | --- |
 | "shiny cars" | True | Clear coat, metal and sheen are built in |
 | "wet roads" | True, with work | Reflections are built in; the wet look is a material you write, see above |
-| "made by Google" | True | Google's own repository, updated daily |
+| "made by Google" | True | Google's own repository; the last change read here is from 2026-12-29 |
 | Part of a kit for an open world | Half | It draws the world. Moving through it is up to you |
 
 ## Fits with

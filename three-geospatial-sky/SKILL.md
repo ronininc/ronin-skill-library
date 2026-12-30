@@ -18,7 +18,7 @@ code makes noon, sunset and night. For an open world it is the quickest way from
 same light also falls on the buildings and tints everything far away.
 
 - **Source:** https://github.com/takram-design-engineering/three-geospatial, read at commit `b012ad0` (2026-05-27); packages three-clouds 0.7.6, three-atmosphere 0.19.1, three-geospatial 0.9.1. Checked 2026-12-30.
-- **Licence:** MIT, with parts under BSD-3-Clause · **Runs on:** browsers with WebGL 2 and a real graphics card
+- **Licence:** MIT, with parts under BSD-3-Clause and Apache-2.0 · **Runs on:** browsers with WebGL 2 and a real graphics card
 - **An agent drives it by:** JavaScript or TypeScript, with React Three Fiber or with plain Three.js
 - **Tried here:** the packages were installed, the example below passed the type check and was bundled (405 KB compressed, Three.js and React included), and sunset times for Paris, Tokyo and Sydney agreed to the minute with the astronomy package it builds on. It was not opened in a browser: no picture was rendered here.
 
@@ -35,9 +35,11 @@ same light also falls on the buildings and tints everything far away.
 | --- | --- | --- | --- |
 | The packages | MIT | Yes | Yes, with the licence text |
 | Air calculation from Eric Bruneton and INRIA, inside three-atmosphere | BSD-3-Clause | Yes | Yes, with their notice as well |
+| Two shadow parts from Intel and Sony, inside three-atmosphere and three-geospatial | Apache-2.0 | Yes | Yes, with the licence text |
 | Its cloud and noise files | In the same repository, no other terms found | Yes | Yes |
 
-- Keep the whole `LICENSE` file of each package: it names the other authors.
+- **The npm packages come without their licence file.** Copy `packages/<name>/LICENSE` from the repository into your
+  credits: it holds the notices of all the other authors.
 - Google's 3D city tiles in its demo pages are not part of this. Their terms are in `blosm-real-city-import`.
 
 ## What it needs
