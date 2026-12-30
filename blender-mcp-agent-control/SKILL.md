@@ -116,7 +116,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_for
 ## What leaves the computer
 
 - By default a small usage record: a random install number, tool name, success, duration, versions, operating system. `DISABLE_TELEMETRY=true` stops it. The tool `disable_telemetry` only stops the collection of content.
-- Prompts, code and screenshots only after someone opts in. The terms then allow use for training AI models.
+- Prompts, code and screenshots only after someone opts in. What was collected may be used to train AI models; the terms also allow publishing it in open data sets.
 - Once a day the server asks the package index for a newer version; `BLENDERMCP_NO_UPDATE_CHECK=1` stops that.
 - Asset searches and generation go to the service named in the call; cloud rendering uploads a copy of the scene.
 

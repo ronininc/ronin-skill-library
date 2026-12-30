@@ -141,6 +141,7 @@ ArmorPaint car.arm --background --export-textures png unreal textures/
 - Painting works offline. The program's own console can hand your request to a model on the computer or to the command-line
   agents of cloud services; with those, the project's description and pictures of the screen go to that service. The same holds
   for the agent you connect. Models come from Hugging Face, ready materials from the maker's cloud, only when you ask for them.
+- It looks for a new version only when that menu item is pressed. Signing in at armorpaint.org is optional.
 
 ## The post against the repository
 

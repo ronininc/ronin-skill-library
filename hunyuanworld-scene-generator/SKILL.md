@@ -100,7 +100,7 @@ should stand free in front. The result is `mesh_layer0.ply` and further layers.
 
 - **The command never returns.** Without `--no_interactive` it waits for the next folder. An agent hangs there for ever.
 - **The five steps stop at "Ruicheng/moge-2-vitl-normal".** That address was emptied on 2026-12-11; the model lives at
-  `microsoft/moge-2-vitl-normal` now, for non-commercial use only. Three scripts carry the old name.
+  `microsoft/moge-2-vitl-normal` now, for non-commercial use only. Four files in `hyworld2/worldgen` carry the old name.
 - **The light is baked in.** Sun and shadows of the photo stay. A sunset from `three-geospatial-sky` will not change the houses.
 - **One standing point.** A world made from one 360-degree picture looks right from its middle and thins out as you walk away.
 - **Example commands open a server to the whole network** (`--host 0.0.0.0`). Use `127.0.0.1`.

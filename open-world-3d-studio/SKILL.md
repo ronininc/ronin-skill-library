@@ -146,6 +146,30 @@ A reader's comment under the post says it best: licences, saved games and limits
 - **Decide early what the world remembers.** Give the save file a version number and keep one old save as a test.
 - **One file per neighbourhood,** so the game can load and drop it.
 
+## Where the 18 projects live
+
+| In the post | GitHub | Skill |
+| --- | --- | --- |
+| Blender MCP | https://github.com/ahujasid/blender-mcp | `blender-mcp-agent-control` |
+| Infinigen | https://github.com/princeton-vl/infinigen | `infinigen-procedural-worlds` |
+| Blosm | https://github.com/vvoovv/blosm | `blosm-real-city-import` |
+| TRELLIS.2 | https://github.com/microsoft/TRELLIS.2 | `trellis2-image-to-3d` |
+| TripoSG | https://github.com/VAST-AI-Research/TripoSG | `triposg-image-to-mesh` |
+| PartCrafter | https://github.com/wgsxm/PartCrafter | `partcrafter-separate-parts` |
+| Material Maker | https://github.com/RodZill4/material-maker | `material-maker-textures` |
+| ArmorPaint | https://github.com/armory3d/armory | `armorpaint-model-painting` |
+| Dream Textures | https://github.com/carson-katri/dream-textures | `dream-textures-blender` |
+| Three Geospatial | https://github.com/takram-design-engineering/three-geospatial | `three-geospatial-sky` |
+| Filament | https://github.com/google/filament | `filament-realtime-engine` |
+| MoonRay | https://github.com/OpenMoonRay/openmoonray | `moonray-film-renderer` |
+| Humanoit | https://github.com/azakhary/humanoit | `humanoit-character-editor` |
+| MPFB2 | https://github.com/makehumancommunity/mpfb2 | `mpfb2-human-generator` |
+| Kimodo | https://github.com/nv-tlabs/kimodo | `kimodo-text-to-motion` |
+| Mesh2Motion | https://github.com/Mesh2Motion/mesh2motion-app | `mesh2motion-rig-and-animate` |
+| HunyuanWorld | https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0 | `hunyuanworld-scene-generator` |
+| HunyuanWorld, newer version | https://github.com/Tencent-Hunyuan/HY-World-2.0 | `hunyuanworld-scene-generator` |
+| Babylon.js | https://github.com/BabylonJS/Babylon.js | `babylonjs-game-engine` |
+
 ## The post against the repositories
 
 | The post says | Verdict | Why |

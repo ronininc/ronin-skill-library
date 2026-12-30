@@ -45,7 +45,8 @@ Everything it makes is colour only. It was good early on and has hardly moved si
 
 ## What it needs
 
-- More than 4 GB of memory on the graphics card, says the project. About 3 GB of disk for each model, 1 to 5 GB for the add-on.
+- More than 4 GB of memory on the graphics card, says the project. About 3 GB of disk for each model. The
+  add-on itself unpacks to 1.1 GB on a Mac and 2.5 GB in the DirectX version; with NVIDIA it is more.
 - The Python inside Blender decides: 3.10 up to Blender 4.0, 3.11 from 4.1 to 5.0, 3.13 from 5.1. The add-on needs PyTorch
   2.3.1, and that does not exist for 3.13.
 

@@ -41,7 +41,7 @@ C++ or JavaScript, and the materials as short text files.
 
 ## What it needs
 
-- **Android:** `minSdk` 21 and **Kotlin 2.3 or newer**. With Kotlin 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
+- **Android:** `minSdk` 21 and **Kotlin 2.3 or newer**. The example below compiled with Kotlin 2.3.0; with 2.2.21 and 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
 - **Tools on Linux:** a very new system. The ready-made `matc` and `cmgen` want glibc 2.43 (Ubuntu 26.04 has it). On anything older they do not start; use the Mac or Windows package, or a container.
 - **Models:** GLB or glTF. **Light:** a sky picture (`.hdr`), turned into two `.ktx` files by `cmgen`.
 
