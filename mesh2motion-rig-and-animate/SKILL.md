@@ -18,7 +18,7 @@ fight or dance. For people and animals of an open world it is the shortest way f
 - **Source:** https://github.com/Mesh2Motion/mesh2motion-app, read at commit `342da14` (2026-11-29), no numbered versions. Checked 2026-12-30.
 - **Licence:** code MIT, movements CC0, five of the ready-made models need more care (below) · **Runs on:** a current desktop browser; the files work anywhere
 - **An agent drives it by:** the GLB files and `scripts/move-character.mjs`. The app itself has no command line and no MCP server
-- **Tried here:** the script put movements onto all 30 ready-made people, the animals, and three people made with MPFB2. A second engine (Babylon.js, without a screen) loaded eight of the people: every arm and leg pointed where it points in the original, to a hundredth of a degree. No picture was rendered, and the browser app was not opened.
+- **Tried here:** the script put movements onto all 29 ready-made people, the animals, and three people made with MPFB2. A second engine (Babylon.js, without a screen) loaded six of the finished figures: every arm and leg pointed where it points in the original, to a hundredth of a degree. No picture was rendered, and the browser app was not opened.
 
 ## Pick it when
 
@@ -90,7 +90,7 @@ lists rigs, models and movements with length, loop and licence. It needs no key.
 ## Pitfalls
 
 - **Copying clips the simple way breaks other bodies.** On a woman made with MPFB2 the limbs still pointed right, but
-  one edge in a hundred of her skin was stretched or squeezed more than 3 times. With the script it was 1.5 times.
+  one edge in a hundred of her skin was stretched or squeezed more than 3 times. With the script it was 1.55 times.
 - **Floating or sunken feet.** Clips are made for one body height. The app corrects this with numbers typed in by hand
   (0.92 to 1.55), and its public list leaves them out. The script measures the hips and came within 0.03 of each number.
 - **Compressed clips.** They use `EXT_meshopt_compression`. A loader without that decoder shows an empty movement or an error.
