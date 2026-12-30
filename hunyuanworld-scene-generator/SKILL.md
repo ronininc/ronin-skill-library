@@ -53,8 +53,8 @@ impressive and it has the narrowest licence of all the tools here, so the licenc
 ## What it needs
 
 - **WorldMirror 2.0:** Linux, CUDA 12.8, Python 3.11, 5 GB for the model. No account.
-- **HunyuanWorld-1.0:** CUDA 12.4, Python 3.10, about 60 GB of downloads, and a Hugging Face account that has accepted the
-  FLUX.1 form. **The owner accepts it**, not an agent.
+- **HunyuanWorld-1.0:** CUDA 12.4, Python 3.10, about 40 GB of models (72 GB when it starts from a sentence), and a Hugging Face account that
+  has accepted the form of FLUX.1-Fill-dev and, for sentences, that of FLUX.1-dev too. **The owner accepts them**, not an agent.
 - **The five steps:** the model folder is 175 GB, 169 of them for the 360-degree step, WorldStereo another 68 GB, plus a language model with eyes running beside it
   and Meta's SAM 3, which is given out by hand after a form.
 
@@ -65,12 +65,21 @@ WorldMirror 2.0, the part worth starting with:
 ```bash
 git clone https://github.com/Tencent-Hunyuan/HY-World-2.0 && cd HY-World-2.0
 conda create -n hyworld2 python=3.11.15 -y && conda activate hyworld2
-grep -v zim_anything requirements.txt > wm.txt && pip install -r wm.txt onnxruntime   # without ZIM (non-commercial); WorldMirror does not use it
-pip install git+https://github.com/nerfstudio-project/gsplat.git
-pip install flash-attn --no-build-isolation
+grep -v -e zim_anything -e cupy requirements.txt > wm.txt && pip install -r wm.txt onnxruntime   # without ZIM (non-commercial) and CuPy (it would be compiled first); WorldMirror uses neither
+pip install ninja && pip install --no-build-isolation git+https://github.com/nerfstudio-project/gsplat.git   # without --no-build-isolation pip builds it for another PyTorch and stops
+pip install --no-build-isolation --no-cache-dir flash-attn   # --no-cache-dir helps where /tmp is a disk of its own
 ```
 
-HunyuanWorld-1.0: `conda env create -f docker/HunyuanWorld.yaml`, then Real-ESRGAN, ZIM and `huggingface-cli login` as its README lists them.
+HunyuanWorld-1.0. On 2026-12-30 its package list no longer installs: `av` 14.3.0 is gone from PyPI, and today's MoGe asks for a
+newer numpy than the list allows. The `sed` line repairs both (looked up, not run):
+
+```bash
+git clone https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0 && cd HunyuanWorld-1.0
+sed -i 's/av==14.3.0/av==14.2.0/; s#microsoft/MoGe.git#&@0286b495230a074aadf1c76cc5c679e943e5d1c6#' docker/HunyuanWorld.yaml
+conda env create -f docker/HunyuanWorld.yaml && conda activate HunyuanWorld
+```
+
+Then Real-ESRGAN, ZIM and `huggingface-cli login` as its README lists them.
 
 ## The working loop
 

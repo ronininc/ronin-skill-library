@@ -25,7 +25,7 @@ single picture, with the material values a game engine wants. The result is one 
 - The object is seen from outside and stays in one piece: props, street furniture, statues, parked cars, plants.
 - Colour and material should come from the picture as well.
 - You own a grey model and want it coloured after a picture: copy `example_texturing.py`, replace `microsoft/TRELLIS.2-4B` by
-  your changed folder `TRELLIS.2-4B`, put in your model and picture, take out `extension_webp=True`. NVIDIA's limit below holds here too.
+  your changed folder `TRELLIS.2-4B`, put in your picture and your model (a GLB as `trimesh.load("model.glb", force="mesh")`, or it stops), take out `extension_webp=True`. NVIDIA's limit below holds here too.
 - Not for people who walk, not for wheels that turn, not for a machine without an NVIDIA card.
 
 ## Licence: what you may do
@@ -55,7 +55,9 @@ single picture, with the material values a game engine wants. The result is one 
 
 ```bash
 git clone -b main --recursive https://github.com/microsoft/TRELLIS.2 && cd TRELLIS.2
-. ./setup.sh --new-env --basic --flash-attn --nvdiffrast --cumesh --o-voxel --flexgemm
+. ./setup.sh --new-env --basic --nvdiffrast --cumesh --o-voxel --flexgemm
+# FlashAttention by hand: the setup's own line for it fails with pip 25.3 and newer. --no-cache-dir helps where /tmp is a disk of its own
+pip install psutil && pip install --no-build-isolation --no-cache-dir flash-attn==2.7.3
 pip install "transformers==4.57.6"     # newer ones moved a part this program reaches into
 hf auth login                          # the owner enters the access key, once Meta has let the account in to DINOv3
 hf download microsoft/TRELLIS.2-4B --local-dir TRELLIS.2-4B
@@ -69,7 +71,7 @@ tried on the real files: only that name changes. `--nvdiffrec` is left out on pu
 
 1. **One object, whole, on a transparent background.** A slightly raised view from the front corner shows the most.
    With real transparency the background remover is skipped.
-2. **Generate.** Save as `make_prop.py` in the project's folder:
+2. **Generate.** Save as `make_prop.py` in the project's folder, then run `python make_prop.py lamp.png lamp.glb`:
 
 ```python
 import os, sys

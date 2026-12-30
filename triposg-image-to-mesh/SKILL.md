@@ -121,6 +121,8 @@ print("ready:", [o.name for o in parts], "scaled by", round(size, 3))
 
 - **The unchanged script is not free for business**, even with a transparent picture: it downloads and loads RMBG-1.4 every time.
 - **`numpy` fails to install:** wrong Python version. Use 3.10.
+- **No versions in its package list.** On 2026-12-30 it brings diffusers 0.41.0 and transformers 5.20.2, and those still have every
+  name this code asks for (looked up, not run). Once it works, keep `pip freeze`.
 - **The back is invented.** One picture shows one side.
 - **Flat, thin things** such as fences, leaves and cloth become thick. Model those by hand.
 - **UV seams are everywhere** after an automatic unwrap. Good for painting on the model, bad for hand-drawn texture sheets.

@@ -34,7 +34,7 @@ Kimodo makes such a movement from the sentence. It learned from 700 hours of rec
 | Code | Apache-2.0 | Yes | Yes, with licence and notices |
 | Models `Kimodo-SOMA-…` (people) and `Kimodo-G1-…` (robot) | NVIDIA Open Model License | Yes. NVIDIA claims no rights in what comes out | Yes, with that licence. It ends for whoever sues over the model |
 | Model `Kimodo-SMPLX-RP-v1` | NVIDIA research licence | No, leave it | No |
-| Text reader, Llama 3 8B from Meta | Llama 3 Community License | Yes; above 700 million users a month ask Meta | Yes, but the product must then show "Built with Meta Llama 3" |
+| Text reader, Llama 3 8B from Meta | Llama 3 Community License | Yes; above 700 million users a month ask Meta | Yes, with a copy of that licence, a "Notice" text file with the sentence from its section 1.b, and "Built with Meta Llama 3" clearly shown on the website, in the product or in its documentation |
 
 The last row matters when the generator itself is part of your app or service. A game that only holds finished movements
 contains no language model. Meta's terms also forbid using its results to improve another language model.
@@ -85,11 +85,11 @@ kimodo_gen "A person walks forward. A person walking forward slows down and wave
 ```
 
    Four samples land in the folder `looks/` as `looks_00.npz` and so on, one sample as `waves.npz`. Many sentences in a
-   row: start `GRADIO_SERVER_NAME=127.0.0.1 kimodo_textencoder` in a second window, so the text reader stays loaded.
+   row: start `GRADIO_SERVER_NAME=127.0.0.1 kimodo_textencoder` in a second window (`conda activate kimodo` first; on a small card write `TEXT_ENCODER_DEVICE=cpu` in front there too), so the text reader stays loaded.
 
 3. **Choose.** `SERVER_NAME=127.0.0.1 kimodo_demo` opens a page at http://127.0.0.1:7860 with a timeline, where a person watches, sets key poses and draws a path.
    Without the words in front, this page and the text reader are open to the whole network.
-4. **Put it onto the character** with the command from step 1. For Blender add `--bvh --bvh_standard_tpose` and import the BVH.
+4. **Put it onto the character** with the command from step 1. For Blender add `--bvh --bvh_standard_tpose` and import the BVH with scale 0.01 and "Update Scene FPS" on: it is written in centimetres and at 30 frames a second, a new Blender scene has 24.
 
 ## How to write the sentence
 
@@ -102,7 +102,7 @@ kimodo_gen "A person walks forward. A person walking forward slows down and wave
 - **Ten seconds** is the limit per sentence. A second sentence starts with a change-over that eats into its time.
 - **Not a loop.** The figure travels through the room and does not end as it began. Use it for single acts, and a ready-made walk for walking.
 - **Fingers rest.** The model moves the body only. Grips and pointing are added by hand.
-- **Sliding feet.** The clean-up step is on by default; leave it on. In three samples measured here the toes still slide at up to 21 cm a second while they count as standing, in the one with key poses at 37.
+- **Sliding feet.** The clean-up step is on by default; leave it on. In the eight samples for people, measured here from frame to frame, the toes move along the floor while they count as standing: 2 to 9 cm a second on average, for single frames up to 42, with key poses or a fixed path up to 87.
 - **Too many rules.** Stay below 20 key poses per kind, and do not contradict the sentence.
 - **Two joint counts.** Files from the command line hold 77 joints, the samples 30. The script reads both.
 - **Old recipes.** Before 2026-03-19 the output had another skeleton.

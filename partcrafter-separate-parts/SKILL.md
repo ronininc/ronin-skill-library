@@ -46,7 +46,7 @@ object out of parts. It is the one to take when something has to roll, open or c
 
 ## What it needs
 
-- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda, administrator rights for one system package (without them: `conda install -c conda-forge libegl libglu pyopengl`).
+- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda, administrator rights for system packages (without them: `conda install -c conda-forge libegl libglu pyopengl`). On Ubuntu 24.04 the setup's last line stops, because `libegl1-mesa` is gone there: run `sudo apt-get install -y libegl1 libgl1-mesa-dev` instead.
 - 4 GB for the model, another 4 GB for the version that builds rooms.
 - No account, no key, unless you use the two Google options below.
 
@@ -56,8 +56,8 @@ object out of parts. It is the one to take when something has to roll, open or c
 conda create -n partcrafter python=3.11.13 -y && conda activate partcrafter
 pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
 git clone https://github.com/wgsxm/PartCrafter.git && cd PartCrafter
+pip install "diffusers==0.36.0" "transformers==4.57.6" "accelerate==1.12.0" "peft==0.18.1"   # first, or the next line replaces PyTorch
 bash settings/setup.sh
-pip install "diffusers==0.36.0" "transformers==4.57.6"   # the newest ones no longer fit
 sed -i '/RMBG-1.4/d;/BriaRMBG/d;/rmbg_net.eval/d;s/rmbg_net=rmbg_net,$/rmbg_net=None,/' scripts/inference_partcrafter.py
 sed -i '/self.vae.set_flash_decoder()/d' src/pipelines/pipeline_partcrafter.py
 ```
@@ -73,7 +73,7 @@ does the work. Not run with the model.
 2. **Count the parts that must move**, then ask for that many plus the body: a car is 5.
 
 ```bash
-python scripts/inference_partcrafter.py --image_path car.png --num_parts 5 --tag car --rmbg --seed 0
+PYTHONPATH=. python scripts/inference_partcrafter.py --image_path car.png --num_parts 5 --tag car --rmbg --seed 0   # without the first word: No module named 'src'
 ```
 
    Keep `--rmbg`. Without it the picture goes in uncropped and still transparent.
@@ -115,9 +115,9 @@ print("empty parts:", empty or "none")
 - **Raw parts turn around the middle of the whole object**, so a wheel flies off in a circle. The script moves that point.
 - **More parts need more memory.** Lower `--num_tokens` (1024) or the number of parts when the card is full.
 - **Inside faces:** parts are closed bodies that may overlap. Look into the open door before you promise an interior.
-- **No versions in its package list.** On 2026-12-30 the newest diffusers and transformers no longer fit this code and torch 2.5.1,
-  so the install above names two (looked up, not run). Once it works, keep `pip freeze`.
-- `scripts/inference_partcrafter_scene.py` splits a picture of a room into furniture. It learned from living rooms, not streets.
+- **No versions in its package list.** On 2026-12-30 the newest diffusers no longer fits this code, the newest transformers switches
+  PyTorch 2.5.1 off, and the newest accelerate puts PyTorch 2.16 in its place, so the install above names four (looked up, not run). Once it works, keep `pip freeze`.
+- `scripts/inference_partcrafter_scene.py` splits a picture of a room into furniture (start it with `PYTHONPATH=.` too). It learned from living rooms, not streets.
 
 ## What leaves the computer
 
