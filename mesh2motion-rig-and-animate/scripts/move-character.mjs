@@ -110,7 +110,7 @@ for (const file of files) for (const clip of extname(file) === ".npz" ? fromKimo
   if (!missing.length && clip.tracks) {                 // made for this skeleton: turns as they are, and only the hips travel
     const hips = ["pelvis", "hips", "head"].find((b) => bones.has(b)), size = place(rest.get(hips))[1] / place(clip.rest.get(hips))[1];
     for (const [key, sampler] of clip.tracks) {
-      const [bone, path] = key.split(" "), travels = path === "translation" && (bone === hips || (bone === "root" && /rm$/i.test(clip.name)));
+      const [bone, path] = key.split(" "), travels = path === "translation" && (bone === hips || (bone === "root" && [clip.name, basename(file, ".glb")].some((n) => /[-_ ]rm$/i.test(n))));
       if (!clip.bones.includes(bone) || (path !== "rotation" && !travels)) continue;
       const list = (track) => Array.from({ length: track.getCount() }, (_, i) => track.getElement(i, [])).flat(), values = list(sampler.getOutput());
       track(bone, path, store("SCALAR", list(sampler.getInput())), travels ? values.map((v) => v * size) : values, sampler.getInterpolation());

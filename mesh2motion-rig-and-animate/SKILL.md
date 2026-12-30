@@ -88,7 +88,8 @@ The result is one GLB with all movements by name. Play them in any engine.
 knows the names of Mixamo and Rigify. "Remix" joins the upper body of one clip with the legs of another.
 
 **What exists?** `static/assets/<rig>/animations/` has one file per movement. `https://app.mesh2motion.org/api/rigs.json`
-lists rigs, models and movements with length, loop and licence. It needs no key. (Read in `API.md`, not called here.)
+lists the rigs. For each, `variations_url` leads to its models with licence and `animations_url` to its movements with length
+and loop. It needs no key. (Read in `API.md`, not called here.)
 
 ## Pitfalls
 

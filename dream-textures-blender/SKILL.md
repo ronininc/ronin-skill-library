@@ -37,7 +37,7 @@ Everything it makes is colour only. It was good early on and has hardly moved si
 | --- | --- | --- | --- |
 | The add-on | GPL-3.0-or-later | Yes, pictures are not covered by it | Only under the GPL |
 | Stable Diffusion 2 and the 4x upscaler | CreativeML Open RAIL++-M | Yes, except for the uses it forbids | Yes, pass those limits on |
-| Pose reader inside the helper package `controlnet-aux` | Carnegie Mellon, non-commercial research only | **No**, leave the "OpenPose" processor alone | No |
+| Picture readers inside the helper package `controlnet-aux`: every processor with "OpenPose", "PidiNet", "Pidsafe" or "LeRes" in its name | Research or non-commercial use only (Carnegie Mellon, PidiNet's author, Adobe) | **No**, leave these processors alone | No |
 | Any other model you load | its own | Read it first | Read it first |
 
 - The model's maker claims no rights in the pictures; you answer for what is in them.
@@ -73,9 +73,9 @@ printf '%s\n' torch==2.3.1 diffusers==0.27.2 huggingface_hub==0.24.6 transformer
 <blender folder>/5.0/python/bin/python3.11 -m pip install -r pins.txt --target .python_dependencies
 ```
 
-That these fit together was looked up for Linux and Python 3.11; the full set was not installed here. For an AMD card take
-PyTorch 2.3.1 from `https://download.pytorch.org/whl/rocm6.0`; the project's own AMD list names rocm6.1, for which PyTorch
-lists no 2.3.1. Not tried.
+That these fit together was looked up for Linux and Python 3.11; the full set was not installed here. For an AMD card run
+this before the `pip` line: `echo "--extra-index-url https://download.pytorch.org/whl/rocm6.0" >> pins.txt`. The project's own
+AMD list names rocm6.1, for which PyTorch lists no 2.3.1. Not tried.
 
 If macOS blocks parts of the add-on, run this once in Terminal, with your Blender version in the path:
 

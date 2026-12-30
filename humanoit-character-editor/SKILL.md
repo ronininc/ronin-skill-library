@@ -34,6 +34,7 @@ programs: shaping the face, combing hair, and sewing clothes from flat patterns.
 | Code, documents and three "Soft Porcelain" skin maps | MIT | Yes | Yes, keep the notice |
 | Body shape, skeleton and skin in every export | Epic's Unreal Engine terms | Yes, in other engines too. **Before a game that earns money is given out, the owner must send Epic its release form (unrealengine.com/release), also when nothing is due.** Payment generally starts at 10 million dollars a year for the company, or 1 million for one product (then 5 percent) | Ask a lawyer first |
 | Library: Lexi, Sora 05, Shadow Blonde, Footsie 2 | Their own content terms | Read them first | Read them first |
+| Built-in faces, clothes, looks and jewellery | None named; the MIT licence "excludes models, data, artwork and media" | Not settled, ask the author first | Not settled, ask the author first |
 | Hair made from a portrait photo (SAFE-Hair) | Research only | No | No |
 | Fine structure for stockings | Rights still under review | Leave it | Leave it |
 
@@ -44,9 +45,10 @@ programs: shaping the face, combing hair, and sewing clothes from flat patterns.
 ## What it needs
 
 - Desktop Chrome or Edge; Node.js 22.12 or newer; 83 MB of character files.
-- Clothes that fall and fold need the extra program "Companion" **and** a second setup: install `uv` (Mac: also Apple's Command
-  Line Tools, Windows: also Git), then run `npm run setup:cloth` on a Mac or `scripts/cloth-bake/setup-windows.ps1` on Windows.
-  Clothes sewn from patterns do not work on an Intel Mac; for Linux the documents describe no way. All of it lies in `~/Humanoit`.
+- The helper "Companion" (`npm run companion`, part of the project) for connecting an agent and for clothes that fall and fold.
+  The clothes need a second setup too: install `uv` (Mac: also Apple's Command Line Tools, Windows: also Git), then run
+  `npm run setup:cloth` on a Mac or `node companion/windows/setup.mjs` on Windows. The documents name no way for Linux; a note in
+  the editor names the Mac's command, with Git and C++ build tools. Clothes sewn from patterns do not work on an Intel Mac. All of it lies in `~/Humanoit`.
 
 ## Install
 
@@ -73,8 +75,10 @@ npm run dev              # then http://localhost:5848
   "args": ["/absolute/path/to/humanoit/mcp/server.mjs", "http://localhost:5848"] } } }
 ```
 
-   In the editor: Settings, Integrations, "AI assistant (MCP)", Enable, copy the instructions. They hold a code that
-   lives five minutes. The agent answers with `humanoit_pair`. Three permissions are given one by one: control,
+   First start the helper "Companion" in a second terminal, in the project's folder, and leave it running: `npm run companion`.
+   Then in the editor: Settings, Integrations, "AI assistant (MCP)", "Enable MCP". If it asks, press "Connect" and, in the small
+   window, "Allow connection". Copy the instructions and close Settings: while it is open, the agent can look but not change.
+   The instructions hold a code that lives five minutes. The agent answers with `humanoit_pair`. Three permissions are given one by one: control,
    pictures of the view, project files.
 3. **Look before touching:** `humanoit_inspect` and `humanoit_list_controls` say what is open and which controls exist.
 4. **Shape in this order:** body, face, hair (`humanoit_design_hair`, then `humanoit_apply_hair_design`), clothes

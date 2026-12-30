@@ -16,7 +16,7 @@ You see the model, you brush on it, and colour, roughness, metal and relief land
 free-licensed answer to the paid painting programs. The licence is free; the finished download is not.
 
 - **Source:** https://github.com/armory3d/armory, folder `paint`, read at tag `26.11` (`4ee0896`) and at commit `3784ff2` (2026-12-29). Checked 2026-12-30.
-- **Licence:** zlib/libpng, very open · **Runs on:** Windows, Linux, Mac with Apple chip, iPad, Android tablet; the computer needs a graphics card with Vulkan (Windows, Linux) or Metal (Mac)
+- **Licence:** zlib/libpng, very open · **Runs on:** Windows, Linux, Mac with Apple chip, iPad, Android tablet; the computer needs a graphics card with DirectX 12 (Windows), Vulkan (Linux) or Metal (Mac)
 - **An agent drives it by:** the built-in MCP server `ArmorPaint --mcp`, from 26.11 on (26.09 does not have it), or `--script` with a script in simple C
 - **Tried here:** 26.11 built from source on Linux; its MCP server answered with the five tools below; the scripts below went
   through the program's own script language with stand-in functions, and three broken copies showed what it catches.
@@ -58,13 +58,15 @@ git clone --depth 1 --branch 26.11 https://github.com/armory3d/armory && cd armo
 ```
 
 Mac: `../base/make` writes an Xcode project into `build`. Windows: `..\base\make` writes one for Visual Studio (with the
-clang tools and the Vulkan SDK). The newest state on GitHub is for developers and "may not be stable", says the project.
+clang tools). The newest state on GitHub, which on Windows also wants the Vulkan SDK, is for developers and "may not be stable", says the project.
 
 **Connect an agent** (any client that speaks MCP):
 
 ```json
 { "mcpServers": { "armorpaint": { "command": "<path to>/ArmorPaint", "args": ["--mcp"] } } }
 ```
+
+On a Mac the program lies inside the app, here and in the export command: `<path to>/ArmorPaint.app/Contents/MacOS/ArmorPaint`.
 
 ## The working loop
 
@@ -104,7 +106,7 @@ void main() {
    project, `play` runs a small game made in ArmorPaint for up to 30 seconds and rolls it back.
 5. **The strokes** that need an eye are for a person: choose the mask "Where it rusts", white, soft brush, edges and seams.
    **Words to a surface, on your own card:** the material blocks below load their model once under Preferences → Neural and then
-   work without a cloud. The switch *Tile* is for surfaces that repeat. The numbers are the program's own.
+   work without a cloud. The switch *Tile* is for surfaces that repeat. On Windows they reach the card through Vulkan; without it they run on the processor. The numbers are the program's own.
 
 | Block | Model and licence | Download | Graphics memory |
 | --- | --- | --- | --- |
@@ -116,10 +118,12 @@ void main() {
 
 ```bash
 mkdir -p textures            # the program does not create it and does not complain
-ArmorPaint car.arm --background --export-textures png unreal textures/
+"<path to>/ArmorPaint" "$PWD/car.arm" --background --export-textures png unreal "$PWD/textures"
 ```
 
-   Count the pictures afterwards.
+   Give full paths, on Windows with backslashes (`C:\cars\car.arm`), in PowerShell with `&` in front. A short project name is looked for in the program's folder,
+   not in yours. When it is not there, the pictures of an empty cube come out, named `untitled_…`. So count the pictures and
+   read their names.
 
 | For | Preset | Pictures |
 | --- | --- | --- |

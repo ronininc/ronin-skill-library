@@ -79,7 +79,7 @@ infinigen chair_dining_rand export_usd --seed 2 --output out/chair_2_usd    # al
 
    Infinigen's materials are formulas inside Blender. A game cannot read them, so these exporters bake them to pictures first. That step runs Blender's render engine.
 4. Scenes work the same way: `room_livingroom_rand`, `room_kitchen_rand`, `house_furnished_rand`, `house_unfurnished_rand`.
-5. Make it light: open the export in Blender (an FBX with File, Import, FBX), reduce the triangles, join what never moves, export GLB. For USD Infinigen has its own import, which restores more of the materials. It is Python and runs in the same environment (not run here): `from infinigen2.exporters.usd import import_usd`, `import_usd("out/chair_2_usd/scene.usdc")`, then save as `.blend`.
+5. Make it light: open the export in Blender (an FBX with File, Import, FBX), reduce the triangles, join what never moves, export GLB. For USD Infinigen has its own import, which restores more of the materials. It is Python and runs in the same environment (not run here): `from infinigen2 import clear_default_scene`, `from infinigen2.exporters.usd import import_usd`, `clear_default_scene()` (else Blender's start cube, lamp and camera stay in the file), `import_usd("out/chair_2_usd/scene.usdc")`, then save as `.blend`.
 6. Shapes only, for a grey level, need no baking. Run this with the Python of the same environment:
 
 ```python

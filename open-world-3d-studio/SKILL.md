@@ -66,22 +66,22 @@ One engine per game. Blender is the workbench in the middle: almost every model 
 | --- | --- | --- | --- |
 | `blender-mcp-agent-control` | GPL-3.0 | Yes | Models it fetches have their own licences |
 | `infinigen-procedural-worlds` | BSD-3-Clause | Yes | |
-| `blosm-real-city-import` | GPL-3.0 | Yes, with "© OpenStreetMap contributors" | **Google's 3D tiles: never** |
+| `blosm-real-city-import` | GPL-3.0 | Yes, with "© OpenStreetMap contributors" | **Google's 3D tiles: never.** Terrain heights need their own credits |
 | `trellis2-image-to-3d` | MIT | **No, as it stands** | The step that writes the colours is NVIDIA's, for research only |
 | `triposg-image-to-mesh` | MIT | Yes | Take out the background remover |
 | `partcrafter-separate-parts` | MIT | Yes | The same background remover, and the "Flash" decoder |
 | `material-maker-textures` | MIT | Yes | Shared materials each have their own licence |
 | `armorpaint-model-painting` | zlib | Yes | The finished download costs money, building it is free |
-| `dream-textures-blender` | GPL-3.0, model OpenRAIL++-M | Yes, within the model's rules | Its pose reader is for research only |
-| `three-geospatial-sky` | MIT, BSD-3-Clause, Apache-2.0 | Yes | The npm packages lack the notices, copy them over |
-| `filament-realtime-engine` | Apache-2.0 | Yes | Pass on the notices of its bundled helpers |
+| `dream-textures-blender` | GPL-3.0, model OpenRAIL++-M | Yes, within the model's rules | Its picture readers OpenPose, PidiNet, Pidsafe and LeRes: not for anything you sell |
+| `three-geospatial-sky` | MIT, BSD-3-Clause, Apache-2.0 | Yes, with noise of your own | Its noise file is NVIDIA's, not free for business. The npm packages lack the notices, copy them over |
+| `filament-realtime-engine` | Apache-2.0 | Yes | Pass on the notices of its bundled helpers. Three of its sample models are not for business |
 | `moonray-film-renderer` | Apache-2.0 | Yes | NVIDIA's OptiX may not be passed on |
-| `humanoit-character-editor` | MIT, the body under Epic's terms | Yes. Epic wants its release form before the sale, and payment above a limit | Hair made from a photo: research only |
+| `humanoit-character-editor` | MIT, the body under Epic's terms | Yes. Epic wants its release form before the sale, and payment above a limit | Hair made from a photo: research only. For the built-in clothes and faces no licence is named |
 | `mpfb2-human-generator` | GPL-3.0, its bodies CC0 | Yes | Extra packs each have their own licence |
 | `kimodo-text-to-motion` | Apache-2.0, model NVIDIA Open Model License | Yes | The SMPL-X model: research only |
 | `mesh2motion-rig-and-animate` | MIT, movements CC0 | Yes | Five ready-made models need credit or more care |
 | `hunyuanworld-scene-generator` | Tencent's own | **Not where people in the EU, the UK or South Korea can see it** | Several helpers forbid business use |
-| `babylonjs-game-engine` | Apache-2.0 | Yes | |
+| `babylonjs-game-engine` | Apache-2.0 | Yes | Pass on its licence and `NOTICE.md` |
 
 The GPL speaks about the program, not about the models you make with it. It counts when the add-on itself goes into your product.
 A picture you start from needs rights too: a brand's car stays the brand's design.
@@ -119,8 +119,8 @@ export async function addHouses(scene, file) {
 export async function addPeople(scene, file, places, { height, clip = "Walk", speed = 1.3 }) {
   const box = await load(scene, file);
   box.addAllToScene(); scene.render();
-  const body = box.meshes.find((m) => m.getTotalVertices());
-  const size = body.getBoundingInfo().boundingBox.extendSizeWorld.y * 2;
+  const parts = box.meshes.filter((m) => m.getTotalVertices()).map((m) => m.getBoundingInfo().boundingBox); // body, hair, clothes
+  const size = Math.max(...parts.map((b) => b.maximumWorld.y)) - Math.min(...parts.map((b) => b.minimumWorld.y));
   box.removeAllFromScene();
   return places.map(([x, z, turn]) => {
     const copy = box.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true }), root = copy.rootNodes[0];

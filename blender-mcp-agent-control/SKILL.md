@@ -20,7 +20,7 @@ before they reach the game engine.
 - **Source:** https://github.com/ahujasid/blender-mcp, read at commit `b4b723b` (2026-12-29), package `mcp-for-blender` 2.7.1. Checked 2026-12-30.
 - **Licence:** GPL-3.0-or-later from 2.4.0 on; up to 2.3.4 it was MIT · **Runs on:** Windows, macOS and Linux with Blender 3.0 or newer and Python 3.10 or newer
 - **An agent drives it by:** MCP, 14 tools; one of them runs any Blender Python
-- **Tried here:** the server started on its own with telemetry off, listed its 14 tools, said that no Blender was listening, and safe mode refused a script with `import os`. The street script below passed safe mode, ran in Blender 5.3.1 without a window and became a 4 KB GLB (16 houses, 3 shared meshes). The live link to an open Blender was not tried, and no picture was rendered here.
+- **Tried here:** the server started with telemetry off, listed its 14 tools, said that no Blender was listening, and safe mode refused a script with `import os`. The street script below passed safe mode, ran in Blender 5.3.1 without a window and became a 4 KB GLB (16 houses, 3 shared meshes, nothing from outside the area). The live link to an open Blender was not tried, and no picture was rendered here.
 
 ## Pick it when
 
@@ -56,7 +56,7 @@ For Poly Pizza, `search_assets(source="polypizza", licence="CC0", ...)` avoids c
 uvx mcp-for-blender setup            # finds the MCP clients, installs and enables the add-on
 ```
 
-This leaves the script check off and the usage record on: add the `env` part below to the `blender` entry it wrote. By hand:
+This leaves the script check off and the usage record on: add the `env` part below to the `blender` entry it wrote (`environment` in OpenCode, TOML in Codex). By hand:
 `uvx mcp-for-blender install-addon`, then all of this in the client's MCP settings:
 
 ```json
@@ -64,7 +64,7 @@ This leaves the script check off and the usage record on: add the `env` part bel
   "env": {"DISABLE_TELEMETRY": "true", "BLENDER_MCP_SAFE_MODE": "1"}}}}
 ```
 
-Quit and reopen the client. In Blender press `N` in the 3D view, open the tab "MCP for Blender" and check that the
+Quit and reopen the client. In Blender press `N` in the 3D view, open the tab "MCP for Blender" (missing? Switch the add-on on under Edit, Preferences, Add-ons) and check that the
 server runs. Later: `uvx mcp-for-blender@latest update`.
 
 ## The working loop
@@ -96,12 +96,14 @@ print(len(block.objects), "houses share", len(kit), "meshes")
 ```
 
 5. Look after every step: `look(mode="angles", views=["top"], shading="solid")`. Without `shading` it is a real render; `solid`, `material` or `wireframe` are quick views, also right when somebody asked for no renders.
-6. Ask for health, not only looks: `get_scene_info(fields=["size", "ground", "topology"], limit=500)` finds floating objects and broken meshes. Without `limit` it lists only 20; the line "Showing … of …" says whether any are left.
+6. Ask for health, not only looks: `get_scene_info(fields=["size", "ground", "topology", "children"], limit=500)` finds floating objects and broken meshes. Without `limit` it lists only 20; the line "Showing … of …" says whether any are left. Parts that hang under another object are not in that list or its count: where a line says "3 children", call it again with `root="<its name>"`.
 7. Apply scale and rotation to each piece of the kit before it is placed (Blender refuses it for objects that share a mesh), add simple collision shapes named for the engine (`UCX_<mesh>` in Unreal, `-col` or `-colonly` at the end in Godot), then export one file per area:
 
 ```python
 import bpy
-bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_format="GLB", export_apply=True)
+view = bpy.context.view_layer
+view.active_layer_collection = view.layer_collection.children["Block_A"]    # only this area
+bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_format="GLB", export_apply=True, use_active_collection=True)
 ```
 
 ## Pitfalls
@@ -118,7 +120,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_for
 
 - By default a small usage record: random install number, tool name, success, duration, versions, system. `DISABLE_TELEMETRY=true` stops it. The tool `disable_telemetry` only stops the collection of content.
 - Prompts, code and screenshots only after someone opts in. They may then train AI models and be published in open data sets.
-- Once a day the server asks the package index for a newer version; `BLENDERMCP_NO_UPDATE_CHECK=1` stops that.
+- Once a day the server asks the package index for a newer version, and at every start of Blender the add-on asks GitHub. `BLENDERMCP_NO_UPDATE_CHECK=1`, set for the server and for Blender, stops both.
 - Asset searches and generation go to the service named in the call; cloud rendering uploads a copy of the scene.
 
 ## The post against the repository
@@ -127,7 +129,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_for
 | --- | --- | --- |
 | "Claude Code just got a 3D game studio upgrade" | Not as said | An independent project; it works with every MCP client |
 | "open-source" | True, with a catch | GPL since 2.4.0, and several tools lead to paid services |
-| It builds "cities & environments" | Partly true | No city generator inside: the city comes from your kit and script, or from the first two tools below |
+| It builds "cities & environments" | Partly true | No city generator inside: the city comes from your kit and script, or from `blosm-real-city-import` |
 
 ## Fits with
 

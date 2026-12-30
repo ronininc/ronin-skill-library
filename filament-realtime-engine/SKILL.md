@@ -35,13 +35,14 @@ C++ or JavaScript, and the materials as short text files.
 | --- | --- | --- | --- |
 | Filament, its tools and Android libraries | Apache-2.0 | Yes | Yes, with the licence text |
 | Bundled helpers (`third_party/`) | Free licences of their own, each in its folder | Yes | Yes, with their notices |
+| Sample models (`third_party/models/`) | Each its own; **BusterDrone, DamagedHelmet, lucy: not for business** | Not those three; Fox and TransmissionRoughnessTest with credit | Same |
 | The two sky lights in the release | CC0, by the files beside their originals in `third_party/environments/` | Yes | Yes |
 
 - The name and logo of Google are not part of the licence.
 
 ## What it needs
 
-- **Android:** `minSdk` 21, **`compileSdk` 37** (the 1.82.0 libraries refuse less; the next release drops this) and **Kotlin 2.3 or newer**. The example below compiled with Kotlin 2.3.0; with 2.2.21 and 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
+- **Android:** `minSdk` 21, **`compileSdk` 37** (the 1.82.0 libraries refuse less, and so far the coming 1.83.0 too; a later one drops this) and **Kotlin 2.3 or newer**. The example below compiled with Kotlin 2.3.0; with 2.2.21 and 2.0.21 the compiler refused version 1.82.0 ("compiled with an incompatible version of Kotlin").
 - **Tools on Linux:** a very new system. The ready-made `matc` and `cmgen` want glibc 2.43 (Ubuntu 26.04 has it). On anything older they do not start; use the Mac or Windows package, or a container.
 - **Models:** GLB or glTF. **Light:** a sky picture (`.hdr`), turned into two `.ktx` files by `cmgen`.
 
@@ -132,9 +133,9 @@ fragment {
 ```
 
    `matc -a opengl -a vulkan -p mobile -o wet_road.filamat wet_road.mat` builds it. Mistakes come back with a line number.
-   In the app: `Material.Builder().payload(buffer, buffer.remaining()).build(engine)`, then `createInstance()`. Set `baseColor`
-   (texture and `TextureSampler`) and `wetness` with `setParameter`. Find the road with `asset.getFirstEntityByName("Road")` and give
-   it the material with `renderableManager.setMaterialInstanceAt(renderableManager.getInstance(road), 0, instance)`. The folder
+   In the app: `Material.Builder().payload(buffer, buffer.remaining()).build(viewer.engine)`, then `createInstance()`. Set `baseColor`
+   (texture and `TextureSampler`) and `wetness` with `setParameter`. Find the road with `viewer.asset!!.getFirstEntityByName("Road")` and give
+   it the material with `viewer.engine.renderableManager.run { setMaterialInstanceAt(getInstance(road), 0, instance) }`. The folder
    `android/samples/sample-textured-object` in the repository shows the loading.
 5. **Look at it on a real, cheap phone** and measure before adding effects.
 
@@ -164,7 +165,7 @@ fragment {
 
 ## Fits with
 
-- In: cars and props from `trellis2-image-to-3d`, made light by `gltf-draco-model-normalizer`.
+- In: cars and props from `trellis2-image-to-3d` (not for sale), made light by `gltf-draco-model-normalizer`.
 - Beside: `aaa-render-sources` for free sky pictures and materials.
 - Instead: `three-geospatial-sky` and `web-3d-studio` for web pages, `moonray-film-renderer` for film pictures.
 

@@ -35,6 +35,7 @@ a poster, or a reference picture that shows how the light in the game should fee
 | --- | --- | --- | --- |
 | MoonRay | Apache-2.0 | Yes; the licence sets no conditions for pictures | Yes, with licence and notices |
 | Parts taken from others | Listed in `THIRD-PARTY.md`, for example Embree (Apache-2.0) | Yes | Yes, keep that file |
+| About 30 libraries the build downloads | Each its own, most of them not named in that file. libmicrohttpd (built without HTTPS, as here) is LGPL or eCos, as you choose | Yes | Read them first: libmicrohttpd's own source code has to be offered with it |
 | OptiX SDK, only for NVIDIA cards | NVIDIA's terms, needs an NVIDIA developer login | Yes | **No**, it may not be passed on |
 | Houdini, only for that plug-in | Commercial | As your Houdini licence says | No |
 
@@ -64,7 +65,7 @@ cmake --build "$MOONRAY_WORK_ROOT/build/$profile" --target moonray
 source "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release/scripts/setup.sh"     # in every new shell, after the export and the profile line
 ```
 
-On Rocky Linux 9 first run `sudo bash building/scripts/install-rocky9-prerequisites.sh`, choose the compiler as `building/Rocky9/README.md` says, again in every shell that builds, and use the profile `rocky9-vfx2026`, or `rocky9-vfx2026-xpu` with an NVIDIA card. A build that was interrupted goes on with the same command.
+On Rocky Linux 9 `sudo dnf install -y git git-lfs` takes the place of the first three lines. After `cd openmoonray` run `sudo bash building/scripts/install-rocky9-prerequisites.sh`, choose the compiler as `building/Rocky9/README.md` says, again in every shell that builds, and set `profile=rocky9-vfx2026`. To use an NVIDIA card take `rocky9-vfx2026-xpu`; the first `cmake` line then also needs `-DOPTIX_ROOT=<folder of the OptiX SDK>`. A build that was interrupted goes on with the same command.
 
 ## The working loop
 
@@ -108,7 +109,7 @@ moonray -in shot.rdla -out shot.exr -size 1920 1080 -scene_var "pixel_samples" "
 ## What leaves the computer
 
 - The build downloads source code of the libraries. Rendering needs no network.
-- With progress logging on, it sends statistics to the log service of the same computer (127.0.0.1), a leftover of the studio's own log server. Render farms are possible, but only when hosts are set. The code was not searched further for network use.
+- The USD plug-in sends its log lines also to the log service of the same computer (localhost), a leftover of the studio's own log server. `moonray` itself sends its statistics there only when built with `MOONRAY_ENABLE_ATHENA_LOGGING`, which is off by default. Render farms are possible, but only when hosts are set. The code was not searched further for network use.
 
 ## The post against the repository
 

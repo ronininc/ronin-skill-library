@@ -168,7 +168,7 @@ onresize = () => engine.resize();
 
 ## What leaves the computer
 
-- Decoders for packed models (`cdn.babylonjs.com`) and light tables (`assets.babylonjs.com`) come from Babylon's servers unless you host them. They are not meant for finished products.
+- Decoders for packed models (`cdn.babylonjs.com`) and light tables (`assets.babylonjs.com`) come from Babylon's servers unless you host them. The first server is not meant for finished products.
 - **`save_snippet` in every helper server except `flow-graph` and `smart-filters` puts the work on Babylon's public server.** Export to a file instead.
 - For watching, the servers open a page on this computer only (`localhost`).
 
@@ -181,7 +181,7 @@ onresize = () => engine.resize();
 
 ## Fits with
 
-- In: `blosm-real-city-import`, `mpfb2-human-generator`, `mesh2motion-rig-and-animate`, `trellis2-image-to-3d`, all through `gltf-draco-model-normalizer`.
+- In: `blosm-real-city-import`, `mpfb2-human-generator`, `mesh2motion-rig-and-animate`, `trellis2-image-to-3d` (not for sale), all through `gltf-draco-model-normalizer`.
 - Beside: `ai-recycling-crowd-lod` for crowds, `belief-state-npc-perception` for figures that notice.
 
 ## Before saying it is done

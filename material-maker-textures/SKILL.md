@@ -35,26 +35,27 @@ Nothing is a photograph, so every number can be changed later, and one file give
 
 | Part | Licence | Sell a game made with it | Ship it inside your product |
 | --- | --- | --- | --- |
-| Program, blocks, example materials | MIT | Yes | Yes, keep the notice |
+| Program, blocks, example materials | MIT; code in `skewed_bricks` and `skewed_uneven_bricks` CC BY-SA 3.0, in `denoiser` and `hbao` BSD-2-Clause | Yes | Yes, keep the notices; the CC BY-SA code keeps its licence |
 | Pictures you export | yours, nothing in the project claims them | Yes | Yes |
 | Materials from the sharing website | **each has its own licence**, chosen by whoever uploaded it | Read it first | Read it first |
 
 ## What it needs
 
 - A graphics card; the export computes on it. A server without one is the wrong place for this step.
-- About 170 MB on disk. Python 3 for the script, nothing else.
+- About 170 MB on disk. Python 3 for the script (on Mac and Linux type `python3`), nothing else.
 
 ## Install
 
 ```bash
 brew install material-maker                                   # macOS
-choco install material-maker                                  # Windows; or: scoop bucket add extras && scoop install material-maker
+choco install material-maker                                  # Windows; or with Scoop, in PowerShell:
+scoop bucket add extras; scoop install material-maker
 curl -LO https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_linux.tar.gz   # Linux
 tar -xzf material_maker_1_8_linux.tar.gz                      # the program is material_maker.x86_64
 ```
 
-It is also on itch.io and Steam. In the commands below `material_maker` stands for the program and `NODES` for its folder
-`nodes`. `nodes`, `examples` and `export` lie beside the program; in the repository `nodes` is `addons/material_maker/nodes`. On
+In the commands below `material_maker` stands for the program and `NODES` for its folder
+`nodes`. `nodes` and `examples` lie beside the program; in the repository `nodes` is `addons/material_maker/nodes`. On
 a Mac all of it is inside the app: `"/Applications/Material Maker.app/Contents/MacOS/Material Maker"` is the program and
 `"/Applications/Material Maker.app/Contents/MacOS/nodes"` the folder.
 
@@ -124,8 +125,9 @@ material_maker --export-material --target "GLTF/Plane" --size 2048 -o "$PWD/text
 - **A misspelled target is not refused:** the most similar one is taken, with one line in the output.
 - **A picture appears only if its input is connected.** No `_normal.png` means no relief in the network.
 - **Unreal needs its own target.** Its relief picture has the green channel turned round; with any other target the bumps
-  look like dents there. Once before the first import: in Unreal, Project Settings, Plugins, Python, "Additional paths", add the
-  full path of Material Maker's folder `export` and restart. Then run the script in Unreal's Python prompt.
+  look like dents there. In Unreal switch on the "Python Editor Script Plugin", then run the import script in its
+  Python prompt, on the same computer. It loads all four pictures: connect the inputs 0, 2, 4 and 6, or it breaks off. On Windows
+  write `-o` with forward slashes (`C:/game/textures`, not `$PWD`): backslashes break the script. (Read in the source, not run.)
 - **A misspelled setting is ignored without a word.** `ptex.py check` lists such settings. In older files it also lists
   harmless leftovers from earlier versions.
 - **Everything looks the same everywhere:** break it up with a second, much larger pattern, or paint dirt by hand on top.
@@ -141,7 +143,7 @@ material_maker --export-material --target "GLTF/Plane" --size 2048 -o "$PWD/text
 
 | The post says | Verdict | Why |
 | --- | --- | --- |
-| "make rust, stone and metal that look real" | True, with work | Examples for all three are included; how real they look is up to the settings and your light. Not judged here, no picture was made |
+| "make rust, stone and metal that look real" | True, with work | Examples for all three are included; how real they look depends on your settings and light. Not judged here |
 | "give everything paint and texture" | Partly | It makes the material. Where a car is dirty, a paint program decides |
 | An AI assistant can do it | True for the files | They are text. Someone still has to look at the picture |
 

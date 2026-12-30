@@ -46,6 +46,7 @@ whole chain can be used in a product that earns money, and paint is something yo
 - An NVIDIA card with 8 GB or more, conda, **Python 3.10**: the list asks for `numpy==1.22.3`, which has no ready-made
   package for Python 3.11 and newer.
 - 8 GB for the picture model, 5 GB for the drawing model. No account, no key.
+- Blender 4.1 or newer for step 3. The command `blender` there is `/Applications/Blender.app/Contents/MacOS/Blender` on a Mac, `blender.exe` in its program folder on Windows.
 
 ## Install
 

@@ -14,13 +14,12 @@ description: >-
 # MPFB2: people for the streets, made by numbers
 
 MPFB2 brings the old MakeHuman project into Blender. A person is one clean body mesh plus a few numbers. The same mesh
-serves every body, so clothes, skeletons and face shapes fit all of them. That makes it a good source for the many
-people in the background of an open world.
+serves every body, so clothes, skeletons and face shapes fit all of them.
 
 - **Source:** https://github.com/makehumancommunity/mpfb2, read at commit `33c2ef9` (2026-12-29), version 2.0.18. Checked 2026-12-30.
 - **Licence:** code GPL-3.0-or-later, bundled assets CC0, results free to use · **Runs on:** Blender 4.2 or newer on any computer, no graphics card needed
 - **An agent drives it by:** Blender Python, through the add-on's own services; works without a window
-- **Tried here:** Blender 5.3.1 without a window. Single people from numbers with the 53-bone game skeleton went out as GLB files of 0.9 MB, half a second each. The crowd command made 12 different people in 13 seconds, and the same seed made the same people again; with the settings below all were adults. A box hung on each as a stand-in for clothes went out with its person. The asset packs (eyes, hair, clothes, skins) were not installed, and no picture was rendered here.
+- **Tried here:** Blender 5.3.1 without a window. Single people from numbers with the 53-bone game skeleton went out as GLB files of 0.9 MB, half a second each, a stand-in garment included. The crowd command made 12 different people in 13 seconds, all adults, and the same ones again from the same seed. With stand-ins under the names of the system pack, 29 of 40 people got no suit as it comes; with the settings below all got one made for their sex. The real asset packs were not installed, and no picture was rendered here.
 
 ## Pick it when
 
@@ -44,19 +43,19 @@ licence of every pack you use.
 
 ## What it needs
 
-- Blender 4.2 or newer. About 100 MB for the add-on, more for asset packs.
+- Blender 4.2 or newer. About 100 MB for the add-on, more for asset packs. The command `blender` below is `/Applications/Blender.app/Contents/MacOS/Blender` on a Mac, `blender.exe` in its program folder on Windows.
 - For anything with eyes, hair or clothes: at least the "MakeHuman system assets" pack.
 
 ## Install
 
-1. In Blender: Edit, Preferences, Get Extensions, search for MPFB, install. (It is listed at extensions.blender.org/add-ons/mpfb; that copy can be older than the repository; the crowd command below needs 2.0.17 or newer.)
+1. In Blender: Edit, Preferences, Get Extensions, search for MPFB, install. (That copy can be older than the repository; the crowd command below needs 2.0.17 or newer.)
 2. Download "MakeHuman system assets" from https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html (all packs: https://static.makehumancommunity.org/assets/assetpacks.html). Load the zip, still packed, in the MPFB panel: Apply assets, Library Settings, "Load pack from zip file". Safari unpacks zips by itself; switch that off first.
 3. Keep a copy of the packs you use. By its home page (web search) the project closed its old forum and asset server in October 2026; the packs stayed online.
 
 ## The working loop
 
 1. One person by hand first, to see the panel and the asset pack work.
-2. Then by script. This makes two people and writes one GLB each:
+2. Then by script. This makes two people and writes one GLB each. They stay bare, even with the asset pack (the lines for skin, eyes, hair and clothes are in the project's `script_samples/10_complete_character_export_fbx.py`):
 
 ```python
 # blender -b --python-exit-code 1 -P people.py -- output_folder
@@ -74,6 +73,8 @@ def export(rig, name):
     mesh = Objects.find_object_of_type_amongst_nearest_relatives(root)
     Target.bake_targets(mesh)                                    # fix the shape
     Export.bake_modifiers_remove_helpers(mesh, bake_masks=True, bake_subdiv=False, remove_helpers=True)
+    if Objects.find_object_of_type_amongst_nearest_relatives(root, "Proxymeshes"):
+        Objects.delete_object(mesh)                              # a low-detail body replaces the full one
     bpy.ops.object.select_all(action="DESELECT")
     for o in (root, *root.children_recursive):                   # body, eyes, hair and clothes
         o.select_set(True)
@@ -90,8 +91,8 @@ for name, numbers in people.items():
     export(Human.add_builtin_rig(body, "game_engine"), name)     # 53 bones
 ```
 
-3. A whole crowd in one call, dressed if the asset packs are loaded: skin, eyes, hair and clothes come by themselves. The
-   settings stand on the scene. This goes on in the same file:
+3. A whole crowd in one call. With the asset pack, skin, eyes, hair and clothes come by themselves. The settings stand on
+   the scene. This goes on in the same file:
 
 ```python
 s = bpy.context.scene
@@ -99,6 +100,9 @@ s.MPFB_RAND_batch_count, s.MPFB_RAND_seed, s.MPFB_RAND_add_rig = 12, 7, "game_en
 s.MPFB_RAND_discrete_age = True                    # pick from the ages allowed below
 s.MPFB_RAND_age_allow_baby = s.MPFB_RAND_age_allow_child = False
 s.MPFB_RAND_skin_type = s.MPFB_RAND_asset_material_type = s.MPFB_RAND_eyes_material_type = "GAMEENGINE"   # materials made for export
+suits = dict(chance=100, include_any="", include_female="female", include_male="worksuit,suit03,suit04,suit05,suit06")
+for key, value in suits.items():                   # for the system pack: it has only whole suits, so by default most people get nothing but shoes
+    setattr(s, "MPFB_RAND_clothes_full_body_" + key, value)
 bpy.ops.mpfb.create_random_human_batch()           # new collection "Random humans"
 for rig in [o for o in bpy.data.collections["Random humans"].objects if o.type == "ARMATURE" and not o.parent]:
     export(rig, rig.name)
@@ -119,8 +123,7 @@ for rig in [o for o in bpy.data.collections["Random humans"].objects if o.type =
 
 ## What leaves the computer
 
-Nothing, as far as the code shows. The manifest names one optional connection, to a MakeHuman program on the same
-computer. Asset packs are downloaded by hand.
+Nothing, as far as the code shows. One optional connection goes to a MakeHuman program on the same computer. Asset packs are downloaded by hand.
 
 ## The post against the repository
 

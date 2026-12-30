@@ -46,7 +46,7 @@ hardest first question, the street plan. It does not make the city pretty: that 
 
 ## What it needs
 
-- Blender 4.5 or newer, and a folder for downloaded data. Without that folder every map import stops, even from a local file.
+- Blender 4.5 or newer, and a folder for downloaded data. Without that folder every map import stops, even from a local file. The command `blender` below is `/Applications/Blender.app/Contents/MacOS/Blender` on a Mac, `blender.exe` in its program folder on Windows.
 - Internet access allowed in Blender's settings for anything but local files.
 - For Google tiles a Google or Cesium ion key, for aerial pictures an ArcGIS or Mapbox key. Base OpenStreetMap import needs none.
 - With a billing address in the European Economic Area Google's own key gets error 403 for these tiles (by a web search on 2026-12-30); take the Cesium one.
@@ -85,7 +85,7 @@ bpy.ops.blosm.import_data()
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_extras=True)
 ```
 
-3. For a download by script set `osmSource = "server"` and `minLat`, `maxLat`, `minLon`, `maxLon`. For large areas use `"extracts"`: it loads a whole region from Geofabrik once and cuts pieces from it. Above 1 GB, or when the size is unknown, Blosm asks first, and without a window the import stops there. Do that first download in an open Blender; afterwards the script uses the stored file.
+3. For a download by script set `osmSource = "server"` and `minLat`, `maxLat`, `minLon`, `maxLon`. For large areas use `"extracts"`: it loads a whole region from Geofabrik once and cuts pieces from it. Above 1 GB, or when the size is unknown, Blosm asks first, and without a window the import stops there. Do that first download in an open Blender; afterwards the script uses the stored file, if you give it the same data folder.
 4. Check heights (below), then replace the plain blocks that the player comes close to with better houses. Keep the rest as skyline.
 5. Export one file per neighbourhood, so the game can load and drop them.
 
