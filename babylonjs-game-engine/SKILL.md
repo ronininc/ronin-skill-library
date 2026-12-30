@@ -44,10 +44,9 @@ screen, so "does the player get through the gate?" is a test and not a guess.
 ```bash
 npm install @babylonjs/core @babylonjs/loaders @babylonjs/havok
 npm install -D vite
-npx -y @babylonjs/mcp-servers nge        # a helper server; also nme, npe, nrge, gui, flow-graph, smart-filters
 ```
 
-They make shapes (`nge`), materials (`nme`), particles (`npe`), picture steps (`nrge`), menus (`gui`) and game logic (`flow-graph`). An MCP client takes the same words as command and arguments.
+An MCP client starts the helper servers: command `npx`, arguments `-y @babylonjs/mcp-servers nge`. `nge` makes shapes. In its place: `nme` materials, `npe` particles, `nrge` picture steps, `gui` menus, `flow-graph` game logic, `smart-filters` picture filters.
 
 ## The working loop
 
@@ -85,7 +84,7 @@ export function makeWorld(engine, havok) {
 
   const hero = new PhysicsCharacterController(new Vector3(0, 1.2, 0), { capsuleHeight: 1.8, capsuleRadius: 0.3 }, scene);
   hero.keepDistance = 0.02; hero.keepContactTolerance = 0.01;       // defaults: up to 12 cm of air under the feet
-  hero.maxStepHeight = 0.3;                                         // without it the curb is a wall
+  hero.maxSlopeCosine = 0.3;   // without it the curb is a wall; the price: slopes up to 70 degrees can be climbed
   const wish = { x: 0, z: 0, jump: false };    // metres a second, set by keys or by the test
   let air = 0; // seconds after a jump in which the ground is ignored
   scene.onBeforeRenderObservable.add(() => {
@@ -112,9 +111,9 @@ import { makeWorld } from "./world.js";
 
 const wasmBinary = readFileSync("node_modules/@babylonjs/havok/lib/esm/HavokPhysics.wasm");
 const engine = new NullEngine(); // calculates all, draws nothing
-engine.getDeltaTime = () => 1000 / 60; // equal steps, every run is the same
+engine.getDeltaTime = () => 1000 / 120; // equal steps, every run is the same; 120 like a fast screen
 const { scene, hero, wish } = makeWorld(engine, await HavokPhysics({ wasmBinary }));
-const play = (seconds) => { for (let i = 0; i < seconds * 60; i++) scene.render(); };
+const play = (seconds) => { for (let i = 0; i < seconds * 120; i++) scene.render(); };
 const near = (what, is, should) => { if (Math.abs(is - should) > 0.1) throw new Error(`${what}: ${is}, not ${should}`); };
 
 play(1); near("stands", hero.getPosition().y, 0.92);
@@ -126,7 +125,7 @@ play(1.5); near("lands", hero.getPosition().y, 1.1);
 console.log("passed");
 ```
 
-3. Put it on a page with a `<canvas>`; `npx vite` shows it, `npx vite build` packs it:
+3. Put it on a page with a `<canvas>`; `npx vite` shows it, `npx vite build --base ./` packs it into `dist`, for a subfolder of a site too:
 
 ```js
 // main.js: the same world on a page
@@ -153,17 +152,17 @@ onresize = () => engine.resize();
 
    The stick covers the page with a layer of its own: a button beneath it gets no touch.
 
-4. Models: `import "@babylonjs/loaders/glTF/index.js"`, then `await ImportMeshAsync("/car.glb", scene)` from `@babylonjs/core/Loading/sceneLoader.js`. Give each house a plain box as its solid shape.
+4. Models: put them into a folder `public`, or the packed page has none. `import "@babylonjs/loaders/glTF/index.js"`, then `await ImportMeshAsync("car.glb", scene)` from `@babylonjs/core/Loading/sceneLoader.js`, without a slash in front of the name. Solid houses, walking people, a sky and smaller files: the code in `open-world-3d-studio`.
 5. For every new rule add one line to the test first.
 
 ## Pitfalls
 
 - **"... needs to be imported before as it contains a side-effect":** add the import the message names.
-- **Floating feet and curbs like walls:** see the two `hero` lines. Steps of 18 cm worked at walking speed, 20 cm did not. Lay an invisible ramp over stairs.
-- **Mirrored world:** Babylon counts z the other way round than GLB. The loader handles models; numbers copied by hand need `scene.useRightHandedSystem = true`.
+- **Floating feet and curbs like walls:** see the two `hero` lines. With them steps up to 20 cm worked at 0.5 to 5.6 metres a second and 20 to 240 pictures a second; 25 cm never did. Lay an invisible ramp over stairs.
+- **Mirrored places:** the loader handles models, numbers copied by hand need this: Blender's (10, -4, 0), in the GLB (10, 0, 4), is `new Vector3(-10, 0, 4)` here.
 - **Things tremble far from the start:** past a few kilometres create the engine with `useLargeWorldRendering: true`.
 - **Slow with many trees:** `thinInstanceAdd` for copies, `addLODLevel` for distance.
-- **The sky add-on** (`@babylonjs/addons`) is marked experimental.
+- **No sky, and metal almost black:** a sky picture is missing; the code stands in `open-world-3d-studio`. The sky add-on (`@babylonjs/addons`) is marked experimental.
 - **The helper servers make parts, not worlds:** one JSON file each, which the game loads.
 
 ## What leaves the computer
@@ -181,7 +180,7 @@ onresize = () => engine.resize();
 
 ## Fits with
 
-- In: `blosm-real-city-import`, `mpfb2-human-generator`, `mesh2motion-rig-and-animate`, `trellis2-image-to-3d` (not for sale), all through `gltf-draco-model-normalizer`.
+- In: `blosm-real-city-import`, `mpfb2-human-generator`, `mesh2motion-rig-and-animate`, `trellis2-image-to-3d` (not for sale), all made small as in `open-world-3d-studio`.
 - Beside: `ai-recycling-crowd-lod` for crowds, `belief-state-npc-perception` for figures that notice.
 
 ## Before saying it is done

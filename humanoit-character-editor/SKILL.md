@@ -59,11 +59,13 @@ opens it. For work with an agent, install it:
 git clone https://github.com/azakhary/humanoit
 cd humanoit
 npm ci
-npm run setup:local      # the owner runs this one: folder outside the project, Epic's terms, download
-npm run dev              # then http://localhost:5848
+npm run setup:local
+npm run dev
 ```
 
-`--accept-terms` answers the question about Epic's terms in advance. An agent does not set it on its own.
+The owner runs `setup:local` in person: it asks for a folder outside the project, shows Epic's terms and downloads the
+figures. After `npm run dev` the editor is at http://localhost:5848. `--accept-terms` answers the question about Epic's
+terms in advance. An agent does not set it on its own.
 
 ## The working loop
 

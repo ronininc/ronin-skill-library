@@ -2,9 +2,9 @@
 name: trellis2-image-to-3d
 description: >-
   Microsoft's TRELLIS.2 turns one picture into one finished 3D object with colour, metal, roughness and see-through
-  parts, in seconds, on an NVIDIA card with 24 GB. Model and code are MIT, but three helpers it loads by default are not
-  free for business: the step that writes the texture into the GLB, the background remover and the preview. This skill
-  says which, how to swap two of them, and what to do about the third before a game earns money. Use WHENEVER someone
+  parts, in seconds, on an NVIDIA card with 24 GB. Model and code are MIT, but four helpers it loads by default are not
+  free for business: two that write the GLB, the background remover and the preview. This skill says which, how to do
+  without two of them, and what to do about the two in the GLB step before a game earns money. Use WHENEVER someone
   says "picture to 3D model", "generate a car, lamp or bench for my game", "image to GLB", "3D asset from concept art",
   "texture this model from a picture", or is about to sell something made with TRELLIS. Pairs with triposg-image-to-mesh
   (free for business, shape only) and partcrafter-separate-parts (separate wheels and doors).
@@ -34,19 +34,25 @@ single picture, with the material values a game engine wants. The result is one 
 | --- | --- | --- | --- |
 | Code and the 4B model | MIT | Yes | Yes, keep the notice |
 | nvdiffrast 0.4.0: writes the texture into the GLB | NVIDIA, for research and evaluation only | **No**, unless NVIDIA agrees | No |
+| cuBVH, inside CuMesh: carries shape and colour over to the GLB | NVIDIA, for research and evaluation only (its file `LICENSE_NVIDIA`) | **No**, unless NVIDIA agrees | No |
 | RMBG-2.0: cuts away the background | CC BY-NC 4.0 | **No**, swap it as shown below | No |
 | nvdiffrec: lights the preview film | NVIDIA, for research and evaluation only | No, leave the film out | No |
 | DINOv3: reads the picture | Meta's DINOv3 licence | Yes, but nothing military and no weapons | Yes, with the licence text |
 
-- **The badge says MIT, the export does not.** `to_glb` cannot run without nvdiffrast. For a game that earns money, ask
-  NVIDIA through the form in nvdiffrast's README, or take `triposg-image-to-mesh` and paint the shape yourself.
+- **The badge says MIT, the export does not.** `to_glb` cannot run without nvdiffrast and cuBVH. For a game that earns money, ask
+  NVIDIA about both (cuBVH holds code from its instant-ngp) through the form in nvdiffrast's README, or take `triposg-image-to-mesh` and paint the shape yourself.
 - The picture needs rights too. A brand's car stays the brand's design, whoever generated the model.
 - Some shops ask whether AI made the art: `steam-ai-disclosure-provenance`.
 
 ## What it needs
 
-- Linux, an NVIDIA card with 24 GB (the makers used A100 and H100), CUDA toolkit 12.4, conda, administrator rights for one
+- Linux, an NVIDIA card with 24 GB (the makers used A100 and H100), CUDA toolkit 12.4, conda from [Miniforge](https://github.com/conda-forge/miniforge)
+  (a fresh Miniconda or Anaconda first wants its own terms accepted, which only the owner may do), administrator rights for one
   system package. The setup asks once for a yes and may ask for the password.
+- **RTX 50 cards need a newer PyTorch**, the one from the setup stops on them. Take CUDA toolkit 12.8, run this line before the setup and
+  leave `--new-env` out (looked up, not run): `conda create -n trellis2 python=3.10 -y && conda activate trellis2 && pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128`
+- **Ubuntu 26.04 brings a compiler that CUDA refuses:** GCC 13 is the newest that 12.4 takes. First `sudo apt install g++-13`, then
+  `export CC=/usr/bin/gcc-13 CXX=g++-13` in the window where you install (looked up, not run). Ubuntu 22.04 and 24.04 are fine.
 - 16 GB for the model, about 2 GB more for its helpers.
 - An account at Hugging Face. DINOv3 and RMBG-2.0 sit behind forms that ask for name and employer, Meta's also for the date
   of birth. **The owner fills them in**, not an agent. After the swap below only DINOv3's form is needed.
@@ -56,13 +62,16 @@ single picture, with the material values a game engine wants. The result is one 
 ```bash
 git clone -b main --recursive https://github.com/microsoft/TRELLIS.2 && cd TRELLIS.2
 . ./setup.sh --new-env --basic --nvdiffrast --cumesh --o-voxel --flexgemm
-# FlashAttention by hand: the setup's own line for it fails with pip 25.3 and newer. --no-cache-dir helps where /tmp is a disk of its own
 pip install psutil && pip install --no-build-isolation --no-cache-dir flash-attn==2.7.3
-pip install "transformers==4.57.6"     # newer ones moved a part this program reaches into
-hf auth login                          # the owner enters the access key, once Meta has let the account in to DINOv3
+pip install "transformers==4.57.6"
+hf auth login
 hf download microsoft/TRELLIS.2-4B --local-dir TRELLIS.2-4B
 sed -i 's#briaai/RMBG-2.0#ZhengPeng7/BiRefNet#' TRELLIS.2-4B/pipeline.json TRELLIS.2-4B/texturing_pipeline.json
 ```
+
+Line 3 brings FlashAttention by hand, because the setup's own line for it fails with pip 25.3 and newer; `--no-cache-dir`
+helps where `/tmp` is a disk of its own. Newer versions of `transformers` moved a part this program reaches into.
+`hf auth login` is for the owner, who enters the access key once Meta has let the account in to DINOv3.
 
 The last line swaps the background remover for BiRefNet, which is MIT and the project's own default in the code. It was
 tried on the real files: only that name changes. `--nvdiffrec` is left out on purpose; it only serves the preview.
@@ -122,7 +131,7 @@ glb.export(out)
 ## Fits with
 
 - Same step, other strengths: `triposg-image-to-mesh`, `partcrafter-separate-parts`.
-- Afterwards: `gltf-draco-model-normalizer`, `armorpaint-model-painting`, `babylonjs-game-engine`.
+- Afterwards: `armorpaint-model-painting`, `babylonjs-game-engine`; smaller files: `open-world-3d-studio`.
 - Which tool for which step: `open-world-3d-studio`.
 
 ## Before saying it is done

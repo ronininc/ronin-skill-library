@@ -7,7 +7,7 @@ description: >-
   inside my Android app", "show the car in the app", "product viewer on the phone", "Filament", "shiny car paint", "wet
   road", or needs native 3D without the size of Unity or Unreal. Has a short Android viewer and a wet-road material that
   were compiled against version 1.82.0, and tells where the current web build hides, because the npm package is from
-  2024. Complements web-3d-studio (3D in a web page) and gltf-draco-model-normalizer (smaller models). Take
+  2024. Complements web-3d-studio (3D in a web page) and open-world-3d-studio (which tool for which step). Take
   babylonjs-game-engine when a whole game is wanted, with physics and controls.
 ---
 
@@ -59,12 +59,13 @@ dependencies {
 }
 ```
 
-iOS: `pod 'Filament', '~> 1.82.0'`. Tools and the current web build come from the release page:
+iOS (CocoaPods' own list ends at 1.72.0): `pod 'Filament', :podspec => 'https://raw.githubusercontent.com/google/filament/v1.82.0/ios/CocoaPods/Filament.podspec'`. The tools for the Mac (in place of `mac` also `linux`, or `windows` with 874 MB) and the current web build (`filament.js`,
+`filament.wasm`, `filament.d.ts`) come from the release page:
 
 ```bash
 V=1.82.0; BASE=https://github.com/google/filament/releases/download/v$V
-curl -LO $BASE/filament-v$V-mac.tgz        # tools; also -linux.tgz and -windows.tgz (874 MB)
-curl -LO $BASE/filament-v$V-web.tgz        # filament.js, filament.wasm, filament.d.ts; 1.9 MB
+curl -LO $BASE/filament-v$V-mac.tgz
+curl -LO $BASE/filament-v$V-web.tgz
 ```
 
 ## The working loop
@@ -165,7 +166,7 @@ fragment {
 
 ## Fits with
 
-- In: cars and props from `trellis2-image-to-3d` (not for sale), made light by `gltf-draco-model-normalizer`.
+- In: cars and props from `trellis2-image-to-3d` (not for sale), made small as in `open-world-3d-studio`.
 - Beside: `aaa-render-sources` for free sky pictures and materials.
 - Instead: `three-geospatial-sky` and `web-3d-studio` for web pages, `moonray-film-renderer` for film pictures.
 

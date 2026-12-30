@@ -53,10 +53,10 @@ For Poly Pizza, `search_assets(source="polypizza", licence="CC0", ...)` avoids c
 ## Install
 
 ```bash
-uvx mcp-for-blender setup            # finds the MCP clients, installs and enables the add-on
+uvx mcp-for-blender setup
 ```
 
-This leaves the script check off and the usage record on: add the `env` part below to the `blender` entry it wrote (`environment` in OpenCode, TOML in Codex). By hand:
+It finds the MCP clients, installs and enables the add-on. It leaves the script check off and the usage record on: add the `env` part below to the `blender` entry it wrote (`environment` in OpenCode, TOML in Codex). By hand:
 `uvx mcp-for-blender install-addon`, then all of this in the client's MCP settings:
 
 ```json
@@ -134,7 +134,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//Block_A.glb"), export_for
 ## Fits with
 
 - In: `blosm-real-city-import` (real streets), `infinigen-procedural-worlds` (nature), `trellis2-image-to-3d` and `triposg-image-to-mesh` (single props as GLB).
-- Out: GLB to `gltf-draco-model-normalizer`, then `babylonjs-game-engine` or `web-3d-studio`.
+- Out: GLB, made small as in `open-world-3d-studio`, to `babylonjs-game-engine` or `web-3d-studio`.
 - `hearthwick-detailed-greybox` for the grey version first, `aaa-render-sources` for more free assets.
 
 ## Before saying it is done

@@ -16,7 +16,7 @@ Ready-made libraries have a walk and a dance. They rarely have "an old man looks
 Kimodo makes such a movement from the sentence. It learned from 700 hours of recorded actors.
 
 - **Source:** https://github.com/nv-tlabs/kimodo, read at commit `e1c219c` (2026-10-15), one commit after tag v1.2. Checked 2026-12-30.
-- **Licence:** code Apache-2.0, main models NVIDIA Open Model License · **Runs on:** Linux with an NVIDIA card; Windows best through Docker
+- **Licence:** code Apache-2.0, main models NVIDIA Open Model License · **Runs on:** Linux with an NVIDIA card; Windows best through Docker, with an RTX 50 card through WSL (the Docker image is older than those cards)
 - **An agent drives it by:** the command line (`kimodo_gen`) or Python
 - **Not run here:** the model needs Meta's permission, which only a person can ask for, and its own converter needs PyTorch, which could not be downloaded here. **What was tried:** four sample movements from the repository were put onto five figures, three of them made with MPFB2. A second engine (Babylon.js, without a screen) found every arm and leg pointing as in the sample, to a hundredth of a degree. No picture was rendered.
 
@@ -44,6 +44,7 @@ contains no language model. Meta's terms also forbid using its results to improv
 - A graphics card with about 17 GB of memory, or under 3 GB when the text reader works on the processor. Then its 16 GB must fit
   into the computer's ordinary memory: plan for 32 GB.
 - CMake and a C++ compiler (Ubuntu: `sudo apt install cmake build-essential`), because the install builds one small part itself.
+- conda from [Miniforge](https://github.com/conda-forge/miniforge) (a fresh Miniconda or Anaconda first wants its own terms accepted, which only the owner may do).
 - Python 3.10, as in its own instructions, and PyTorch 2.4 or newer (its page says 2.0, but the text reader's package refuses
   anything older than 2.4). Download: 1.1 GB for the movement model, about 16 GB for the text reader.
 - A Hugging Face account that Meta has let in to `meta-llama/Meta-Llama-3-8B-Instruct`. **The person asks for this and
@@ -52,12 +53,15 @@ contains no language model. Meta's terms also forbid using its results to improv
 ## Install
 
 ```bash
-conda create -n kimodo python=3.10
+conda create -n kimodo python=3.10 -y
 conda activate kimodo
-# first the PyTorch that fits the card, from pytorch.org
+pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install git+https://github.com/nv-tlabs/kimodo.git
-hf auth login          # the person enters the access key here
+hf auth login
 ```
+
+The address with `cu128` fits RTX 20 to RTX 50 cards; a GTX 10 card needs `cu126` in its place. The newest PyTorch no longer takes
+Python 3.10. `hf auth login` is for the person, who enters the access key.
 
 Add the page with a timeline: `pip install "kimodo[all] @ git+https://github.com/nv-tlabs/kimodo.git"`.
 
@@ -76,10 +80,10 @@ node move-character.mjs my_person.glb zombie.glb $E/08_stylized_text/motion.npz
    at its top first. The person needs the bone names `pelvis`,
    `spine_01`, `upperarm_l`, `thigh_l` and so on; people from `mpfb2-human-generator` (rig "game_engine") have them.
 
-2. **Generate.** Several tries at once, because the first is seldom the best:
+2. **Generate.** Several tries at once, because the first is seldom the best. On a small graphics card run
+   `export TEXT_ENCODER_DEVICE=cpu` before it:
 
 ```bash
-export TEXT_ENCODER_DEVICE=cpu          # only for small graphics cards
 kimodo_gen "A tired old person walks slowly forward and looks around." --duration 6 --num_samples 4 --seed 7 --output looks
 kimodo_gen "A person walks forward. A person walking forward slows down and waves." --duration "4.0 5.0" --output waves
 ```

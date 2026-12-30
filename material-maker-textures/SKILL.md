@@ -46,12 +46,13 @@ Nothing is a photograph, so every number can be changed later, and one file give
 
 ## Install
 
+- **Mac:** `brew install material-maker`
+- **Windows:** `choco install material-maker`, or with Scoop in PowerShell `scoop bucket add extras; scoop install material-maker`
+- **Linux** (the program is then `material_maker.x86_64`):
+
 ```bash
-brew install material-maker                                   # macOS
-choco install material-maker                                  # Windows; or with Scoop, in PowerShell:
-scoop bucket add extras; scoop install material-maker
-curl -LO https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_linux.tar.gz   # Linux
-tar -xzf material_maker_1_8_linux.tar.gz                      # the program is material_maker.x86_64
+curl -LO https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_linux.tar.gz
+tar -xzf material_maker_1_8_linux.tar.gz
 ```
 
 In the commands below `material_maker` stands for the program and `NODES` for its folder
@@ -66,11 +67,14 @@ a Mac all of it is inside the app: `"/Applications/Material Maker.app/Contents/M
 2. **Look inside, change, check**, all as text:
 
 ```bash
-python scripts/ptex.py show  rusted_metal.ptex                            # blocks, settings, connections
-python scripts/ptex.py find  NODES scratch normal_map2                    # what a block takes, gives and can be set to
+python scripts/ptex.py show  rusted_metal.ptex
+python scripts/ptex.py find  NODES scratch normal_map2
 python scripts/ptex.py set   rusted_metal.ptex rust_fine.ptex perlin_1.scale_x=8 perlin_1.scale_y=8 blend_0.amount=0.6
-python scripts/ptex.py check NODES rust_fine.ptex                         # ends with an error code when something is wrong
+python scripts/ptex.py check NODES rust_fine.ptex
 ```
+
+   `show` lists blocks, settings and connections. `find` tells what a block takes, gives and can be set to. `check` ends with
+   an error code when something is wrong.
 
 3. **Add a block** with a few lines of Python. The rust example has no relief at all; this gives it some:
 
@@ -85,7 +89,8 @@ json.dump(m, open("rust_bumpy.ptex", "w"), indent="\t")
 ```
 
    The inputs of the block `Material`: 0 colour, 1 metal, 2 roughness, 3 glow, 4 relief (normal map), 5 corners in shadow,
-   6 height, 7 transparency, 8 light going through. Sizes in the file are powers of two: 11 means 2048.
+   6 depth (white lies deep: send a height picture through the block `invert` first), 7 opacity (white is solid), 8 light
+   going through. Sizes in the file are powers of two: 11 means 2048.
 4. **Variations:** each block may carry `"seed_int"`, a whole number from 0 to 4294967295. Spread the numbers over the whole
    range: 1, 2 and 3 give the same picture. Without it the seed comes from the block's position, so moving a block changes the
    picture. `ptex.py set` cannot write it; thirty walls that differ:
@@ -108,14 +113,16 @@ material_maker --export-material --target "GLTF/Plane" --size 2048 -o "$PWD/text
 
 | Target (`--target`) | What it writes besides `_albedo.png` |
 | --- | --- |
-| `GLTF/Plane`, for web engines | `_orm.png` (shadow, roughness, metal in red, green, blue), `_normal.png`, `_emission.png`, a `.gltf` |
+| `GLTF/Plane`, for web engines | `_orm.png` (shadow, roughness, metal in red, green, blue), `_normal.png`, `_emission.png`, a `.gltf`. For glow add `"emissiveFactor": [1, 1, 1]` to its material |
 | `Blender` | `_rough.exr`, `_metal.exr`, `_normal.png`, `_displace.exr`, `_occlusion.exr` |
 | `Godot/Godot 4 ORM` or `Godot/Godot 4 Standard` | `_orm.png`, `_normal.png`, `_heightmap.png` and the finished `.tres` |
 | `Unity/URP`, `Unity/HDRP`, `Unity/3D` | metal and smoothness in one picture, `_normal.png`, `_height.png`, `.mat` |
 | `Unreal/Unreal Engine 5` | `_orm.png`, `_normal.png` with green turned round, `_height.png`, a Python script for the import |
 
 6. **Look at it in the engine, in its real size and light.** Decide how many metres one tile covers, for example 2 m for a
-   brick wall, and set the repeat from that.
+   brick wall, and set the repeat from that. Houses from `blosm-real-city-import` and plain kit blocks have no UV map yet, so any picture
+   stays one flat colour on them. In Blender select them, Tab, A, menu UV, Cube Projection, with Cube Size = metres per tile; the
+   repeat stays 1. Measured on ten such houses: exact, and upright on every wall (walls that stand at 45 degrees get it 1.4 times wider).
 
 ## Pitfalls
 
@@ -131,7 +138,7 @@ material_maker --export-material --target "GLTF/Plane" --size 2048 -o "$PWD/text
 - **A misspelled setting is ignored without a word.** `ptex.py check` lists such settings. In older files it also lists
   harmless leftovers from earlier versions.
 - **Everything looks the same everywhere:** break it up with a second, much larger pattern, or paint dirt by hand on top.
-- Python's own reader refuses some of the program's files because of a comma too many. The script here allows it.
+- **A second export under the same name keeps the old `.gltf`, `.tres`, `.mat` and `.png.meta`.** Delete these first.
 
 ## What leaves the computer
 

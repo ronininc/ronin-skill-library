@@ -136,7 +136,7 @@ Nothing, as far as the code shows. One optional connection goes to a MakeHuman p
 
 - Movement: `mesh2motion-rig-and-animate`, `kimodo-text-to-motion`, `limbkit-blender-limbs`.
 - Behaviour: `ai-recycling-crowd-lod` (many people with few brains), `belief-state-npc-perception` (people who notice).
-- Out: GLB to `gltf-draco-model-normalizer`, then `babylonjs-game-engine`.
+- Out: GLB, made small as in `open-world-3d-studio`, to `babylonjs-game-engine`.
 
 ## Before saying it is done
 

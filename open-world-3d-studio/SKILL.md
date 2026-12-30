@@ -24,7 +24,7 @@ can do, and what you may sell.
 
 ## The short answer
 
-When somebody only says "build me an open world", take this row. It needs no NVIDIA card, and everything in it may be sold:
+When somebody only says "build me an open world", take this row. It needs no NVIDIA card, and every tool in it lets you sell what you make with it:
 
 1. **Grey town:** `blosm-real-city-import` for a real street plan, or `blender-mcp-agent-control` with a kit for an invented one.
 2. **Walk through it today:** `babylonjs-game-engine` and the code below. Before anything is pretty.
@@ -40,11 +40,11 @@ When somebody only says "build me an open world", take this row. It needs no NVI
 | Town, land, rooms | `blosm-real-city-import` | Invented town: `blender-mcp-agent-control`. Rooms and nature: `infinigen-procedural-worlds`. A place out of photos: `hunyuanworld-scene-generator`, licence first |
 | Engine | `babylonjs-game-engine` | One 3D view inside an app: `filament-realtime-engine`. A big engine such as Godot or Unreal takes the same GLB files |
 | Props | `infinigen-procedural-worlds` | From a picture: `triposg-image-to-mesh`. Shape with colour, not for sale: `trellis2-image-to-3d` |
-| Cars | A ready CC0 model through `aaa-render-sources` (Kenney's car kit, simple style) | From a picture, with an NVIDIA card: `triposg-image-to-mesh`; with wheels and doors that move: `partcrafter-separate-parts` |
+| Cars | A ready CC0 model through `aaa-render-sources` (Kenney's car kit, simple style; take its folder `Textures` along) | From a picture, with an NVIDIA card: `triposg-image-to-mesh`; with wheels and doors that move: `partcrafter-separate-parts` |
 | Surfaces | `material-maker-textures` | One model by hand, or words to a surface: `armorpaint-model-painting`. `dream-textures-blender` only with an older Blender |
 | People | `mpfb2-human-generator` | The one hero with hair and clothes: `humanoit-character-editor` |
 | Movement | `mesh2motion-rig-and-animate` | A movement no collection has: `kimodo-text-to-motion` |
-| Sky and sun | The engine's own sky, one sun, a sky picture | The game is made with Three.js: `three-geospatial-sky`. **It does not work inside Babylon.js** |
+| Sky and sun | A sky picture (code below) and one sun | The game is made with Three.js: `three-geospatial-sky`. **It does not work inside Babylon.js** |
 | Trailer, poster | Blender's own Cycles | A film team that works with USD: `moonray-film-renderer` |
 
 One engine per game. Blender is the workbench in the middle: almost every model passes through it once.
@@ -67,7 +67,7 @@ One engine per game. Blender is the workbench in the middle: almost every model 
 | `blender-mcp-agent-control` | GPL-3.0 | Yes | Models it fetches have their own licences |
 | `infinigen-procedural-worlds` | BSD-3-Clause | Yes | |
 | `blosm-real-city-import` | GPL-3.0 | Yes, with "© OpenStreetMap contributors" | **Google's 3D tiles: never.** Terrain heights need their own credits |
-| `trellis2-image-to-3d` | MIT | **No, as it stands** | The step that writes the colours is NVIDIA's, for research only |
+| `trellis2-image-to-3d` | MIT | **No, as it stands** | Two parts of the step that writes the GLB are NVIDIA's, for research only |
 | `triposg-image-to-mesh` | MIT | Yes | Take out the background remover |
 | `partcrafter-separate-parts` | MIT | Yes | The same background remover, and the "Flash" decoder |
 | `material-maker-textures` | MIT | Yes | Shared materials each have their own licence |
@@ -79,11 +79,12 @@ One engine per game. Blender is the workbench in the middle: almost every model 
 | `humanoit-character-editor` | MIT, the body under Epic's terms | Yes. Epic wants its release form before the sale, and payment above a limit | Hair made from a photo: research only. For the built-in clothes and faces no licence is named |
 | `mpfb2-human-generator` | GPL-3.0, its bodies CC0 | Yes | Extra packs each have their own licence |
 | `kimodo-text-to-motion` | Apache-2.0, model NVIDIA Open Model License | Yes | The SMPL-X model: research only |
-| `mesh2motion-rig-and-animate` | MIT, movements CC0 | Yes | Five ready-made models need credit or more care |
+| `mesh2motion-rig-and-animate` | MIT, movements CC0 | Yes | Five ready-made models need credit or more care. Leave out Sophia: her licence is unclear |
 | `hunyuanworld-scene-generator` | Tencent's own | **Not where people in the EU, the UK or South Korea can see it** | Several helpers forbid business use |
 | `babylonjs-game-engine` | Apache-2.0 | Yes | Pass on its licence and `NOTICE.md` |
 
-The GPL speaks about the program, not about the models you make with it. It counts when the add-on itself goes into your product.
+**The code on these pages** belongs to this library: an independent creator may sell what they build with it, a company needs a written licence
+from Ronin Inc. first (`LICENSE`). The GPL speaks about the program, not about the models you make with it. It counts when the add-on itself goes into your product.
 A picture you start from needs rights too: a brand's car stays the brand's design.
 
 ## What an agent does alone, and what it does not
@@ -112,7 +113,7 @@ export async function addHouses(scene, file) {
     mesh.computeWorldMatrix(true);
     const { minimumWorld: low, maximumWorld: high } = mesh.getBoundingInfo().boundingBox;
     if (high.y > 1) new PhysicsAggregate(mesh, PhysicsShapeType.MESH, { mass: 0 }, scene);   // walls and roofs are solid
-    else if (low.y > 0.05) mesh.position.y -= low.y - 0.02;                                 // map roads float; put them down
+    else if (low.y > 0.05 && high.y - low.y < 0.01) mesh.position.y -= low.y - 0.02;         // map roads float; put them down
   }
 }
 
@@ -132,8 +133,36 @@ export async function addPeople(scene, file, places, { height, clip = "Walk", sp
 }
 ```
 
-On the page `file` is an address (`"/town.glb"`), in a test the bytes (`new Uint8Array(readFileSync("town.glb"))`). Call `walk(dt)` for
-each figure once per picture. Large generated models get a plain box instead of `MESH`.
+On the page `file` is an address (`"town.glb"`, lying in the folder `public`), in a test the bytes
+(`new Uint8Array(readFileSync("public/town.glb"))`). Call `walk(dt)` for each figure once per picture. Large generated models get a plain
+box instead of `MESH`.
+
+**Fit `world.js` to the town.** Its ground ends 100 m from the start, and whoever walks on falls for ever: enlarge `[200, 1, 200]`. Start on a
+street, because a player who starts inside a house cannot get out. Places read off in Blender change the sign of x: (10, -4, 0) is (-10, 0, 4) here.
+
+**Sky, and light for metal.** Put a sky as `sky.hdr` (CC0, `aaa-render-sources`, 1k for a start) into `public` and this at the end of `main.js`.
+Without it there is no sky, metal is almost black, and a model without a material dark grey. Calculated with five free skies no wall burnt
+out; nobody has looked at it on a screen yet:
+
+```js
+import "@babylonjs/core/Helpers/sceneHelpers.js";
+import { HDRCubeTexture } from "@babylonjs/core/Materials/Textures/hdrCubeTexture.js";
+scene.createDefaultSkybox(new HDRCubeTexture("sky.hdr", scene, 256, false, true, false, true), true, 5000);
+```
+
+**Make the files small,** as the very last step, after surfaces and movement: walls, roofs and roads that still look alike share one material afterwards.
+
+```bash
+npx -y @gltf-transform/cli optimize in.glb out.glb --compress quantize --texture-size 1024 --join false --instance false --palette false
+```
+
+A person with a walk went from 983 to 519 KB, and the town passed the same test. Babylon.js, Three.js and Blender opened the result without a
+decoder. By their source Filament reads it too and **Godot refuses it:** write `--compress false` there (810 KB).
+
+- Keep the switches: with the tool's own settings a player walks through repeated houses, and wheels grow onto the car.
+- Earlier than last it throws away a UV map that has no picture yet.
+- Pictures that lie beside the file come inside. The test without a screen needs that for Kenney's models.
+- What is small already can grow: leave packed files (the dog) alone, and for a small picture put `--texture-compress false` in place of the size.
 
 ## What decides after the first walk
 
@@ -184,7 +213,8 @@ A reader's comment under the post says it best: licences, saved games and limits
 
 ## Fits with
 
-- Before: `hearthwick-detailed-greybox` (grey first, with a person for scale). Beside: `belief-state-npc-perception`, `gltf-draco-model-normalizer`.
+- Before: `hearthwick-detailed-greybox` (grey first, with a person for scale). Beside: `belief-state-npc-perception`; for
+  Three.js `gltf-draco-model-normalizer`, a loader that gives any model the right size and sets it on the floor.
 - One scene on a page: `web-3d-studio`. Pictures and film from AI on your own machine: `local-media-generation-stack`, `happwan-previz-to-final`.
 - Before release: `steam-ai-disclosure-provenance`.
 

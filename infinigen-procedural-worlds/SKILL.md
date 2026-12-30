@@ -51,11 +51,13 @@ shapes. It was made for training robots and cameras, not for games, so everythin
 
 ```bash
 uv venv --python 3.11
-uv pip install infinigen==1.27.0     # pin it: names change between versions until 2.0.0
+uv pip install infinigen==1.27.0
 source .venv/bin/activate
-infinigen --list                     # 258 entries in 1.27.0
-infinigen --list Object              # or Scene, Material, Exporter, Displacement, Mask, Cameras …
+infinigen --list
+infinigen --list Object
 ```
+
+Keep the version number: names change between versions until 2.0.0. The list has 258 entries in 1.27.0; instead of `Object` it also takes Scene, Material, Exporter, Displacement, Mask, Cameras …
 
 The older generator is a second install from a clone with submodules; the steps are in `docs/source/Installation.md`.
 
@@ -74,10 +76,10 @@ done
 3. For a file with textures, chain an exporter behind the generator:
 
 ```bash
-infinigen chair_dining_rand export_usd --seed 2 --output out/chair_2_usd    # also: export_fbx, export_obj
+infinigen chair_dining_rand export_usd --seed 2 --output out/chair_2_usd
 ```
 
-   Infinigen's materials are formulas inside Blender. A game cannot read them, so these exporters bake them to pictures first. That step runs Blender's render engine.
+   `export_fbx` and `export_obj` work the same way. Infinigen's materials are formulas inside Blender. A game cannot read them, so these exporters bake them to pictures first. That step runs Blender's render engine.
 4. Scenes work the same way: `room_livingroom_rand`, `room_kitchen_rand`, `house_furnished_rand`, `house_unfurnished_rand`.
 5. Make it light: open the export in Blender (an FBX with File, Import, FBX), reduce the triangles, join what never moves, export GLB. For USD Infinigen has its own import, which restores more of the materials. It is Python and runs in the same environment (not run here): `from infinigen2 import clear_default_scene`, `from infinigen2.exporters.usd import import_usd`, `clear_default_scene()` (else Blender's start cube, lamp and camera stay in the file), `import_usd("out/chair_2_usd/scene.usdc")`, then save as `.blend`.
 6. Shapes only, for a grey level, need no baking. Run this with the Python of the same environment:
@@ -86,7 +88,8 @@ infinigen chair_dining_rand export_usd --seed 2 --output out/chair_2_usd    # al
 # python shape.py out/chair_2/scene.blend chair_2.glb     (full paths)
 import bpy, os, sys
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
-bpy.ops.export_scene.gltf(filepath=sys.argv[2], export_format="GLB", export_apply=True, export_materials="NONE")
+# use_renderable: rooms and houses carry an invisible helper block in every doorway; without this it comes out solid
+bpy.ops.export_scene.gltf(filepath=sys.argv[2], export_format="GLB", export_apply=True, export_materials="NONE", use_renderable=True)
 os._exit(0)      # bpy 4.2 crashed while closing in the trial, after the file was complete
 ```
 
@@ -116,7 +119,7 @@ os._exit(0)      # bpy 4.2 crashed while closing in the trial, after the file wa
 ## Fits with
 
 - Before: `hearthwick-detailed-greybox` decides which props a place really needs.
-- Next: `blender-mcp-agent-control` to place and simplify, `gltf-draco-model-normalizer` to shrink the GLB.
+- Next: `blender-mcp-agent-control` to place and simplify, `open-world-3d-studio` to shrink the GLB.
 - Beside: `material-maker-textures` for tiling surfaces, `mpfb2-human-generator` for the people in the rooms.
 - Out: GLB for `babylonjs-game-engine` or `web-3d-studio`, USD for `moonray-film-renderer`. The command line writes USD for NVIDIA's renderer, with a weaker sun and a turned sky; for MoonRay open the saved `.blend` in Python and call `export_usd(output_folder="…", target="usd_general")`.
 

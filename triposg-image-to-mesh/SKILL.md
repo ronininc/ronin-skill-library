@@ -43,21 +43,25 @@ whole chain can be used in a product that earns money, and paint is something yo
 
 ## What it needs
 
-- An NVIDIA card with 8 GB or more, conda, **Python 3.10**: the list asks for `numpy==1.22.3`, which has no ready-made
+- An NVIDIA card with 8 GB or more, conda from [Miniforge](https://github.com/conda-forge/miniforge) (a fresh Miniconda or Anaconda stops
+  at the `conda create` line until the owner has accepted its terms), **Python 3.10**: the list asks for `numpy==1.22.3`, which has no ready-made
   package for Python 3.11 and newer.
 - 8 GB for the picture model, 5 GB for the drawing model. No account, no key.
 - Blender 4.1 or newer for step 3. The command `blender` there is `/Applications/Blender.app/Contents/MacOS/Blender` on a Mac, `blender.exe` in its program folder on Windows.
+- On Windows type the commands in Git Bash, which comes with git (once before that: `conda init bash` in the Miniforge Prompt).
+  PowerShell and the command prompt have no `sed`, and without that line the non-commercial background remover stays in.
 
 ## Install
 
 ```bash
 git clone https://github.com/VAST-AI-Research/TripoSG.git && cd TripoSG
 conda create -n tripoSG python=3.10 -y && conda activate tripoSG
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124   # match your driver
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 sed -i '/RMBG-1.4/d;/BriaRMBG/d;/rmbg_net.eval/d;s/rmbg_net=rmbg_net,$/rmbg_net=None,/' scripts/inference_triposg.py
 ```
 
+The address with `cu128` fits RTX 20 to RTX 50 cards; a GTX 10 card needs `cu126` in its place.
 The last line takes the non-commercial background remover out. Tried here: the changed script asks for the MIT model only,
 crops a transparent picture and puts it on white; a picture without transparency stops it with an error, which is what
 you want.
@@ -65,7 +69,8 @@ you want.
 ## The working loop
 
 1. **Cut the object out** and save a PNG with a transparent background. Show it whole, a little from above, from a front corner.
-   A drawing is the exception: dark lines on plain white, no transparency.
+   A drawing is the exception: dark lines on plain white, no transparency, on a **square** sheet with a tenth of free space on
+   every side. The program only looks at the middle square: a tall lamp on an upright sheet loses its head and its foot.
 2. **Generate:**
 
 ```bash
@@ -143,7 +148,7 @@ print("ready:", [o.name for o in parts], "scaled by", round(size, 3))
 ## Fits with
 
 - Same step: `trellis2-image-to-3d` (colour included, research-only export step), `partcrafter-separate-parts` (loose parts).
-- Afterwards: `armorpaint-model-painting`, `material-maker-textures`, `gltf-draco-model-normalizer`, `babylonjs-game-engine`.
+- Afterwards: `armorpaint-model-painting`, `material-maker-textures`, `babylonjs-game-engine`.
 - Which tool for which step: `open-world-3d-studio`.
 
 ## Before saying it is done

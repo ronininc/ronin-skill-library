@@ -62,11 +62,13 @@ Take the ready-made package from the release 0.4.1; `-4-1` in the name means Ble
 | Windows, other card | `dream_textures-windows-directml-4-1.zip` |
 | Mac, Apple chip | `dream_textures-macos-arm-4-1.zip` |
 
-Blender: Edit → Preferences → Add-ons → Install from Disk. There is no package for **Linux**. There you clone it into
-Blender's folder `scripts/addons` and install the packages yourself. The project's own list no longer works, because the
-newest `huggingface_hub` has lost a function it needs. These are the versions from the ready-made package:
+Blender: Edit → Preferences → Add-ons → Install from Disk. There is no package for **Linux**. There you clone it into your
+own add-on folder (a folder `addons` beside the program is not read) and install the packages yourself. The project's own
+list no longer works, because the newest `huggingface_hub` has lost a function it needs. These are the versions from the
+ready-made package:
 
 ```bash
+mkdir -p ~/.config/blender/5.0/scripts/addons && cd ~/.config/blender/5.0/scripts/addons
 git clone https://github.com/carson-katri/dream-textures.git dream_textures && cd dream_textures
 printf '%s\n' torch==2.3.1 diffusers==0.27.2 huggingface_hub==0.24.6 transformers==4.44.2 numpy==1.26.4 \
   controlnet-aux==0.0.7 opencolorio==2.3.2 invisible-watermark accelerate pytorch-lightning tensorboard omegaconf scipy matplotlib > pins.txt

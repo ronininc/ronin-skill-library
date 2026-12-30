@@ -46,7 +46,9 @@ object out of parts. It is the one to take when something has to roll, open or c
 
 ## What it needs
 
-- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda, administrator rights for system packages (without them: `conda install -c conda-forge libegl libglu pyopengl`). On Ubuntu 24.04 the setup's last line stops, because `libegl1-mesa` is gone there: run `sudo apt-get install -y libegl1 libgl1-mesa-dev` instead.
+- Linux (tested by its makers on Debian 12), an NVIDIA card with 8 GB or more, conda from [Miniforge](https://github.com/conda-forge/miniforge) (a fresh Miniconda or Anaconda stops at the first line until the owner has accepted its terms), administrator rights for system packages (without them: `conda install -c conda-forge libegl libglu pyopengl`). On Ubuntu 24.04 the setup's last line stops, because `libegl1-mesa` is gone there: run `sudo apt-get install -y libegl1 libgl1-mesa-dev` instead.
+- **RTX 50 cards stop with the PyTorch below.** For them the second line is `pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128`,
+  and before `bash settings/setup.sh` comes `sed -i 's/torch-2.5.1+cu124/torch-2.7.0+cu128/' settings/setup.sh` (looked up, not run).
 - 4 GB for the model, another 4 GB for the version that builds rooms.
 - No account, no key, unless you use the two Google options below.
 
@@ -56,12 +58,13 @@ object out of parts. It is the one to take when something has to roll, open or c
 conda create -n partcrafter python=3.11.13 -y && conda activate partcrafter
 pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
 git clone https://github.com/wgsxm/PartCrafter.git && cd PartCrafter
-pip install "diffusers==0.36.0" "transformers==4.57.6" "accelerate==1.12.0" "peft==0.18.1"   # first, or the next line replaces PyTorch
+pip install "diffusers==0.36.0" "transformers==4.57.6" "accelerate==1.12.0" "peft==0.18.1"
 bash settings/setup.sh
 sed -i '/RMBG-1.4/d;/BriaRMBG/d;/rmbg_net.eval/d;s/rmbg_net=rmbg_net,$/rmbg_net=None,/' scripts/inference_partcrafter.py
 sed -i '/self.vae.set_flash_decoder()/d' src/pipelines/pipeline_partcrafter.py
 ```
 
+The four versions come before `settings/setup.sh`, or that one replaces PyTorch.
 The first `sed` takes the non-commercial background remover out. Tried here: the changed script asks for the MIT model only
 and hands over a transparent picture exactly like the original. The second takes the Tencent decoder out; the ordinary one
 does the work. Not run with the model.
@@ -73,10 +76,10 @@ does the work. Not run with the model.
 2. **Count the parts that must move**, then ask for that many plus the body: a car is 5.
 
 ```bash
-PYTHONPATH=. python scripts/inference_partcrafter.py --image_path car.png --num_parts 5 --tag car --rmbg --seed 0   # without the first word: No module named 'src'
+PYTHONPATH=. python scripts/inference_partcrafter.py --image_path car.png --num_parts 5 --tag car --rmbg --seed 0
 ```
 
-   Keep `--rmbg`. Without it the picture goes in uncropped and still transparent.
+   Without `PYTHONPATH=.` it stops with "No module named 'src'". Keep `--rmbg`. Without it the picture goes in uncropped and still transparent.
 3. **Look at `results/car/`:** `part_00.glb` and so on, `object.glb` with every part in a random colour, and `manifest.json`.
    Try other seeds and other counts until each wheel is a part of its own.
 4. **Make it usable.** Save this as `parts.py` and run `python parts.py results/car car.glb`:
@@ -135,7 +138,7 @@ print("empty parts:", empty or "none")
 ## Fits with
 
 - Same step: `trellis2-image-to-3d` (colour included), `triposg-image-to-mesh` (one shape, no parts).
-- Afterwards: `blender-mcp-agent-control` for hinges and UV maps, `gltf-draco-model-normalizer`, `babylonjs-game-engine` for wheels on a physics car.
+- Afterwards: `blender-mcp-agent-control` for hinges and UV maps, `open-world-3d-studio` for smaller files, `babylonjs-game-engine` for wheels on a physics car.
 - Which tool for which step: `open-world-3d-studio`.
 
 ## Before saying it is done

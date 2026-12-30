@@ -49,13 +49,15 @@ free-licensed answer to the paid painting programs. The licence is free; the fin
 
 ## Install
 
-Buy the finished program at https://armorpaint.org/download, or build the released state:
+Buy the finished program at https://armorpaint.org/download, or build the released state (the first line is for Linux only):
 
 ```bash
-sudo apt install git make clang libvulkan-dev libgtk-3-dev libssl-dev libxi-dev libxrandr-dev libxcursor-dev libasound2-dev   # Linux
+sudo apt install git make clang libvulkan-dev libgtk-3-dev libssl-dev libxi-dev libxrandr-dev libxcursor-dev libasound2-dev
 git clone --depth 1 --branch 26.11 https://github.com/armory3d/armory && cd armory/paint
-../base/make --compile        # the program: build/out/ArmorPaint     (--run also starts it)
+../base/make --compile
 ```
+
+On Linux the program is then `build/out/ArmorPaint`.
 
 Mac: `../base/make` writes an Xcode project into `build`. Windows: `..\base\make` writes one for Visual Studio (with the
 clang tools). The newest state on GitHub, which on Windows also wants the Vulkan SDK, is for developers and "may not be stable", says the project.
@@ -97,14 +99,21 @@ void main() {
     script_material_set(m);
     ui_node_t *noise = script_material_create_node_at("TEX_NOISE", -500.0, 0.0);
     script_material_set_float(noise, 1, 1, 8.0);      // input 1 is the scale
-    script_material_connect(noise, 0, script_material_get_node("OUTPUT_MATERIAL_PBR"), 3);   // input 3 is the roughness
-    script_layer_set_name(script_layer_new_fill(), "Worn metal");
+    ui_node_t *out = script_material_get_node("OUTPUT_MATERIAL_PBR");
+    script_material_connect(noise, 0, out, 3);        // input 3 is the roughness
+    script_material_set_float(out, 1, 4, 1.0);        // input 4 is metallic
+    slot_layer_t *worn = script_layer_new_fill();
+    script_layer_set_name(worn, "Worn metal");
+    slot_layer_t *mask = script_layer_new_mask(worn, 0);   // black mask, or it covers all layers below
+    script_layer_set_name(mask, "Where metal shows");
 }
 ```
 
 4. **The other tools:** `restore` puts the project back to the start of the session, `run` starts a script kept in the
    project, `play` runs a small game made in ArmorPaint for up to 30 seconds and rolls it back.
 5. **The strokes** that need an eye are for a person: choose the mask "Where it rusts", white, soft brush, edges and seams.
+   **Then, and before every export, the agent calls `reference` again:** that saves the project. Otherwise a failed step,
+   `play` or `restore` opens the last saved file, the strokes are gone, and step 6 exports the old state.
    **Words to a surface, on your own card:** the material blocks below load their model once under Preferences → Neural and then
    work without a cloud. The switch *Tile* is for surfaces that repeat. On Windows they reach the card through Vulkan; without it they run on the processor. The numbers are the program's own.
 
@@ -114,10 +123,11 @@ void main() {
 | Image to PBR: relief, shading, roughness from one picture | Depth Anything 3 mono, Apache-2.0 | 1.4 GB | 6 GB |
 | Upscale Image | Real-ESRGAN, BSD-3-Clause | 0.07 GB | 1 GB |
 
-6. **Export** from the window, or without it (a graphics card is still needed):
+6. **Export** from the window, or without it (graphics card and screen are still needed). Make the folder first: the program
+   does not create it and does not complain.
 
 ```bash
-mkdir -p textures            # the program does not create it and does not complain
+mkdir -p textures
 "<path to>/ArmorPaint" "$PWD/car.arm" --background --export-textures png unreal "$PWD/textures"
 ```
 
@@ -160,7 +170,7 @@ mkdir -p textures            # the program does not create it and does not compl
 ## Fits with
 
 - Before: `triposg-image-to-mesh`, `partcrafter-separate-parts`, `blender-mcp-agent-control` (UV map, clean model).
-- Beside it: `material-maker-textures` for the materials you paint with. After: `filament-realtime-engine`, `babylonjs-game-engine`, `gltf-draco-model-normalizer`.
+- Beside it: `material-maker-textures` for the materials you paint with. After: `filament-realtime-engine`, `babylonjs-game-engine`; smaller files: `open-world-3d-studio`.
 - Which tool for which step: `open-world-3d-studio`.
 
 ## Before saying it is done

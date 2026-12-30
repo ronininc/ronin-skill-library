@@ -52,12 +52,12 @@ code makes noon, sunset and night, and the same light falls on the buildings and
 
 ```bash
 npm install three@0.187 postprocessing @takram/three-atmosphere @takram/three-clouds @takram/three-geospatial
-npm install react react-dom @react-three/fiber @react-three/postprocessing @react-three/drei # for React
+npm install react react-dom @react-three/fiber @react-three/postprocessing @react-three/drei
 mkdir -p public/sky && cp node_modules/@takram/three-clouds/assets/* node_modules/@takram/three-atmosphere/assets/stars.bin public/sky/
-node -e 'let r=[...Array(16384)].map(Math.random),b=Buffer.alloc(1<<20);for(let i=0;i<1<<20;i++)b[i]=256*((r[i%16384]+(i>>14)*.618034)%1);fs.writeFileSync("public/sky/stbn.bin",b)' # own noise, grainier
+node -e 'let r=[...Array(16384)].map(Math.random),b=Buffer.alloc(1<<20);for(let i=0;i<1<<20;i++)b[i]=256*((r[i%16384]+(i>>14)*.618034)%1);fs.writeFileSync("public/sky/stbn.bin",b)'
 ```
 
-The last two lines put clouds, noise and stars (4 MB) next to the game.
+Line 2 is only for React. The last two put clouds, stars and noise of your own (4 MB together, the noise a little grainier than NVIDIA's) next to the game.
 
 ## The working loop
 
@@ -149,9 +149,9 @@ export function World() {
 
 ## Fits with
 
-- In: a town from `blosm-real-city-import` or `geospatial-scene-projector`, made light by `gltf-draco-model-normalizer`.
+- In: a town from `blosm-real-city-import` or `geospatial-scene-projector`, made small as in `open-world-3d-studio`.
 - Beside: `web-3d-studio` for the Three.js rules, `webgpu-image-finish-pass` for a last colour grade.
-- Instead: `babylonjs-game-engine` and `filament-realtime-engine` have their own skies.
+- Instead: in Babylon.js and Filament a sky picture does it (`open-world-3d-studio`, `filament-realtime-engine`).
 
 ## Before saying it is done
 

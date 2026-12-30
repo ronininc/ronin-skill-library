@@ -49,11 +49,11 @@ a poster, or a reference picture that shows how the light in the game should fee
 
 ## Install
 
-On a Mac, from the project's guide:
+On a Mac, from the project's guide (line 2 from Xcode 26 on):
 
 ```bash
 sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
-xcodebuild -downloadComponent MetalToolchain      # on macOS 26
+xcodebuild -downloadComponent MetalToolchain
 brew install cmake git-lfs
 git lfs install
 git clone --recurse-submodules https://github.com/OpenMoonRay/openmoonray.git
@@ -62,8 +62,10 @@ export MOONRAY_WORK_ROOT="$HOME/moonray-work"
 profile=macos-vfx2026
 cmake -S building --preset "$profile" -B "$MOONRAY_WORK_ROOT/build/$profile" -DMOONRAY_WORK_ROOT="$MOONRAY_WORK_ROOT"
 cmake --build "$MOONRAY_WORK_ROOT/build/$profile" --target moonray
-source "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release/scripts/setup.sh"     # in every new shell, after the export and the profile line
+source "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release/scripts/setup.sh"
 ```
+
+The last line is needed again in every new shell, after the `export` and the `profile` line.
 
 On Rocky Linux 9 `sudo dnf install -y git git-lfs` takes the place of the first three lines. After `cd openmoonray` run `sudo bash building/scripts/install-rocky9-prerequisites.sh`, choose the compiler as `building/Rocky9/README.md` says, again in every shell that builds, and set `profile=rocky9-vfx2026`. To use an NVIDIA card take `rocky9-vfx2026-xpu`; the first `cmake` line then also needs `-DOPTIX_ROOT=<folder of the OptiX SDK>`. A build that was interrupted goes on with the same command.
 
@@ -75,21 +77,22 @@ On Rocky Linux 9 `sudo dnf install -y git git-lfs` takes the place of the first 
 bash building/scripts/smoke-test.sh "$MOONRAY_WORK_ROOT/install/${profile}-moonray-release" "renders/$profile" scalar vectorized auto
 ```
 
-2. Bring the scene over as USD. In Blender: File, Export, Universal Scene Description. Lights and camera go along. Blender's Principled material becomes a "USD Preview Surface", a type that MoonRay's own tests use. Other material nodes get lost: in a trial with Blender 5.3.1 a material made of one Glass node arrived empty.
-3. Make a small picture first:
+2. Bring the scene over as USD. In Blender: File, Export, Universal Scene Description. Lights and camera go along; untick "World Dome Light" unless the sky is a picture: MoonRay turns a one-colour sky into pink light. Blender's Principled material becomes a "USD Preview Surface", a type that MoonRay's own tests use. Other material nodes get lost: in a trial with Blender 5.3.1 a material made of one Glass node arrived empty.
+3. Make a small picture first. MoonRay refuses plain PNG and JPG (such surfaces turn white); the first line turns those of a Blender export into `.tx`, in a fresh copy:
 
 ```bash
+rm -rf tx-copy; mkdir tx-copy; cp -R scene.usd textures tx-copy; usd_mipmap_images tx-copy/scene.usd
 USDIMAGINGGL_ENGINE_ENABLE_SCENE_INDEX=1 HDMOONRAY_EXEC_MODE=auto \
-  usdrecord -r Moonray --camera Camera --disableGpu --disableCameraLight -c medium -w 480 scene.usd test.png
+  usdrecord -r Moonray --camera Camera --disableGpu --disableCameraLight -c medium -w 480 tx-copy/scene.usd test.png
 ```
 
    `--camera` is the camera's name in the USD file. Blender takes it from the camera's data, normally `Camera`. The tool prints a line `Camera: …`; with nothing behind it, it found none and invents a view of its own.
-   `-w` is the width; `-c` is how finely curved surfaces are split. The file needs its own lights, because `--disableCameraLight` switches the helper lamp off.
+   `-w` is the width; `-c` is how finely curved surfaces are split. A file without any lamp gets a plain white sky.
 4. Look at it. Fix light and camera in the source scene, export again. Raise size and quality only when the picture is right.
-5. Scenes in MoonRay's own text format (`.rdla`) go through `moonray` itself and can be changed from the command line:
+5. `usdrecord` has no option for quality, `moonray` has. `HDMOONRAY_RDLA_OUTPUT=shot.rdla` before `usdrecord` in step 3 also writes the scene in MoonRay's own format. `-res 4` quarters width and height:
 
 ```bash
-moonray -in shot.rdla -out shot.exr -size 1920 1080 -res 4 -info      # -res 4: a quarter of the width and height
+moonray -in shot.rdla -out shot.exr -size 1920 1080 -res 4 -info
 moonray -in shot.rdla -out shot.exr -size 1920 1080 -scene_var "pixel_samples" "12" -stats shot.csv
 ```
 
@@ -100,9 +103,11 @@ moonray -in shot.rdla -out shot.exr -size 1920 1080 -scene_var "pixel_samples" "
 ## Pitfalls
 
 - **It is not a game engine.** It makes pictures, not something to walk through. It does have a camera for baking (`BakeCamera`: one object, seen through its texture layout), which was not tried; Blender's own baking is the shorter way for a game.
+- **One picture, one value.** Roughness and metal packed into one picture (usual in games) are both read as the mean of red, green and blue, and leaves cut out by a picture become glass panes. Bake one grey picture per value, use real leaf shapes.
+- **Black behind the scene?** A sky picture gives light but stays unseen. `-scene_var "lights_visible_in_camera" "true"` on the `moonray` line shows it and the lamps.
 - **No Windows guide and no finished download** were found in the repository. Plan the build as its own task, on a machine with room.
 - **Blender has no official plug-in here.** The official plug-in folder holds Houdini only. The way from Blender is a USD file.
-- **`-exec_mode xpu`** needs a build with graphics card support. `auto` tries it, then falls back to `vectorized` and to `scalar`, the mode that supports every feature.
+- **The graphics card must be asked for:** `-exec_mode xpu`, or `HDMOONRAY_EXEC_MODE=xpu` in step 3, on a build with graphics card support. `auto` starts with `vectorized` and falls back to `scalar`, the mode that supports every feature.
 - **Old addresses.** The project moved from the `dreamworksanimation` account to `OpenMoonRay`. Old guides also describe old build steps.
 - **Houdini on Rocky Linux 9** is marked as experimental and not tested in use.
 

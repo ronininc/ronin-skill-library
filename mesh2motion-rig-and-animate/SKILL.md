@@ -34,7 +34,7 @@ fight or dance. For people and animals of an open world it is the shortest way f
 | The app's code | MIT | Yes | Yes, keep the notice |
 | All 342 movements, the skeletons, most models | CC0 | Yes | Yes, no credit needed |
 | Models Jay, Sintel, Bunny (Blender Studio) and the cat "Carrot" (David Revoy) | CC BY | Yes, with credit | Yes, with credit |
-| Model Sophia (Tysan Tan) | "CC-SA 4.0" | Read the terms first | Changed versions stay under the same licence |
+| Model Sophia (3D model by GDQuest, after Tyson Tan's drawing) | Unclear: the app says "CC-SA 4.0"; GDQuest's own repository says CC BY-NC-SA 4.0, not for business, since May 2026 | Not without asking GDQuest; take another figure | Same |
 
 The README says that all art is CC0. The app's own list (`src/lib/RigConfig.ts`) names the five exceptions, so check the
 model you take. Your own figure keeps its own licence.

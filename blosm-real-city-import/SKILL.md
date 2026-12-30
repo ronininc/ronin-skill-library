@@ -49,7 +49,7 @@ hardest first question, the street plan. It does not make the city pretty: that 
 - Blender 4.5 or newer, and a folder for downloaded data. Without that folder every map import stops, even from a local file. The command `blender` below is `/Applications/Blender.app/Contents/MacOS/Blender` on a Mac, `blender.exe` in its program folder on Windows.
 - Internet access allowed in Blender's settings for anything but local files.
 - For Google tiles a Google or Cesium ion key, for aerial pictures an ArcGIS or Mapbox key. Base OpenStreetMap import needs none.
-- With a billing address in the European Economic Area Google's own key gets error 403 for these tiles (by a web search on 2026-12-30); take the Cesium one.
+- With a billing address in the European Economic Area Google's own key gets error 403 for these tiles (by a web search on 2026-12-30); take the Cesium one. Its free plan is for personal projects and trials; business work needs the paid one.
 
 ## Install
 
@@ -80,6 +80,8 @@ s.progressiveImport = False      # the default needs an open window
 s.singleObject = False           # one object per building instead of one for all
 s.loadMissingMembers = False     # do not fetch missing parts from the network
 random.seed(7)                   # heights missing in the map are drawn at random
+# Several files? Give all of them one middle, a point of your town, or they lie on top of each other:
+# bpy.context.scene["lat"], bpy.context.scene["lon"] = 37.8, -122.3
 bpy.ops.blosm.import_data()
 # extras = the map tags: True while you check heights, False for the file you ship
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_extras=True)
@@ -87,7 +89,8 @@ bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, 
 
 3. For a download by script set `osmSource = "server"` and `minLat`, `maxLat`, `minLon`, `maxLon`. For large areas use `"extracts"`: it loads a whole region from Geofabrik once and cuts pieces from it. Above 1 GB, or when the size is unknown, Blosm asks first, and without a window the import stops there. Do that first download in an open Blender; afterwards the script uses the stored file, if you give it the same data folder.
 4. Check heights (below), then replace the plain blocks that the player comes close to with better houses. Keep the rest as skyline.
-5. Export one file per neighbourhood, so the game can load and drop them.
+5. Export one file per neighbourhood, so the game can load and drop them. Each run puts the middle of its own map at zero; switch on
+   the line with `lat` and `lon` in the script, with the same point in every run, and the pieces fit together.
 
 ## Pitfalls
 
@@ -97,7 +100,7 @@ bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, 
 - **"Progressive import requires an interactive Blender window"**: set `progressiveImport = False`.
 - **"A valid directory for data in the addon preferences isn't set"**: the data folder is missing or does not exist.
 - **The second import lands next to the first**, measured from the first one's centre. That is right for a neighbouring block; for another city begin with a new file.
-- **Walls are flat boxes** with one wall and one roof material. No doors, no windows, no collision shapes.
+- **Walls are flat boxes** with one wall and one roof material. No doors, no windows, no collision shapes, and **no UV map:** a brick picture stays one flat colour until you lay one (`material-maker-textures`, step 6).
 - **Public map servers are shared.** Ask for small areas, one after the other; a refused request usually means too large.
 
 ## What leaves the computer
@@ -118,7 +121,7 @@ bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, 
 
 - In: `overpass-query-hardening` for polite map requests, `aaa-render-sources` for free terrain and wall textures.
 - Next: `blender-mcp-agent-control` to clean up and add houses, `material-maker-textures` for walls.
-- Out: GLB to `gltf-draco-model-normalizer`, then `babylonjs-game-engine` or `three-geospatial-sky` for the light of the true place and time.
+- Out: GLB, made small as in `open-world-3d-studio`, to `babylonjs-game-engine` or `three-geospatial-sky` for the light of the true place and time.
 
 ## Before saying it is done
 
