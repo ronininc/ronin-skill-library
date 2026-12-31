@@ -28,20 +28,20 @@ AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md
 - [skill-catalog.json](skill-catalog.json): the generated catalog for discovery. The tracked skill files are the source of truth when the catalog and tree differ.
 - [skill-harvest/](skill-harvest/): the catalog-building workflow and its generator.
 
-## Verified inventory (December 25, 2026)
+## Verified inventory (December 30, 2026)
 
 The tracked catalog and the actual top-level `<skill>/SKILL.md` files agree:
 
 | Catalog component | Count |
 |---|---:|
-| Reusable skills (unique, with tracked SKILL.md) | 232 |
+| Reusable skills (unique, with tracked SKILL.md) | 251 |
 | Composition recipes | 6 |
-| Composition packs | 31 |
+| Composition packs | 32 |
 | Foundation skill references | 17 |
 | Build-order stages | 7 |
 | Orphaned composition references | 0 |
 
-The index below lists all 232 skills exactly once across nine categories. The counts exclude repository assets, nested support files and top-level links without a tracked `SKILL.md`; they are not a count of installed integrations or executable tools. Composition packs and recipes reuse the same skills, so the categories should not be added together.
+The index below lists all 251 skills exactly once across nine categories. The counts exclude repository assets, nested support files and top-level links without a tracked `SKILL.md`; they are not a count of installed integrations or executable tools. Composition packs and recipes reuse the same skills, so the categories should not be added together.
 
 Start with [PALACE.md](PALACE.md) to browse, [CRM_COMPOSITION_INDEX.md](CRM_COMPOSITION_INDEX.md) for composition, or [skill-catalog.json](skill-catalog.json) for machine-readable discovery. The source files define the methods; a catalog listing does not certify a live connector, compatible runtime, paid provider, or approval to execute a skill. Kingmaker and Solomon/TSS implement the runtime, model routing, tool approval and evidence handling separately. Signed compatible app updates may refresh supported catalog metadata; newly executable behaviors still require the application's release and approval process.
 
@@ -54,7 +54,7 @@ Each public app has its own repository and installation instructions. Availabili
 | Kingmaker | A voice-driven agent that runs on your own computer | [Public repo](https://github.com/ronininc/kingmaker). Free for independent creators; companies need a paid licence |
 | Scripture Armor | Seals your files, reads code for flaws, and keeps apps out of your personal information | [Public repo](https://github.com/ronininc/scripture-armor). The app is free |
 | Brain Library | Which local AI models work best on which Mac, with the benchmarks | [Public repo](https://github.com/ronininc/kingmaker-brain-library) |
-| **Skill Library** (this one) | 232 reusable build skills for coding agents | [Public repo](https://github.com/ronininc/ronin-skill-library) |
+| **Skill Library** (this one) | 251 reusable build skills for coding agents | [Public repo](https://github.com/ronininc/ronin-skill-library) |
 | Ronin Home | An Android home screen and keyboard | [Public repo](https://github.com/ronininc/ronin-os). Open source |
 | Ronin Launcher | One place to install and set up every Ronin app, and to reach your computer from your phone | Private. Ronin installs it for you, [by appointment](https://www.ronininc.org/schedule/) |
 | Solomon | The paid layer on top: takes the request in, checks the result, hands it over | Private. Comes with the Launcher |
@@ -65,7 +65,7 @@ Ronin Inc charges when you want us to set things up and configure them for you.
 
 **Browsing?** Start with [the Skill Palace](PALACE.md): the same skills arranged as rooms in a building, with a one-line plain description of each.
 
-**232 skills**, grouped by type. Every skill appears exactly once, under the group matching its primary job.
+**251 skills**, grouped by type. Every skill appears exactly once, under the group matching its primary job.
 
 | Type | Skills |
 |---|---|
@@ -76,7 +76,7 @@ Ronin Inc charges when you want us to set things up and configure them for you.
 | Commerce & money | 26 |
 | Connectors & integrations | 15 |
 | Data & platform | 25 |
-| Media, content & 3D | 47 |
+| Media, content & 3D | 66 |
 | Ops, governance & security | 28 |
 
 ### Sign-up flow (11)
@@ -257,38 +257,54 @@ Ronin Inc charges when you want us to set things up and configure them for you.
 - [worker-media-headers](worker-media-headers/) — Two production Cloudflare Worker fixes that ship together.
 
 
-### Media, content & 3D (47)
+### Media, content & 3D (66)
 - [aaa-render-sources](aaa-render-sources/) — The operator's AAA render resource pack — production-grade, OPEN sources to build and render with in Blender: Blender Studio open movies + production files (Charge, Sprite…
 - [actionmesh-video-to-4d](actionmesh-video-to-4d/) — Meta's ActionMeshV2 — feed-forward video → animated 3D: the asset is factorized into one fixed identity + 128 deformation nodes per frame, with motion diffusion generating only node trajectories. Absorb the…
 - [ai-clip-studio](ai-clip-studio/) — House method for generating video clips with open AI models - ComfyUI workflows, Wan 2.1 and 2.2, HunyuanVideo, LTX-Video and LTX-2.5.
 - [ai-recycling-crowd-lod](ai-recycling-crowd-lod/) — AI Recycling / crowd LOD — Ubisoft's Bulk-system pattern from Assassin's Creed Unity (GDC 2015, François Cournoyer): three distance-tiered AI states, shepherd-owned state, pooled full-fidelity entities.…
 - [ai-search-ranking](ai-search-ranking/) — Build a website engineered to rank in AI search engines (ChatGPT, Google Gemini, AI Overviews).
 - [angelo-blender-fork-agent](angelo-blender-fork-agent/) — Angelo Blender fork graded: agent tool surface, CAD kernel, engine live-link; headline size/speed numbers unverified, GPL. A full Blender fork with a built-in agent, a parametric CAD kernel, face capture and…
+- [armorpaint-model-painting](armorpaint-model-painting/) — ArmorPaint - paint colour, roughness, metal and relief straight onto a 3D model, in layers with masks, and export for a game engine. Brings its own agent connection since version 26.11.
 - [auto-blog-network](auto-blog-network/) — A registry of independent, self-running niche SEO blogs hosted on ONE Cloudflare Worker + D1 and path-routed at /blog/<blog>/<post>: a daily per-blog cron picks the next topic,…
+- [babylonjs-game-engine](babylonjs-game-engine/) — Babylon.js - the engine that turns finished models into a world people can walk through in a browser, with physics, and a test that plays it without a screen.
 - [belief-state-npc-perception](belief-state-npc-perception/) — Belief-state NPC perception absorbed clean-room from the APS demo (DhX1gy6P0gt, AuraGames): graded confidence accumulation, the 7-state awareness ladder, the 8-sense kit with propagation grammars,…
 - [blender-anything-video-to-scene](blender-anything-video-to-scene/) — TiElixir's blender-anything (MIT) — an agent skill that turns a phone video of a real place into an editable Blender scene at true scale, every object labelled measured / estimated / guessed in a required…
 - [blender-blockout-keyframe-video](blender-blockout-keyframe-video/) — The blockout→keyframe→finish contract — stage a shot as a grey agent-built Blender blockout, render 3–5 key frames as the video model's composition authority, 3D scene kept as the editable master. The pattern…
+- [blender-mcp-agent-control](blender-mcp-agent-control/) — MCP for Blender - an agent that works inside an open Blender: lists the scene, runs Python, looks at it, brings in free assets. GPL since version 2.4.0.
+- [blosm-real-city-import](blosm-real-city-import/) — Blosm - a real street plan becomes Blender buildings and roads from OpenStreetMap, repeatable by script, with the licence line for maps and for Google's 3D tiles.
 - [brag-reel](brag-reel/) — Cut a short social AD / promo reel (10-35s MP4) for Instagram Reels, TikTok, YouTube or LinkedIn out of a screen recording, product screenshots, or photos — built on this…
 - [briefing-animation](briefing-animation/) — Generate validated pickup-briefing character loops from structured page directions — avatar image plus page specs in, character animation loop out, for reels, presentations, and PWA onboarding.
 - [cinematic-evidence-walkthrough](cinematic-evidence-walkthrough/) — A self-contained, static "memory-view" walkthrough PLAYER: a full-bleed cinematic video walk through the rooms/positions of ONE thing (an estate, a facility, a build, a venue),…
 - [code-video-studio](code-video-studio/) — House method for making a video in code and rendering a real MP4 - motion graphics, promos, explainers, title cards, kinetic type, captions, social clips.
 - [content-studio-publisher](content-studio-publisher/) — Native, multi-channel organic-social SCHEDULER + publisher for a Worker+D1 client CRM — publishes to Instagram, Facebook, X, LinkedIn, YouTube and TikTok on each platform's OWN…
 - [desktop-app-cache-media-recovery](desktop-app-cache-media-recovery/) — Recover the ORIGINAL media assets a desktop messaging app already downloaded — voice notes, full-resolution photos, videos — straight from the app's on-disk cache, when all you…
+- [dream-textures-blender](dream-textures-blender/) — Dream Textures - Stable Diffusion inside Blender 5.0 and older: seamless pictures from words, or a look laid over a scene. Gives working addresses for the models that are gone.
+- [filament-realtime-engine](filament-realtime-engine/) — Filament - Google's small real-time 3D engine for phone and desktop apps: car paint, wet roads and glass, with materials as short text files.
 - [founder-metric-reel](founder-metric-reel/) — Make founder-led technical explainer reels in the Reflex format: big-metric hook, founder breaks down HOW at a high level on camera, cost pain-point bridge, engagement-question…
 - [geospatial-scene-projector](geospatial-scene-projector/) — The seam that turns georeferenced building/road GeoJSON (lon/lat footprints + heights) into an engine-AGNOSTIC 3D SCENE: a local equirectangular projection onto a flat metric…
 - [gltf-draco-model-normalizer](gltf-draco-model-normalizer/) — Load ANY .glb/.gltf from anywhere (a marketplace download, a client upload, a Draco-compressed export) and make it "just work" on screen — auto-scaled to a target size,…
 - [happwan-previz-to-final](happwan-previz-to-final/) — Blender previz render as conditioning reference for multi-shot generation; split-screen previz/final is the acceptance artifact. The one genuinely new workflow datum: the previz render itself, not just key…
 - [hearthwick-detailed-greybox](hearthwick-detailed-greybox/) — Detailed-greybox delta on the existing blockout contract (DhY6U3Yvk4w, Nico Perin 3D), expanded at the owner's order: near-final detail depth at blockout for environments, UV checker as a standing measurement…
 - [hoid-ai-answer-seeding](hoid-ai-answer-seeding/) — AI-answer entity seeding for a masked persona: a thin-presence entity's AI answers are synthesized from a small, consistent source cluster, so the seeding machinery (canonical fact cluster, consistent naming,…
+- [humanoit-character-editor](humanoit-character-editor/) — Humanoit - one hero made with care in the browser: face, hair and clothes from flat patterns. The code is MIT, the body falls under Epic's terms.
+- [hunyuanworld-scene-generator](hunyuanworld-scene-generator/) — HunyuanWorld and HY-World 2.0 - photos, a picture or a sentence become a place. Read its licence first: not for the EU, the UK or South Korea, results included.
 - [hybrid-video-code-pass](hybrid-video-code-pass/) — The finishing pass for generated video — the video model films a blank plate, code (tracking/compositing, up to GLSL surface shaders) draws the exact text, numbers and labels; decode-and-verify gates the shot.…
+- [infinigen-procedural-worlds](infinigen-procedural-worlds/) — Infinigen - rooms, furniture, plants and nature made by rules, never twice the same, with no trained model and no asset shop behind them.
+- [kimodo-text-to-motion](kimodo-text-to-motion/) — Kimodo - write a sentence, get a movement for a 3D person. NVIDIA's model, with the gate you have to pass and the way onto your own character.
 - [limbkit-blender-limbs](limbkit-blender-limbs/) — LimbKit (Jörg Grubmüller) — parametric Geometry Nodes digit-sewing for hands/feet/paws/claws in Blender 4.5+: ready-made fingers/toes placed onto a palm or base mesh, every digit tunable. The tool is real and…
 - [local-media-generation-stack](local-media-generation-stack/) — Stand up and run FREE, commercially-licensed image and video generation on a client's OWN hardware (an Apple-silicon Mac for images via stable-diffusion.cpp Metal, an NVIDIA…
 - [local-media-transcription-pipeline](local-media-transcription-pipeline/) — Turn any pile of video/audio into text transcripts entirely ON THIS MACHINE — no upload, no cloud STT, zero per-minute cost — with a resumable ffmpeg → whisper.cpp (Metal) batch.
+- [material-maker-textures](material-maker-textures/) — Material Maker - rust, stone, brick and metal that repeat without a seam, built as networks of blocks. Includes a checker for its text files.
 - [media-generation-dispatch](media-generation-dispatch/) — Pluggable media-generation dispatch: parse ONE free-text creation request ("make an image of X", "a 15s reel of the patio", "render a 3D bracket", "design a poster") into a…
 - [megabrowser-neural-rendering-pass](megabrowser-neural-rendering-pass/) — MegaBrowser — a Windows browser applying NVIDIA DLSS 5 neural rendering at the browser layer to any WebGPU/WebGL content; platform-layer-interception + lean-engine/separate-weights pattern absorbed, MPL-2.0…
+- [mesh2motion-rig-and-animate](mesh2motion-rig-and-animate/) — Mesh2Motion - a skeleton and 342 free movements for people and animals, with a script that puts them onto your own rigged character.
+- [moonray-film-renderer](moonray-film-renderer/) — MoonRay - DreamWorks' film renderer, open source: for the trailer, the poster and the reference picture, not for the light inside the game.
+- [mpfb2-human-generator](mpfb2-human-generator/) — MPFB2 - people for the streets from a few numbers in Blender, whole crowds in seconds, free to sell.
 - [oiioii-ps2-character-shorts](oiioii-ps2-character-shorts/) — OiiOii — a hosted agent-animation SaaS (HOGI.AI HK LIMITED) packaging the viral PS2-cutscene workflow (script → locked character sheet → storyboard → per-shot generation). The workflow is absorbed as a…
+- [open-world-3d-studio](open-world-3d-studio/) — The map for building a 3D open world with free tools: which of 18 projects does which step, on what computer, what may be sold, and tested code that joins the pieces.
 - [osm-building-massing-layer](osm-building-massing-layer/) — Turn a bounded map area into REAL 3D building massing — footprint polygons with per-building heights — pulled from OpenStreetMap via one bounded Overpass query, parsed to plain…
 - [parametric-3d-model-builder](parametric-3d-model-builder/) — Synthesize a detailed, recolorable 3D product mesh AT RUNTIME from a compact JSON "shape" schema — zero downloaded assets, instant, fully self-authored — by extruding a profile…
+- [partcrafter-separate-parts](partcrafter-separate-parts/) — PartCrafter - one picture becomes an object in separate parts, so wheels, doors and lids can move. Includes a script that sorts and measures them.
 - [pluggable-publisher-backend](pluggable-publisher-backend/) — The swap-the-delivery-backend pattern for a social publisher: a `publisher_mode` switch (native / openpost) that lets the CRM keep OWNING the schedule, queue and per-platform…
 - [screen-recording-ocr-text-recovery](screen-recording-ocr-text-recovery/) — Recover the TEXT that scrolled past in a screen recording — chat transcripts, terminal output, a document someone screen-recorded instead of copying — by sampling frames at a…
 - [show-the-build-proof-reel](show-the-build-proof-reel/) — First-party proof reel format: owner's own stack walked end to end on screen, shipped facts only, no narration. An 87-second narration-free screen-capture walkthrough of the Ronin stack itself — terminal…
@@ -298,7 +314,10 @@ Ronin Inc charges when you want us to set things up and configure them for you.
 - [solomon-remotion](solomon-remotion/) — Solomon-disciplined house version of the official Remotion skill pack - React video with Remotion (compositions, frame-driven animation, timing props, media, transitions,…
 - [spanish-regional-localization](spanish-regional-localization/) — Produce Spanish website/marketing copy that sounds like a native speaker from the SPECIFIC country/region tied to the business, not generic textbook or "neutral" Spanish.
 - [svg-marketing-asset-generator](svg-marketing-asset-generator/) — Turn a one-line text intent ("make a poster for the grand opening", "logo for Blue Fin Sushi", "flyer for happy hour") into a REAL, finished SVG marketing asset — poster,…
+- [three-geospatial-sky](three-geospatial-sky/) — Three Geospatial - sky, sun and clouds for a Three.js scene, for a real place at a real time of day.
 - [tinyasr-on-device-asr](tinyasr-on-device-asr/) — Telegram's TinyASR — INT4 per-language ASR packs (~30–38 MiB) transcribing entirely on-device; the tiny voice front-end contract absorbed (streaming partials + full-context second pass, VAD-gated language ID,…
+- [trellis2-image-to-3d](trellis2-image-to-3d/) — TRELLIS.2 - one picture becomes a coloured 3D object on a 24 GB NVIDIA card. The model is MIT, the step that writes the finished file is for research only.
+- [triposg-image-to-mesh](triposg-image-to-mesh/) — TripoSG - one picture or a sketch becomes a clean grey shape that may be sold. Includes a script that sizes it, sets it on the floor and lays out its UV map.
 - [universal-modder](universal-modder/) — Mod a PC game the operator owns, from the idea to working in the real game and recorded — new items, weapons, enemies, bosses, units, mechanics, art, sound and cross-game mashups.
 - [video-texture-facial-animation](video-texture-facial-animation/) — The projected-performance face recipe — a single frontal performance video played as a texture on a contour-rigged Three.js head (L.A. Noire's idea, inverted); the dialogue-face pattern is absorbed for the…
 - [video-walkthrough](video-walkthrough/) — Generate a polished VIDEO / GIF WALKTHROUGH of any web app, site, CRM, or portal by driving it in a real browser through its key flows — logging in, clicking each screen,…

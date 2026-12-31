@@ -1,10 +1,10 @@
 {
   "schema": "ronin-skill-catalog-v1",
-  "generated": "2026-12-26T05:58:27.778Z",
+  "generated": "2026-12-30T08:25:22.091Z",
   "source": "github.com/ronininc/ronin-skill-library",
-  "skillCount": 232,
+  "skillCount": 251,
   "recipeCount": 6,
-  "packCount": 31,
+  "packCount": 32,
   "foundation": [
     "cf-identity",
     "cf-abuse-guard",
@@ -401,6 +401,30 @@
       ]
     },
     {
+      "name": "Open-world 3D studio",
+      "skills": [
+        "open-world-3d-studio",
+        "blosm-real-city-import",
+        "blender-mcp-agent-control",
+        "infinigen-procedural-worlds",
+        "hunyuanworld-scene-generator",
+        "triposg-image-to-mesh",
+        "partcrafter-separate-parts",
+        "trellis2-image-to-3d",
+        "material-maker-textures",
+        "armorpaint-model-painting",
+        "dream-textures-blender",
+        "mpfb2-human-generator",
+        "humanoit-character-editor",
+        "mesh2motion-rig-and-animate",
+        "kimodo-text-to-motion",
+        "three-geospatial-sky",
+        "babylonjs-game-engine",
+        "filament-realtime-engine",
+        "moonray-film-renderer"
+      ]
+    },
+    {
       "name": "Geo & mapping",
       "skills": [
         "overpass-query-hardening",
@@ -562,6 +586,13 @@
       "path": "append-only-audit-log/SKILL.md"
     },
     {
+      "slug": "armorpaint-model-painting",
+      "dir": "armorpaint-model-painting",
+      "name": "armorpaint-model-painting",
+      "description": "ArmorPaint is a free-licensed painting program for 3D models: brush colour, roughness, metal and relief straight onto a car, a prop or a character, in layers with masks, then export the pictures for a game engine. Since version 26.11 it brings its own agent connection, so an agent can add layers, build materials, look at the result and go back a step. Use WHENEVER someone says \"ArmorPaint\", \"paint my 3D model\", \"Substance Painter alternative\", \"texture painting\", \"rust on the edges of my car\", \"layers and masks on a mesh\", \"bake maps from high poly to low poly\", \"ORM or Unity texture export\", \"text to texture on my own computer\", or wants a script to texture a model. It paints one model by hand; for a surface that repeats over walls and roads take material-maker-textures.",
+      "path": "armorpaint-model-painting/SKILL.md"
+    },
+    {
       "slug": "assignment-contract-review",
       "dir": "assignment-contract-review",
       "name": "assignment-contract-review",
@@ -604,6 +635,13 @@
       "path": "az-cash-buyer-finder/SKILL.md"
     },
     {
+      "slug": "babylonjs-game-engine",
+      "dir": "babylonjs-game-engine",
+      "name": "babylonjs-game-engine",
+      "description": "A complete, free game engine for the browser (Apache-2.0): physics, a walking player, sound, menus, animated GLB figures, phones, VR. Comes with a tiny world whose player walks, jumps, stops at walls and steps onto a curb, and with a test that plays it without a screen, so an agent can prove game rules by itself. Also covers Babylon's own seven helper servers (MCP) with 183 tools for materials, shapes, particles, menus and logic. Use WHENEVER someone says \"make it playable\", \"walk around in my 3D town\", \"browser game\", \"physics in the browser\", \"Babylon.js\", \"open world on the web\". Complements web-3d-studio (which engine to pick, first scene) and takes cities, cars and people as GLB files from the other open-world skills. Take three-geospatial-sky when the project is already built on Three.js, and filament-realtime-engine for a 3D view inside a native phone app.",
+      "path": "babylonjs-game-engine/SKILL.md"
+    },
+    {
       "slug": "belief-state-npc-perception",
       "dir": "belief-state-npc-perception",
       "name": "belief-state-npc-perception",
@@ -630,6 +668,20 @@
       "name": "blender-blockout-keyframe-video",
       "description": "The blockout→keyframe→finish contract — stage a shot as a grey agent-built Blender blockout, render 3–5 key frames as the video model's composition authority, 3D scene kept as the editable master. The pattern is absorbed; the stack as sold in the source reel is not Ronin's — two of its three legs are paid cloud services. The video model is the finishing renderer, never the author of the composition.",
       "path": "blender-blockout-keyframe-video/SKILL.md"
+    },
+    {
+      "slug": "blender-mcp-agent-control",
+      "dir": "blender-mcp-agent-control",
+      "name": "blender-mcp-agent-control",
+      "description": "Puts an AI agent to work inside a running Blender: read the scene, run Blender Python, look at the result, fetch free models and textures, export GLB. The tool is MCP for Blender (once \"blender-mcp\", by ahujasid), GPL-3.0, and it runs on the computer where Blender is open. Use WHENEVER someone says \"connect Claude to Blender\", \"blender mcp\", \"let the AI build it in Blender\", \"block out my city\", \"make the buildings and export them for the game\", or when an open-world build needs a grey blockout, a modular kit, placement by script, or a clean export. Complements web-3d-studio (web scenes, first set-up) with world building: safe mode, sizes and grid, shared meshes, collision names, asset licences, what costs money, what leaves the computer. NOT for a machine without Blender, and NOT needed for unattended jobs: Blender's own command line does those without any server.",
+      "path": "blender-mcp-agent-control/SKILL.md"
+    },
+    {
+      "slug": "blosm-real-city-import",
+      "dir": "blosm-real-city-import",
+      "name": "blosm-real-city-import",
+      "description": "Brings a real place into Blender as 3D: buildings with roofs, roads and water from OpenStreetMap, terrain, aerial pictures, and photo-real city tiles from Google. The tool is Blosm (once \"blender-osm\", by Vladimir Elistratov), GPL-3.0, a free base edition and a paid Pro edition, for Blender 4.5 or newer. Use WHENEVER someone says \"put my real city in the game\", \"import my neighborhood into Blender\", \"Google 3D tiles in Blender\", \"OpenStreetMap to 3D\", \"real street layout\", or an open world should stand on a true map instead of an invented one. Says what may be sold (map data yes, with credit; Google tiles no), and has a tested script for import without a window. Complements osm-building-massing-layer and geospatial-scene-projector, which do the same for web scenes without Blender: take those when no Blender is involved.",
+      "path": "blosm-real-city-import/SKILL.md"
     },
     {
       "slug": "brag-reel",
@@ -933,6 +985,13 @@
       "path": "dormant-reactivation/SKILL.md"
     },
     {
+      "slug": "dream-textures-blender",
+      "dir": "dream-textures-blender",
+      "name": "dream-textures-blender",
+      "description": "Dream Textures puts Stable Diffusion inside Blender: type words and get a picture that tiles without a seam, or lay a picture over a whole scene from the direction you are looking. Free (GPL-3.0), runs on your own graphics card. It is an older add-on: the last release is from August 2024, it does not fit Blender 5.1 or newer, and the model addresses in its own guide are dead. This skill gives the addresses, versions and settings that still fit together. Use WHENEVER someone says \"Dream Textures\", \"Stable Diffusion in Blender\", \"texture from a text prompt\", \"make my scene look like clay or anime\", \"project a texture onto a model\", or gets \"Invalid username or password\" for stable-diffusion-2-depth. For metal, stone and rust with real depth take material-maker-textures, for a model coloured from all sides trellis2-image-to-3d.",
+      "path": "dream-textures-blender/SKILL.md"
+    },
+    {
       "slug": "drive-rich-doc-generator",
       "dir": "drive-rich-doc-generator",
       "name": "drive-rich-doc-generator",
@@ -1022,6 +1081,13 @@
       "name": "field-encryption-at-rest",
       "description": "The reusable helper for encrypting individual sensitive TEXT columns at rest in a Cloudflare Worker + D1 app with ONE secret and Web Crypto — a reversible AES-GCM `encField(env,text)` / `decField(env,stored)` pair (distinct from a one-way password hash). Bodies/notes/PII are written as `base64(iv):base64(ct)`, read back transparently, degrade to plaintext when no key is set (dev), tolerate legacy/seed plaintext, and on a KEY MISMATCH return a loud \"[unreadable — the key changed. Do not delete this message.]\" instead of on-screen gibberish that gets deleted. Use WHENEVER a build stores free text you would not want readable in a DB dump — \"encrypt messages/notes at rest\", \"encrypt customer PII / phone / email\", \"field-level encryption\", \"AES-GCM in a Worker\", \"don't store chat bodies in plaintext\", \"encryption key for the app\". This is the SHARED helper that several skills say they use but none defines: it COMPLEMENTS cf-identity (which owns the ONE-WAY PBKDF2 password hash — this is the REVERSIBLE field-crypto beside it) and is the \"encrypted at rest\" primitive behind social-dm-inbox (DM bodies), services-delivery-lifecycle (scope/notes), and wire-payment-collect-reconcile (wire instructions). Guardrails: AES-GCM with a fresh 12-byte IV per value; the key is a Worker secret, never in D1, never logged; losing the key means the ciphertext is unrecoverable — say so and never silently destroy it.",
       "path": "field-encryption-at-rest/SKILL.md"
+    },
+    {
+      "slug": "filament-realtime-engine",
+      "dir": "filament-realtime-engine",
+      "name": "filament-realtime-engine",
+      "description": "Google's small, fast 3D drawing engine for native apps: Android first, then iOS, Windows, macOS, Linux and the web. Draws GLB models with believable paint, metal, glass, wet ground, soft shadows and sky light on a phone, and is Apache-2.0. It only draws: physics, sound, controls and game rules come from elsewhere. Use WHENEVER someone says \"3D inside my Android app\", \"show the car in the app\", \"product viewer on the phone\", \"Filament\", \"shiny car paint\", \"wet road\", or needs native 3D without the size of Unity or Unreal. Has a short Android viewer and a wet-road material that were compiled against version 1.82.0, and tells where the current web build hides, because the npm package is from 2024. Complements web-3d-studio (3D in a web page) and open-world-3d-studio (which tool for which step). Take babylonjs-game-engine when a whole game is wanted, with physics and controls.",
+      "path": "filament-realtime-engine/SKILL.md"
     },
     {
       "slug": "founder-metric-reel",
@@ -1164,6 +1230,20 @@
       "path": "hoid-ai-answer-seeding/SKILL.md"
     },
     {
+      "slug": "humanoit-character-editor",
+      "dir": "humanoit-character-editor",
+      "name": "humanoit-character-editor",
+      "description": "A free editor in the browser for one detailed 3D person: body, face, strands of hair, sewn clothes, poses, and export as GLB, VRM or OBJ. It brings its own MCP server, so an agent can shape the character while the user watches. The code is MIT, but the body inside every export comes from Epic's MetaHuman data and stays under Epic's terms, which the owner has to read and accept personally. Use WHENEVER someone says \"make my hero\", \"design the main character\", \"hair and clothes for my 3D person\", \"MetaHuman alternative\", \"character for Unity or Godot\", \"VRM avatar\". For the one figure people look at closely. Take mpfb2-human-generator for streets full of people, for a script without a person at the screen, and when the figures must be free of Epic's terms.",
+      "path": "humanoit-character-editor/SKILL.md"
+    },
+    {
+      "slug": "hunyuanworld-scene-generator",
+      "dir": "hunyuanworld-scene-generator",
+      "name": "hunyuanworld-scene-generator",
+      "description": "Tencent's HunyuanWorld family turns photos, one picture or a sentence into a whole 3D place. Read the licence first: neither the tool nor anything it made may be used or shown in the European Union, the United Kingdom or South Korea, which rules out most games on the open web, and several helpers it loads forbid business use. This skill says which version does what, which one runs on a single NVIDIA card, how to start it, and what to take instead. Use WHENEVER someone says \"HunyuanWorld\", \"HY-World\", \"generate a 3D world from a picture\", \"text to 3D world\", \"turn my photos into a 3D place\", \"Gaussian splat of a street\", \"360 panorama to 3D\". Pairs with babylonjs-game-engine to show the result; for a town without these limits take blosm-real-city-import or infinigen-procedural-worlds.",
+      "path": "hunyuanworld-scene-generator/SKILL.md"
+    },
+    {
       "slug": "hybrid-video-code-pass",
       "dir": "hybrid-video-code-pass",
       "name": "hybrid-video-code-pass",
@@ -1178,6 +1258,13 @@
       "path": "idempotent-public-submission/SKILL.md"
     },
     {
+      "slug": "infinigen-procedural-worlds",
+      "dir": "infinigen-procedural-worlds",
+      "name": "infinigen-procedural-worlds",
+      "description": "Makes 3D things from rules and a number (the seed), with no AI model and no picture to start from: furniture, rooms, whole houses, plants, boulders, mountains, canyons, and materials such as brick, scratched metal or flaked paint. The tool is Infinigen by Princeton, BSD-3-Clause, built on Blender; needs Python 3.11 and about 2 GB of disk, no graphics card for the shapes. Use WHENEVER someone says \"generate a landscape\", \"make me fifty different chairs\", \"procedural world\", \"random rooms for my game\", \"endless variations of a prop\", \"synthetic training data\", or wants a prop set whose licence is clean because nothing was trained. An agent runs all of it from the command line. Its scenes are far too heavy for a game as they come, and it has no city generator. For a real city take blosm-real-city-import, for building by hand in an open Blender blender-mcp-agent-control, for a grey test level hearthwick-detailed-greybox.",
+      "path": "infinigen-procedural-worlds/SKILL.md"
+    },
+    {
       "slug": "instaaddict-self-healing-ui-driver",
       "dir": "instaaddict-self-healing-ui-driver",
       "name": "instaaddict-self-healing-ui-driver",
@@ -1190,6 +1277,13 @@
       "name": "installment-financing-intent",
       "description": "A thin, store-settings-driven financing-INTENT layer for a commerce CRM: on eligible storefront orders (total ≥ a configured minimum, split over up to a configured max number of months) it records a `payment_plan='installments'` with an installment count and per-installment cents on the order — delegating the ACTUAL charging to the payment rail (Shop Pay Installments / Klarna via Shopify). It records intent + schedule only; it does not move money. Use WHENEVER a build needs \"pay in installments\", \"buy now pay later / BNPL intent\", \"0% financing on orders over $X\", \"split payment into N months\", \"offer a payment plan\", or \"record an installment schedule on the order\". COMPLEMENTS commerce-spine (the storefront order path where the plan is attached during `publicCreateOrder`) and shopify-order-bridge / the payment rail (which performs the real installment charging) — do NOT implement a charging engine here; this is the schedule-recording delta only. Guardrails: this NEVER charges a card (the rail does), the fund gate still holds for physical goods (materials bought only once collected funds cover COGS — a digital kit's carries no COGS so a first installment funds it safely), and eligibility is gated on a store-settings minimum + max-months clamp.",
       "path": "installment-financing-intent/SKILL.md"
+    },
+    {
+      "slug": "kimodo-text-to-motion",
+      "dir": "kimodo-text-to-motion",
+      "name": "kimodo-text-to-motion",
+      "description": "Turns a sentence such as \"A person dances happily\" into the movement of a human skeleton, up to 10 seconds per sentence, from NVIDIA's research group. Code Apache-2.0, main models free for commercial use, and what comes out is yours. It gives a movement, not a figure: the last step puts it onto a character. Needs a graphics card, plus a free account and Meta's permission for the language model that reads the sentence. Use WHENEVER someone says \"type dance and my character dances\", \"text to animation\", \"AI motion capture\", \"make him limp like a zombie\", \"free alternative to motion capture\". Pairs with mesh2motion-rig-and-animate (its script puts the result onto a character, and it has 342 ready movements, so look there first) and mpfb2-human-generator. Not for animals, faces or fingers.",
+      "path": "kimodo-text-to-motion/SKILL.md"
     },
     {
       "slug": "last-usable-owner-guard",
@@ -1311,6 +1405,13 @@
       "path": "map-explorer/SKILL.md"
     },
     {
+      "slug": "material-maker-textures",
+      "dir": "material-maker-textures",
+      "name": "material-maker-textures",
+      "description": "Material Maker is a free program (MIT, made with the Godot engine) that builds surfaces out of connected blocks: rust, metal, stone, brick, wood. It writes finished picture sets for web engines, Blender, Godot, Unity and Unreal, up to 8192 pixels, one by one or as a batch from the command line. Its files are plain text, so an agent can read, change and check a material without opening the program; a tested script for that is included. Making the pictures needs a graphics card. Use WHENEVER someone says \"rust texture\", \"make metal look real\", \"stone wall material\", \"seamless texture\", \"procedural material\", \"PBR textures\", \"free alternative to Substance Designer\", or wants thirty variations of one surface. For painting one particular object take armorpaint-model-painting, for ready photographed surfaces aaa-render-sources.",
+      "path": "material-maker-textures/SKILL.md"
+    },
+    {
       "slug": "media-generation-dispatch",
       "dir": "media-generation-dispatch",
       "name": "media-generation-dispatch",
@@ -1332,6 +1433,13 @@
       "path": "member-spend-unlock/SKILL.md"
     },
     {
+      "slug": "mesh2motion-rig-and-animate",
+      "dir": "mesh2motion-rig-and-animate",
+      "name": "mesh2motion-rig-and-animate",
+      "description": "Gives a 3D figure a skeleton and ready-made movements: 250 for people and 92 for eight animal skeletons (fox, horse, bird, dragon, kaiju, spider, snake, fish; a dog uses the fox's). Free browser app, code MIT, movements CC0. A person fits the skeleton in the browser. An agent needs no browser: every movement is a small GLB file, and the script here puts walks, dances and Kimodo's movements onto a rigged character of another size or build, feet on the floor. Use WHENEVER someone says \"make it walk\", \"rig my character\", \"free Mixamo alternative\", \"animate my dog\", \"my GLB has no animation\", \"walk cycle\", \"move this animation to another character\". Pairs with mpfb2-human-generator (people) and kimodo-text-to-motion (a movement from a sentence). Not for faces, clothes or machines.",
+      "path": "mesh2motion-rig-and-animate/SKILL.md"
+    },
+    {
       "slug": "meta-lead-ads-connector",
       "dir": "meta-lead-ads-connector",
       "name": "meta-lead-ads-connector",
@@ -1351,6 +1459,20 @@
       "name": "money-feed-health-monitor",
       "description": "A read-only \"money feed\" over a commerce CRM's order ledger, built for a companion phone/oversight app: one endpoint returns money in / money out / net, a 14-day daily series for graphs, recent orders, a \"start working\" queue (paid digital/kit sales not yet delivered), fulfillment-health counts with stuck-order detection (paid > 30 min but never fulfilled), surfaced capital-leaks, and ONE rolled-up condition color (white/yellow/orange/red). It reads the real per-order P&L tables — no separate metrics store to drift. Use WHENEVER a build needs \"money dashboard\", \"cash/P&L health at a glance\", \"companion app feed\", \"how's the store doing right now\", \"what needs my attention\", \"is fulfillment stuck\", \"daily revenue/net chart\", or \"a single status light for the business\". COMPLEMENTS order-pnl-fund-gate- fulfillment (it AGGREGATES the `net_profit_cents`/`cogs_cents`/etc. that skill books — it does not compute finance itself), capital-leak-breaker (it TRIGGERS the leak scan on each poll and renders active breakers as the RED condition), and governance-diode (this PII-free aggregate feed is the natural read-model an oversight/companion role pulls). Do NOT re-implement the P&L, fulfillment, or breaker logic here — this is the aggregate read-model + condition-code delta only. Guardrail: read-only surface, margins/aggregates only (no write path), and the feed poll is what keeps the dead-man's switch scanning.",
       "path": "money-feed-health-monitor/SKILL.md"
+    },
+    {
+      "slug": "moonray-film-renderer",
+      "dir": "moonray-film-renderer",
+      "name": "moonray-film-renderer",
+      "description": "MoonRay turns a finished 3D scene into film-quality still pictures by following light rays: it is the renderer that DreamWorks uses for its animated films, open source under Apache-2.0. It is for trailers, key art and reference pictures. It is NOT part of a running game: it works on one picture until that picture is clean. No ready program was found in the project; it is built from source on Rocky Linux 9 or a Mac with Apple silicon. Use WHENEVER someone says \"movie lighting\", \"DreamWorks renderer\", \"MoonRay\", \"film-quality trailer shot of my world\", \"render my USD scene\", or asks whether a film renderer can make a game look better. Says honestly when Blender's own Cycles is the better choice (nearly always for a small team). Complements blender-blockout-keyframe-video and happwan-previz-to-final; for light inside the game use three-geospatial-sky, filament-realtime-engine or babylonjs-game-engine.",
+      "path": "moonray-film-renderer/SKILL.md"
+    },
+    {
+      "slug": "mpfb2-human-generator",
+      "dir": "mpfb2-human-generator",
+      "name": "mpfb2-human-generator",
+      "description": "Makes rigged 3D people inside Blender from numbers: gender, age, build, height, one by one or a whole random crowd by script, each with a game skeleton and ready for GLB export. The tool is MPFB2 (MakeHuman's Blender add-on), code GPL-3.0, its own assets CC0, and nothing claimed on the people it makes, so they may be sold in a game. Use WHENEVER someone says \"fill the streets with people\", \"make me some NPCs\", \"free 3D humans\", \"MakeHuman in Blender\", \"a crowd of different bodies\", \"a rigged person for my game\", or an open world needs background characters without a paid service or a graphics card. Has a tested script and the traps: no eyes and no clothes without the asset pack, children in the default age range, 26,000 triangles per body. For one good-looking hero with hair and outfit in the browser take humanoit-character-editor; for movement add mesh2motion-rig-and-animate or kimodo-text-to-motion.",
+      "path": "mpfb2-human-generator/SKILL.md"
     },
     {
       "slug": "multi-source-identity-resolver",
@@ -1423,6 +1545,13 @@
       "path": "open-harness/SKILL.md"
     },
     {
+      "slug": "open-world-3d-studio",
+      "dir": "open-world-3d-studio",
+      "name": "open-world-3d-studio",
+      "description": "The map for building a 3D open world with free tools: which of 18 public projects does which step, in what order, on what computer, and which of them you may use for something you sell. Covers towns, nature, props, cars, rust and paint, people, movement, sky, film pictures and the engine, and has tested code that turns finished files into a town you can walk through. Use WHENEVER someone says \"build me an open world\", \"3D game studio\", \"make a city like in GTA\", \"which tool for 3D cars, people or sunsets\", names the post with 20 GitHub repos for games, mixes several of these tools, asks what may be sold, or starts a 3D game without naming a tool. Read this first, then the one skill it points to. For one 3D scene on a web page, web-3d-studio is enough.",
+      "path": "open-world-3d-studio/SKILL.md"
+    },
+    {
       "slug": "opportunity-markets-bid-desk",
       "dir": "opportunity-markets-bid-desk",
       "name": "opportunity-markets-bid-desk",
@@ -1477,6 +1606,13 @@
       "name": "parametric-3d-model-builder",
       "description": "Synthesize a detailed, recolorable 3D product mesh AT RUNTIME from a compact JSON \"shape\" schema — zero downloaded assets, instant, fully self-authored — by extruding a profile silhouette across a width in one coordinate space and bolting on feature-flagged add-ons. Use WHENEVER a build needs 3D models but has no asset budget, no licensed meshes, or many variants to show: \"we can't afford/find 3D models\", \"generate the models in code\", \"show a whole lineup in 3D without downloads\", \"procedural / parametric model\", \"let data drive the geometry\", or a catalog where each item differs by a few numbers (dimensions, features). Reference domain is vehicles, but the technique fits any profile-extrudable product (furniture, tools, bottles, boats, buildings). COMPLEMENTS webgl-product-turntable-studio (this supplies its `render:'procedural'` path) and gltf-draco-model-normalizer (the upgrade path: swap a synthesized item for a real .glb later with no UI change).",
       "path": "parametric-3d-model-builder/SKILL.md"
+    },
+    {
+      "slug": "partcrafter-separate-parts",
+      "dir": "partcrafter-separate-parts",
+      "name": "partcrafter-separate-parts",
+      "description": "PartCrafter turns one picture into a 3D object that already comes apart: wheels, doors, lids and legs as separate meshes, 1 to 16 of them, on an NVIDIA card with 8 GB. Code and model are MIT; its background remover is not free for business and one decoder not for every country, and this skill takes both out. Comes with a tested script that turns the loose parts into one GLB in which every part has a name and turns around its own middle. Use WHENEVER someone says \"separate parts\", \"car with wheels that turn\", \"door that opens\", \"split the model into pieces\", \"exploded view\", \"image to 3D with parts\", or when a generated model came out as one lump and something on it has to move. Pairs with trellis2-image-to-3d (one solid, coloured object) and triposg-image-to-mesh (one solid shape, free for business).",
+      "path": "partcrafter-separate-parts/SKILL.md"
     },
     {
       "slug": "partner-referral-program",
@@ -1941,6 +2077,13 @@
       "path": "text-campaign-platform/SKILL.md"
     },
     {
+      "slug": "three-geospatial-sky",
+      "dir": "three-geospatial-sky",
+      "name": "three-geospatial-sky",
+      "description": "A true sky for Three.js worlds in the browser: air that turns blue, orange and dark by itself from a place, a date and a time, volumetric clouds, haze over distance, sun, moon and stars. The packages are @takram/three-atmosphere and @takram/three-clouds by Takram / Shota Matsuda, MIT. Need a WebGL 2 graphics card and Three.js below 0.188; clouds are heavy on phones. Use WHENEVER someone says \"real sunset in my game\", \"volumetric clouds\", \"day and night cycle\", \"the sky looks fake\", \"atmosphere for a big outdoor scene\", or shows a 3D city or landscape on the web that looks flat. Has a short example that passed a type check and a bundler. Complements web-3d-studio (the Three.js basics) and geospatial-scene-projector (a real town as the ground). Take a plain sky picture instead when the sun never moves, and babylonjs-game-engine when the game is not built on Three.js.",
+      "path": "three-geospatial-sky/SKILL.md"
+    },
+    {
       "slug": "tinyasr-on-device-asr",
       "dir": "tinyasr-on-device-asr",
       "name": "tinyasr-on-device-asr",
@@ -1953,6 +2096,20 @@
       "name": "totp-mfa",
       "description": "Self-contained authenticator-app 2FA (RFC 6238 TOTP) for a Cloudflare Worker + D1 app, on Web Crypto ONLY with zero npm deps: a single dependency-free library (base32 encode/decode, HOTP, TOTP, otpauth:// URL, and a constant-time verify with a ±1 step window) plus the enroll → confirm → login-gate → disable flow — where a wrong OR absent code at login counts as a failed attempt toward account lockout so MFA can't be brute-forced, and disabling MFA also requires a current code. EXTENDS cf-identity (adds a second factor to its login) and pairs with cf-abuse-guard (a bad code feeds the same lockout ledger). Use WHENEVER a build needs \"two-factor\", \"2FA\", \"MFA\", \"authenticator app\", \"TOTP\", \"Google Authenticator / Authy support\", \"one-time code\", \"step-up auth\", \"protect the admin account\", or \"require a code at login\". The library file (`totp.mjs`) lifts UNCHANGED into any Worker or Node ≥20 project. Guardrails: enrollment is a two-step commit (secret stored but INACTIVE until one correct code confirms it) so a mis-scanned QR can't lock the user out; a wrong/absent code at login is a lockout-counted failure, never a free retry oracle; the compare is constant-time; store the base32 secret server-side and never return it after enrollment.",
       "path": "totp-mfa/SKILL.md"
+    },
+    {
+      "slug": "trellis2-image-to-3d",
+      "dir": "trellis2-image-to-3d",
+      "name": "trellis2-image-to-3d",
+      "description": "Microsoft's TRELLIS.2 turns one picture into one finished 3D object with colour, metal, roughness and see-through parts, in seconds, on an NVIDIA card with 24 GB. Model and code are MIT, but four helpers it loads by default are not free for business: two that write the GLB, the background remover and the preview. This skill says which, how to do without two of them, and what to do about the two in the GLB step before a game earns money. Use WHENEVER someone says \"picture to 3D model\", \"generate a car, lamp or bench for my game\", \"image to GLB\", \"3D asset from concept art\", \"texture this model from a picture\", or is about to sell something made with TRELLIS. Pairs with triposg-image-to-mesh (free for business, shape only) and partcrafter-separate-parts (separate wheels and doors).",
+      "path": "trellis2-image-to-3d/SKILL.md"
+    },
+    {
+      "slug": "triposg-image-to-mesh",
+      "dir": "triposg-image-to-mesh",
+      "name": "triposg-image-to-mesh",
+      "description": "TripoSG turns one picture, or a rough drawing plus a few words, into one clean 3D shape on an NVIDIA card with 8 GB. Code and models are MIT, and after one small change nothing in the chain forbids business use, which makes it the safe choice for a game that is sold. The shape is bare: no colour, no UV map. Comes with a tested Blender script that gives it its real height, stands it on the ground and unwraps it for painting. Use WHENEVER someone says \"image to 3D for commercial use\", \"picture to mesh\", \"sketch to 3D\", \"3D model from a drawing\", \"shape without texture\", \"STL from a photo\", or when the licence of another generator is in the way. Pairs with armorpaint-model-painting and material-maker-textures for the surface, trellis2-image-to-3d when colour must come along.",
+      "path": "triposg-image-to-mesh/SKILL.md"
     },
     {
       "slug": "truthful-money-ledger",
