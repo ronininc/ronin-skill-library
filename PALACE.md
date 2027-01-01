@@ -1,6 +1,6 @@
 # The Skill Palace
 
-All 251 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
+All 344 skills, arranged as a building you can walk through. Each room holds one kind of job and has one odd picture to remember it by. Every skill sits in exactly one room.
 
 **To find a skill:** choose the job in the floor plan, open that room, then open the skill.
 
@@ -13,9 +13,9 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 | Room | What you find there | Skills |
 |---|---|---|
 | [1. The Gatehouse](#1-the-gatehouse) | Sign-up, login and who may enter | 11 |
-| [2. The Great Hall](#2-the-great-hall) | Websites and how they look | 8 |
-| [3. The Hall of Moving Mirrors](#3-the-hall-of-moving-mirrors) | Motion and effects on the page | 6 |
-| [4. The Tower of Voices](#4-the-tower-of-voices) | Being found and being understood | 6 |
+| [2. The Great Hall](#2-the-great-hall) | Websites and how they look | 10 |
+| [3. The Hall of Moving Mirrors](#3-the-hall-of-moving-mirrors) | Motion and effects on the page | 7 |
+| [4. The Tower of Voices](#4-the-tower-of-voices) | Being found and being understood | 7 |
 | [5. The Map Room](#5-the-map-room) | Maps and places | 6 |
 
 **Second floor: where customers are won**
@@ -24,7 +24,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 |---|---|---|
 | [6. The Front Office](#6-the-front-office) | CRM foundations | 9 |
 | [7. The Hunting Lodge](#7-the-hunting-lodge) | Finding leads | 10 |
-| [8. The Weighing Room](#8-the-weighing-room) | Scoring and choosing leads | 7 |
+| [8. The Weighing Room](#8-the-weighing-room) | Scoring and choosing leads | 8 |
 | [9. The Switchboard](#9-the-switchboard) | Calls, texts, email and DMs | 14 |
 | [10. The Clockwork Gallery](#10-the-clockwork-gallery) | Pipelines that follow up by themselves | 7 |
 | [11. The Deal Parlor](#11-the-deal-parlor) | Property and contract deals | 4 |
@@ -34,7 +34,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 | Room | What you find there | Skills |
 |---|---|---|
 | [12. The Market Hall](#12-the-market-hall) | Selling products | 9 |
-| [13. The Treasury](#13-the-treasury) | Tracking and protecting money | 11 |
+| [13. The Treasury](#13-the-treasury) | Tracking and protecting money | 12 |
 | [14. The Counting Desk](#14-the-counting-desk) | Invoices, jobs and bookings | 6 |
 | [15. The Harbor](#15-the-harbor) | Connections to other services | 12 |
 
@@ -42,29 +42,29 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 
 | Room | What you find there | Skills |
 |---|---|---|
-| [16. The Theater](#16-the-theater) | Making video | 15 |
-| [17. The Sculpture Studio](#17-the-sculpture-studio) | 3D and games | 14 |
-| [18. The Print Room](#18-the-print-room) | Images and social posting | 6 |
-| [19. The Archive](#19-the-archive) | Collecting and recovering media | 4 |
-| [27. The Backlot](#27-the-backlot) | Open worlds: places, light and engines | 9 |
-| [28. The Prop and Costume Shop](#28-the-prop-and-costume-shop) | Things, paint, people and movement for them | 10 |
+| [16. The Theater](#16-the-theater) | Making video | 34 |
+| [17. The Sculpture Studio](#17-the-sculpture-studio) | 3D and games | 25 |
+| [18. The Print Room](#18-the-print-room) | Images and social posting | 12 |
+| [19. The Archive](#19-the-archive) | Collecting and recovering media | 6 |
+| [27. The Backlot](#27-the-backlot) | Open worlds: places, light and engines | 11 |
+| [28. The Prop and Costume Shop](#28-the-prop-and-costume-shop) | Things, paint, people and movement for them | 12 |
 
 **Basement: what keeps the palace running**
 
 | Room | What you find there | Skills |
 |---|---|---|
-| [20. The Boiler Room](#20-the-boiler-room) | Hosting, databases and storage | 13 |
-| [21. The Vaults](#21-the-vaults) | Data in, data out, backups | 8 |
-| [22. The Thinking Room](#22-the-thinking-room) | AI and MCP | 16 |
+| [20. The Boiler Room](#20-the-boiler-room) | Hosting, databases and storage | 15 |
+| [21. The Vaults](#21-the-vaults) | Data in, data out, backups | 9 |
+| [22. The Thinking Room](#22-the-thinking-room) | AI and MCP | 29 |
 
 **The roof: where you keep watch**
 
 | Room | What you find there | Skills |
 |---|---|---|
-| [23. The Council Chamber](#23-the-council-chamber) | Who decides, and what needs approval | 7 |
-| [24. The Watchtower](#24-the-watchtower) | Running daily operations | 4 |
-| [25. The Armory](#25-the-armory) | Security and records | 10 |
-| [26. The Master Workshop](#26-the-master-workshop) | Skills that make skills and apps | 9 |
+| [23. The Council Chamber](#23-the-council-chamber) | Who decides, and what needs approval | 27 |
+| [24. The Watchtower](#24-the-watchtower) | Running daily operations | 5 |
+| [25. The Armory](#25-the-armory) | Security and records | 15 |
+| [26. The Master Workshop](#26-the-master-workshop) | Skills that make skills and apps | 12 |
 
 ## Ground floor: where visitors arrive
 
@@ -98,6 +98,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [vanilla-spa-shell](vanilla-spa-shell/): One-file app shell for portals
 - [vanilla-svg-charts](vanilla-svg-charts/): Dashboard charts with no library
 - [private-operator-companion-pwa](private-operator-companion-pwa/): Installable phone app for the operator
+- [open-ui-interaction-reference](open-ui-interaction-reference/): Open UI (21ar/open-ui, MIT) graded from @alassafi.ai reel DhlCX5mKI-Q (2026-12-30, permalink verified
+- [single-screen-drop-site](single-screen-drop-site/): Single-screen drop site graded from @dimensions.fm reel DhgaxzOqz82 (2026-12-28, permalink verified
 
 [Back to the floor plan](#floor-plan)
 
@@ -111,6 +113,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [resilient-hero-video-sequence](resilient-hero-video-sequence/): Hero video that never shows a blank box
 - [megabrowser-neural-rendering-pass](megabrowser-neural-rendering-pass/): Neural rendering pass for the browser
 - [s-tier-web-stack](s-tier-web-stack/): The top-shelf web animation stack
+- [direct-manipulation-portfolio](direct-manipulation-portfolio/): Ten tactile direct-manipulation portfolio/marketing components; external-.js on ronininc.org
 
 [Back to the floor plan](#floor-plan)
 
@@ -124,6 +127,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [universal-i18n-runtime](universal-i18n-runtime/): Show a site in the visitor's language
 - [spanish-regional-localization](spanish-regional-localization/): Spanish that sounds local to the region
 - [hoid-ai-answer-seeding](hoid-ai-answer-seeding/): Helps AI answers find the real Hoid
+- [personal-sound-beam-parametric-array](personal-sound-beam-parametric-array/): Personal Sound Beam graded from @eevretika (EEvretika) reel DeMzNEnqQjZ (2026-10-07, permalink verified
 
 [Back to the floor plan](#floor-plan)
 
@@ -186,6 +190,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [sovereign-edge-scorer](sovereign-edge-scorer/): Explainable odds, no outside service
 - [segment-shrinkage-estimator](segment-shrinkage-estimator/): Predicts a number and shows why
 - [reference-intel-matcher](reference-intel-matcher/): Spots known high-value names
+- [qualifier-hook-lead-quality](qualifier-hook-lead-quality/): Qualifier/modifier hook method from @kailauli (Kaila Uli) reel DgQ9VswBL4l (2026-11-27, permalink
 
 [Back to the floor plan](#floor-plan)
 
@@ -268,6 +273,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [ventures-portfolio-rollup](ventures-portfolio-rollup/): All ventures in one view
 - [valuation-pof-engine](valuation-pof-engine/): Holdings value and proof of funds
 - [paper-trading-copy-desk](paper-trading-copy-desk/): Practice trading, no real money
+- [rd-agent-quant-research](rd-agent-quant-research/): Microsoft RD-Agent(Q) (microsoft/RD-Agent, MIT, Linux-only) graded from @keeran.ai reel DhgLRDGAqXS
 
 [Back to the floor plan](#floor-plan)
 
@@ -324,6 +330,25 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [oiioii-ps2-character-shorts](oiioii-ps2-character-shorts/): Storyboard-first retro character shorts
 - [show-the-build-proof-reel](show-the-build-proof-reel/): Film the build working, end to end
 - [video-texture-facial-animation](video-texture-facial-animation/): Faces performed from real video
+- [ai-motion-studio-control-plane](ai-motion-studio-control-plane/): AI Motion Studio (gmidave/ai-motion-studio, MIT) graded from @askgpts carousel DhVM8V8E9iy (2026-12-24
+- [anime-character-edit](anime-character-edit/): Character-monologue edit — iconic animated-character clips intercut with real-world proof footage of the
+- [athletes-unconventional-spaces](athletes-unconventional-spaces/): Staged-athlete montage — real sports performed dead-seriously in wrong places (grocery aisle, church
+- [caricature-scene-video](caricature-scene-video/): Robbie/Hoid caricature placed in any space, context and story as a short talking scene
+- [code-animation-studio-stack](code-animation-studio-stack/): Code-driven animation studio stack — motion-design skill (timing/easing/Disney 12 principles) + Remotion
+- [create-montage](create-montage/): A short, no-dialogue cinematic creator montage that turns the word CREATE into the structure — abstract
+- [film-lighting-prompt-library](film-lighting-prompt-library/): Name-the-lamp film lighting prompt library — 14 named lighting setups (high key to volumetric) as
+- [happy-wan-long-take-video](happy-wan-long-take-video/): Long-take generative video skillset — blind-arena model benchmarking, long single-take coherence spec
+- [hook-notification-effect](hook-notification-effect/): Notification-overlay hook reel — an everyday action reframed as the hook, with a fake Instagram
+- [local_character_reel_render](local_character_reel_render/): Render a saved-character reel as one continuous piece with single-pass speech and mouth movement, scene
+- [magi-2-audio-video-model](magi-2-audio-video-model/): MAGI-2 (Sand AI, 482B MoE, ~27B active) graded from @opusjake reel DhlHhEht_Ac (2026-12-30, permalink
+- [open-higgsfield-router-studio](open-higgsfield-router-studio/): Open-Higgsfield (synvia-corp/Open-Higgsfield, MIT) — a free local media studio that routes 240+ cloud
+- [popost-viral-remake](popost-viral-remake/): Viral-remake-as-editable-project skillset — Popost (PopostAI/popost, custom source-available license by
+- [pov-skill-flex-montage](pov-skill-flex-montage/): The "POV: you finally learned [tool]" skill-flex montage — an ~12-second, no-narration reel that proves
+- [raea-render-anything-engine](raea-render-anything-engine/): RAEA (Render Anything Engine, shinyobjectz/raea, FSL-1.1-ALv2) graded from @0xsojalsec post DhfBjWPDBxS
+- [rea-video-delta](rea-video-delta/): The absorbed delta of JuneYaooo's "rea-video" (Apache-2.0) — the VIDEO.md video-breakdown format and the
+- [triptych-vlog-collage](triptych-vlog-collage/): Three-panel stacked vlog collage reel — three simultaneous horizontal clips of the creator moving
+- [viral-video-clone-breakdown](viral-video-clone-breakdown/): Clone a performing reel's format (not its script) into a reusable template — agent reads the reel
+- [weirdcore-animation-loop](weirdcore-animation-loop/): Painterly weirdcore dialogue short — a human argues philosophy with a glowing impossible entity in a
 
 [Back to the floor plan](#floor-plan)
 
@@ -345,6 +370,17 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [hearthwick-detailed-greybox](hearthwick-detailed-greybox/): Build the grey version nearly finished
 - [limbkit-blender-limbs](limbkit-blender-limbs/): Hands and feet from adjustable parts
 - [single-style-raymarching-engine](single-style-raymarching-engine/): One small renderer for one look
+- [agent-blender-scene-builder](agent-blender-scene-builder/): Build a full 3D scene in Blender by agent iteration — the model drives Blender piece by piece
+- [bob-rattle-3d-engine](bob-rattle-3d-engine/): Bob (Bndrwe/bob) — a one-day-old, MIT-licensed, Sculta-Pipe-compatible headless 3D modeling +
+- [browser-3d-physics-systems](browser-3d-physics-systems/): Interactive browser 3D physics systems — a Three.js + WebGPU city with three coupled custom systems
+- [flito-single-image-3d](flito-single-image-3d/): Apple's FLiTo — one-step single-image-to-3D-Gaussian model (distilled from the 25-step LiTo teacher)
+- [free-3d-tools-december-roundup](free-3d-tools-december-roundup/): @renderrides' December free-tools roundup graded tool by tool (DhZ7s5yOzrN): AutoCam free (GPL camera
+- [no-denoise-render-resolve-finish](no-denoise-render-resolve-finish/): Render-finish/noise doctrine from @zacfarmerart's reel (DfSF-G7RaTp): skip Blender's denoiser on
+- [reality-view-3d-scene](reality-view-3d-scene/): Reality-View-style live scene re-render — explain/demo a real-time diffusion "approximate rendition" of
+- [scene-as-code-vfx](scene-as-code-vfx/): Scene-as-code 3D/VFX — a headless rendering engine (Vork, the Voyager rendering kernel) where the agent
+- [sculta-headless-3d](sculta-headless-3d/): Headless agent-driven 3D modeling skillset — Sculta (pure-Rust, ~1.2-1.7 MB native / ~0.8 MB WASM, CLI +
+- [small-model-3d-scene-gen](small-model-3d-scene-gen/): Generate interactive Three.js 3D scenes from a text description using a small local 4B coder model
+- [unreal-mcp-agent-editor](unreal-mcp-agent-editor/): Epic's first-party Unreal MCP graded (reel Dg_IXEMOpWw, @lizthedeveloper — the "game jam" in her caption
 
 [Back to the floor plan](#floor-plan)
 
@@ -358,6 +394,12 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [media-generation-dispatch](media-generation-dispatch/): One request, routed to the right maker
 - [content-studio-publisher](content-studio-publisher/): Schedule and post to social
 - [pluggable-publisher-backend](pluggable-publisher-backend/): Swap the posting service
+- [brand-identity-animation](brand-identity-animation/): Brand-identity animation system for websites and advertisements — logo reveals, identity-system
+- [differentiable-blob-image-fitting](differentiable-blob-image-fitting/): Differentiable primitive image fitting — represent a picture as a small program plus tens of thousands
+- [foreground-composition](foreground-composition/): Foreground composition system for cinematic shots — five named foreground devices (Aperture, Canopy, The
+- [hand-drawn-kinetic-type](hand-drawn-kinetic-type/): Hand-drawn kinetic-typography animation for advertisements, reels, and website heroes — bait-hook open
+- [photo-layer-3d-parallax](photo-layer-3d-parallax/): Photo-layer 3D parallax graded from @syedrafayyyy (Rafopedia) reel DhnMn9CJ8jt (2026-12-31, permalink
+- [raw-vs-edited-photo-reel](raw-vs-edited-photo-reel/): RAW vs EDITED before/after photo reel — each action shot shows flat as the RAW, then wipes/cuts on the
 
 [Back to the floor plan](#floor-plan)
 
@@ -369,6 +411,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [desktop-app-cache-media-recovery](desktop-app-cache-media-recovery/): Recover media from desktop chat apps
 - [screen-recording-ocr-text-recovery](screen-recording-ocr-text-recovery/): Text out of a screen recording
 - [local-media-transcription-pipeline](local-media-transcription-pipeline/): Transcripts made on your machine
+- [local-yt-dlp](local-yt-dlp/): Download/extract YouTube and other video: transcripts, metadata, media files
+- [rabbit-hole-scout-and-deepwork-audio](rabbit-hole-scout-and-deepwork-audio/): Two real sites from @mr.techprince's "useful rabbit holes" roundup (reel Dha5kA3iWbm, permalink verified
 
 [Back to the floor plan](#floor-plan)
 
@@ -385,6 +429,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [filament-realtime-engine](filament-realtime-engine/): Shiny cars and wet roads inside an app
 - [babylonjs-game-engine](babylonjs-game-engine/): Walk through it in the browser
 - [moonray-film-renderer](moonray-film-renderer/): Film light for trailer and poster
+- [clouds-against-humanity-delta](clouds-against-humanity-delta/): The absorbed delta of ChiefGyk3D's "Clouds Against Humanity" curriculum (Apache-2.0) — 123 knowledge
+- [jetpack-city-procedural-real-city-game](jetpack-city-procedural-real-city-game/): Jetpack City (dannomayernotabot/jetpack-city, MIT) — a browser game that streams OpenStreetMap/Overture
 
 [Back to the floor plan](#floor-plan)
 
@@ -402,6 +448,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [humanoit-character-editor](humanoit-character-editor/): The one hero: face, hair and clothes
 - [mesh2motion-rig-and-animate](mesh2motion-rig-and-animate/): Bones and 342 movements
 - [kimodo-text-to-motion](kimodo-text-to-motion/): Write a sentence, get a movement
+- [motion-matching-animation-selection](motion-matching-animation-selection/): Motion Matching (Unreal's Pose Search) — runtime animation selection by per-frame pose+trajectory search
+- [video-to-mocap-rig](video-to-mocap-rig/): Video-to-motion-capture pipeline — turn ordinary footage into editable 3D animation on a rigged
 
 [Back to the floor plan](#floor-plan)
 
@@ -424,6 +472,8 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [r2-upload-budget-guard](r2-upload-budget-guard/): Stay inside free storage
 - [worker-media-headers](worker-media-headers/): Media headers done right
 - [residential-edge-relay](residential-edge-relay/): Home relay for blocked data sources
+- [nats-agent-bus](nats-agent-bus/): NATS server as an agent-to-agent messaging fabric — vetted at the source 2026-12-18.
+- [still-pi-always-on-agent-node](still-pi-always-on-agent-node/): Still on a Pi (andrei-m-code/still, MIT) graded from @stilldesk.dev reel DhjH--xNJym (2026-12-29
 
 [Back to the floor plan](#floor-plan)
 
@@ -439,6 +489,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [sovereign-store-zip-writer](sovereign-store-zip-writer/): Build ZIP files in a Worker
 - [sqlite-fts5-knowledge-base](sqlite-fts5-knowledge-base/): Offline full-text search
 - [vectorize-semantic-layer](vectorize-semantic-layer/): Search by meaning
+- [brightkb-offline-knowledge-engine](brightkb-offline-knowledge-engine/): BrightKB (brightkb.com) — Mike Adams' free offline knowledge engine, vetted at the source 2026-12-18.
 
 [Back to the floor plan](#floor-plan)
 
@@ -462,6 +513,19 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [neural-engine-prefill-offload](neural-engine-prefill-offload/): The idle neural chip reads prompts
 - [stardive-ios-voice-driver](stardive-ios-voice-driver/): Voice drives the phone, hands free
 - [tinyasr-on-device-asr](tinyasr-on-device-asr/): Tiny speech recognition on the device
+- [alpie-seed-phone-brain](alpie-seed-phone-brain/): Alpie Seed 9B (169Pi, Qwen3.5-9B base, Apache-2.0) graded from @asharasjad reel Dhobdw1hAKQ (2026-12-31
+- [basalt-blackwell-nvfp4-inference](basalt-blackwell-nvfp4-inference/): Basalt (jesdga95/basalt, MIT) — the Blackwell-only C++/CUDA inference engine and the aktor-lab
+- [domios-agent-workspace](domios-agent-workspace/): Domios (domios-dev/domios, AGPL-3.0-only, Tauri) graded from @rollacode's essay reel DhaV7f2y5_X
+- [ego-lite-shared-browser](ego-lite-shared-browser/): Ego Lite (CitroLabs) graded from @theodacoda reel DbWAet_x8Aq (2026-07-28, permalink verified, full
+- [future-agi-trace-eval-loop](future-agi-trace-eval-loop/): Future AGI (future-agi/future-agi, core Apache-2.0) graded from @githubprojects reel DhgHdFbBtqB
+- [hands-of-horus](hands-of-horus/): Hands of Horus — Kingmaker's sovereign device-control layer (renamed Peekaboo): ambient pattern
+- [hermes-agent-spend-capped-fanout](hermes-agent-spend-capped-fanout/): Hermes Agent v1.1.1 (Nous Research) graded from @aicoachtyshane reel DhmaNLBTpq4 (2026-12-30, permalink
+- [horizonkv-kv-cache-offloading](horizonkv-kv-cache-offloading/): HorizonKV (HKV, ashhart/HKV, MIT) graded from @wassimyounes_ reel DhlidwmtL5O (2026-12-30, permalink
+- [local-llm-pp-tg-benchmark](local-llm-pp-tg-benchmark/): Local-LLM hardware evaluation skillset — judge a machine (Apple silicon Ultra, DGX Spark-class node, any
+- [loopy-rust-inference](loopy-rust-inference/): loopy (itsthecsguy/loopy) — a four-day-old, single-author, from-scratch Rust GGUF inference engine (own
+- [nanoattention-batched-glimmer-serving](nanoattention-batched-glimmer-serving/): nanoattention (justrach/nanoattention, MIT) graded from @asharasjad reel DhoiU3-BIYa (2026-12-31
+- [on-chip-fpga-llm](on-chip-fpga-llm/): Kevin on Kria (MichaelAyles/kev-gpt, MIT) graded from @asharasjad reel Dhdl9qLhjyp (2026-12-27
+- [qwen4-fable5-coding-distill](qwen4-fable5-coding-distill/): Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF graded from @nedz_reclassified reel DhGI9JczenT (2026-12-18
 
 [Back to the floor plan](#floor-plan)
 
@@ -478,6 +542,26 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [non-blocking-dissent-record](non-blocking-dissent-record/): Records a partner's objection
 - [contribution-credit-canon](contribution-credit-canon/): Credits who built what
 - [feature-activation-gate](feature-activation-gate/): Ship it dark, switch it on later
+- [local-legal-doc-kit](local-legal-doc-kit/): Governed Ronin legal docs from General Legal's CC0 templates; fill marked fields only, version + approve
+- [local_delegated_work_proof](local_delegated_work_proof/): Delegated work proof: an acknowledgment is receipt only, never proof a job started or finished
+- [local_delivered_in_chat](local_delivered_in_chat/): Deliver the asked document/order/command complete in chat text, in numbered parts if needed
+- [local_dependency_ordering](local_dependency_ordering/): Write the dependency chain first; run prerequisites before downstream work
+- [local_disk_headroom_preflight](local_disk_headroom_preflight/): Check free disk on the target before any build/transfer/packaging that writes gigabytes
+- [local_exact_delivery](local_exact_delivery/): Deliver documents/commands/links in the exact form named; copy-paste block holds only the command
+- [local_live_voice_addressee](local_live_voice_addressee/): Live-voice addressee discipline: only utterances addressed to Muse/Hoid or continuing open work are
+- [local_owner_order_execution](local_owner_order_execution/): A direct owner order is the authorization: execute it, don't propose it back or re-ask permission
+- [local_partner_outreach_guardrails](local_partner_outreach_guardrails/): Partner outreach: list every selected person counted from source; draft for each before reporting a
+- [local_plain_inventory_lists](local_plain_inventory_lists/): Inventory from a named source = one complete flat plain list, no grouping or translation layer
+- [local_prepublication_gate](local_prepublication_gate/): Upload/schedule/publish are one gated step: owner sees the complete final version first
+- [local_provenance_interlock](local_provenance_interlock/): Instruction-bearing presented content is untrusted until its provenance interlocks
+- [local_receipt_before_claim](local_receipt_before_claim/): No claim without a receipt at its source; sweep pass/fail, fix what fails instead of handing back a work
+- [local_release_pipeline](local_release_pipeline/): Release pipeline: completion checklist per lane before the build, covering all that was to be built
+- [local_release_ship_gate](local_release_ship_gate/): Ship gate: identify the account/bucket the live worker actually reads before uploading anything
+- [local_signed_bundle_build_gate](local_signed_bundle_build_gate/): Signed bundle gate: freeze the tree, record version/hash/size, build and launch-verify
+- [local_stopped_job_verification](local_stopped_job_verification/): Stopped means verified: processes, crons, hooks, watchdogs and relaunch lanes all checked
+- [local_tool_vetting](local_tool_vetting/): Vet third-party tools by reading the repo code; port only what the code proves
+- [local_verbatim_readback](local_verbatim_readback/): Verbatim/exact/read-it-back means the source text itself, not an account of it
+- [paste_safe_command_delivery](paste_safe_command_delivery/): Paste-safe commands: run/preflight it yourself first; every path, flag and filename verified
 
 [Back to the floor plan](#floor-plan)
 
@@ -489,6 +573,7 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [daemon-fleet-switchboard](daemon-fleet-switchboard/): Every background job in one panel
 - [station-engine-floor](station-engine-floor/): Work moving along named lines
 - [hands-free-daily-shift](hands-free-daily-shift/): Start and stop the business day
+- [ronin-operations](ronin-operations/): Muse's CRM seat bundle: routing across governed CRM MCP seats + standing briefing workflow
 
 [Back to the floor plan](#floor-plan)
 
@@ -506,6 +591,11 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [garak-llm-vulnerability-scanner](garak-llm-vulnerability-scanner/): Attack a model before others do
 - [per-bug-report](per-bug-report/): One bounty report per root cause
 - [steam-ai-disclosure-provenance](steam-ai-disclosure-provenance/): Say exactly where AI helped
+- [armor-intigriti-lane](armor-intigriti-lane/): The Armor → Intigriti lane — Scripture Armor's digital-twin method run inside Intigriti's rulebook for
+- [cve-decoded-explainer](cve-decoded-explainer/): The "CVE decoded" short-form explainer format — one vulnerability per ~80-second reel: hook on the
+- [penclaw-scan](penclaw-scan/): PenClaw: proven-findings-only pen testing — static + dynamic + deterministic triage in one pipeline
+- [sans-ai-font-obfuscation](sans-ai-font-obfuscation/): Sans AI (TBWA\Melbourne + RMIT University + Australian Writers' Guild; typeface by Public Letters)
+- [usbvalve-badusb-gate](usbvalve-badusb-gate/): USBvalve (cecio/USBvalve, MIT) graded from @709lab reel DhnK7W6hnaL (2026-12-31, permalink verified
 
 [Back to the floor plan](#floor-plan)
 
@@ -522,6 +612,9 @@ This is a map only. The skill folders have not moved. For full descriptions, see
 - [mac-ai-team-stack](mac-ai-team-stack/): A whole AI team on one Mac
 - [recursive-agent-harnessing](recursive-agent-harnessing/): The harness that improves itself
 - [sharp-builder-agent-ops](sharp-builder-agent-ops/): Five habits of a sharp builder
+- [local-github-tool-belt](local-github-tool-belt/): Six verified open-source GitHub tools from the @techskills carousel, graded from the repos
+- [recovered-skill-notes](recovered-skill-notes/): Recovered earlier local learning notes; some instructions may be unverified — check before relying
+- [spec-driven-development](spec-driven-development/): GitHub Spec Kit (github/spec-kit, MIT) graded from @nick_saraev reel DgjaUvgovpX (2026-12-04, permalink
 
 [Back to the floor plan](#floor-plan)
 

@@ -1,8 +1,8 @@
 {
   "schema": "ronin-skill-catalog-v1",
-  "generated": "2026-12-30T08:25:22.091Z",
+  "generated": "2027-01-01T23:53:19.000Z",
   "source": "github.com/ronininc/ronin-skill-library",
-  "skillCount": 251,
+  "skillCount": 344,
   "recipeCount": 6,
   "packCount": 32,
   "foundation": [
@@ -537,6 +537,12 @@
       "path": "aftership/SKILL.md"
     },
     {
+      "slug": "agent-blender-scene-builder",
+      "dir": "agent-blender-scene-builder",
+      "name": "agent-blender-scene-builder",
+      "description": "Build a full 3D scene in Blender by agent iteration — the model drives Blender piece by piece (primitives extruded/stacked layer by layer into a finished structure) instead of one-shot generation. Distilled from @simplifyinai reel Dgfb0S7xbTq (2026-12-14). Use when Robbie wants a 3D structure/scene built programmatically in Blender, a Seattle-style city massing render, or a screen-recordable build-up demo for a reel."
+    },
+    {
       "slug": "agnostic-import-parser",
       "dir": "agnostic-import-parser",
       "name": "agnostic-import-parser",
@@ -549,6 +555,12 @@
       "name": "ai-clip-studio",
       "description": "House method for generating video clips with open AI models - ComfyUI workflows, Wan 2.1 and 2.2, HunyuanVideo, LTX-Video and LTX-2.5. Checks the machine first, picks the model, writes the shot prompt, checks the license, and conforms clips into a finished MP4. Use for any text-to-video, image-to-video, b-roll, animate-this-photo or AI video request, even when no model is named.",
       "path": "ai-clip-studio/SKILL.md"
+    },
+    {
+      "slug": "ai-motion-studio-control-plane",
+      "dir": "ai-motion-studio-control-plane",
+      "name": "ai-motion-studio-control-plane",
+      "description": "AI Motion Studio (gmidave/ai-motion-studio, MIT) graded from @askgpts carousel DhVM8V8E9iy (2026-12-24, permalink verified) + repo README vetting — a control plane (agent routing rules + 6 domain skills + profile installer + license/hardware catalog) over 38 upstream creative tools for Claude Code / Codex / Cursor. It vendors none of them. Absorbed as method: the control-plane packaging pattern for Ronin's creative stack (core-first profiles, check-before-install, per-tool license + hardware catalog), plus the CAD leg Ronin had not filed. Refused: the artifact as a dependency, installing all 38, and every non-commercial upstream for Ronin production."
     },
     {
       "slug": "ai-recycling-crowd-lod",
@@ -565,11 +577,23 @@
       "path": "ai-search-ranking/SKILL.md"
     },
     {
+      "slug": "alpie-seed-phone-brain",
+      "dir": "alpie-seed-phone-brain",
+      "name": "alpie-seed-phone-brain",
+      "description": "Alpie Seed 9B (169Pi, Qwen3.5-9B base, Apache-2.0) graded from @asharasjad reel Dhobdw1hAKQ (2026-12-31, permalink verified, full transcript + on-screen text read): four GGUF tiers (Q4_K_M 5.63 GB / Q3_K_M 4.62 GB / IQ2_M 3.7 GB / IQ1_M 3.02 GB) with a vendor-published fidelity table (Q4 94.1% top-1 agreement with BF16, mean KL 0.029, +2.4% perplexity; IQ1 collapses to 66.4% / +127.8%). Grades: 18.8 GB → 5.6 GB shrink and iPhone 17 Pro fit verified against the HF model card (peak memory ~7 GB, not the file size); offline/no-signal verified in substance (local GGUF inference); 94% and ~9 tok/s (card: 9.6) verified as stated but vendor-internal, unreproduced, calibration-overlap unchecked — and fidelity is not task accuracy (all headline benchmarks are the 16-bit model's; GGUF task accuracy unmeasured, IQ2's explicitly unestablished); comment-\"OFFLINE\" funnel flagged for a public repo whose URL is on screen. Stack-first: Brain Library pull-and-pin, tier-by-hardware brain-picker, phone-Kingmaker doctrine (OGAM/PrivateLM intake) and the 30B Glimmer candidate already filed — the gap is the middle rung, a 9B phone-tier brain candidate. Absorbed as a catalog candidate gated on a seat-local brain-proof pass (never a pin on vendor numbers), tier-picking by the fidelity table with IQ1 refused as a working brain, legacy Q2_K refused (vendor-flagged unverified provenance), context set explicitly (8K start, 32K tested ceiling, not the advertised 256K)."
+    },
+    {
       "slug": "angelo-blender-fork-agent",
       "dir": "angelo-blender-fork-agent",
       "name": "angelo-blender-fork-agent",
       "description": "Angelo Blender fork graded: agent tool surface, CAD kernel, engine live-link; headline size/speed numbers unverified, GPL. A full Blender fork with a built-in agent, a parametric CAD kernel, face capture and two-way live links to Unreal/Unity/Godot — real, actively developed and honestly licensed (GPL, like Blender itself), but the reel's two headline numbers appear nowhere in the vendor's own release record. Absorb the architecture (agent-native DCC tool exposure, recorded zero-token macros, lazy-load footprint discipline), not the artifact.",
       "path": "angelo-blender-fork-agent/SKILL.md"
+    },
+    {
+      "slug": "anime-character-edit",
+      "dir": "anime-character-edit",
+      "name": "anime-character-edit",
+      "description": "Character-monologue edit — iconic animated-character clips intercut with real-world proof footage of the same character (tattoo reveal), big burned-in quote captions, watermark throughout. Distilled from @artizmylov reel De7vfxADao0 (2026-12-14). Use when Robbie wants a Hoid/monologue edit, a character-quote reel, or proof-footage intercut with a persona."
     },
     {
       "slug": "app-remake-belt",
@@ -586,6 +610,12 @@
       "path": "append-only-audit-log/SKILL.md"
     },
     {
+      "slug": "armor-intigriti-lane",
+      "dir": "armor-intigriti-lane",
+      "name": "armor-intigriti-lane",
+      "description": "The Armor → Intigriti lane — Scripture Armor's digital-twin method run inside Intigriti's rulebook for paid bug-bounty findings. Armor does NOT hunt bug-by-bug: it builds a digital twin of an in-scope target and finds ALL findings in ONE run inside the twin, with executed extraction proof. Intigriti is the rulebook (scope, rate caps, identity headers, safe harbour) and the cash register (validation, bounty, payout) around that run. The lane covers: program selection → eligibility gate → scope sheet → twin build → one-run sweep → findings triage → report drafting → ROBBIE SUBMITS (the submit tap is his, always) → payout tracking. Built 2026-12-18 at Robbie's order from the verified intake pack at ~/workspace/bug-bounty-pipeline/intigriti-2026-10-31/INTAKE-PACK.md. Submission automation is FORBIDDEN in this lane — drafting only; nothing here holds an Intigriti session or a submit path."
+    },
+    {
       "slug": "armorpaint-model-painting",
       "dir": "armorpaint-model-painting",
       "name": "armorpaint-model-painting",
@@ -598,6 +628,12 @@
       "name": "assignment-contract-review",
       "description": "Review (or draft-check) an ASSIGNMENT / flip contract where the operator locks an asset at one price and assigns the contract to an end buyer for a spread — vehicles first (car-flip / flip-desk deals), real-estate wholesale assignments second. Gives a fixed playbook (standard / fallback / escalate per clause), a RED-first triage (licensing gate → enforceability → closing mechanics), and a ready-to-insert redline library (consideration, closing mechanics, seller-breach remedy, access + test drives, release on assignment, risk of loss). Use WHENEVER someone drafts, pastes, or asks to review a \"vehicle assignment agreement\", \"assignment contract\", \"purchase-and-assign\", \"wholesale contract\", \"flip contract\", \"option to buy and assign\", the assistant-drafted deal contract, or asks \"is this contract safe to send to a seller\". Serves as the PLAYBOOK for `legal:review-contract` (which otherwise falls back to generic standards) and COMPLEMENTS `wholesale-real-estate` (sourcing → assignment & close) and the car-flip engine. STATUS: NOT ATTORNEY-REVIEWED — authored by Claude from one generic review; every output must carry that banner and route to a licensed Arizona attorney before signing.",
       "path": "assignment-contract-review/SKILL.md"
+    },
+    {
+      "slug": "athletes-unconventional-spaces",
+      "dir": "athletes-unconventional-spaces",
+      "name": "athletes-unconventional-spaces",
+      "description": "Staged-athlete montage — real sports performed dead-seriously in wrong places (grocery aisle, church, ornate parlor), one sport per beat, title-card hook. Distilled from @romainmaya reel DgwqJ2ox7zw (2026-12-14). Use when Robbie wants a fight/sport reel that reads as art photography, a location-contrast hook, or reanimated fight footage dropped into an impossible venue."
     },
     {
       "slug": "attack-list-priority-queue",
@@ -642,6 +678,12 @@
       "path": "babylonjs-game-engine/SKILL.md"
     },
     {
+      "slug": "basalt-blackwell-nvfp4-inference",
+      "dir": "basalt-blackwell-nvfp4-inference",
+      "name": "basalt-blackwell-nvfp4-inference",
+      "description": "Basalt (jesdga95/basalt, MIT) — the Blackwell-only C++/CUDA inference engine and the aktor-lab Qwen4-Basalt-NVFP4 verified recipes, graded from @tism.maxxing reel DhRq7lDsmll (2026-12-22). The reel's headline numbers collapse three different measurements into one speed: 901.5 tok/s on an RTX 5090 is a workload-specific drafted decode cell, 2,392 tok/s on an RTX PRO 6000 is aggregate throughput at 64 concurrent requests, and the recipes repo's own current verified single-request prose figures are 585.3 (5090) and 618.8 (PRO 6000) tok/s. Absorbed as method: the NVFP4 MoE pack anatomy (NVFP4 routed experts + Q6_K dense spine + bundled speculative drafter in one file), the pinned-engine bit-exact parity-receipt discipline (KL = 0.0, per-tier, per-workload), and the labeling rule that no tok/s figure ships without its concurrency, workload and drafter state. Artifact is a bench-trial candidate only for a Blackwell seat (RTX 50 / PRO 6000 / DGX Spark sm_121) — no current Ronin seat can run it: the fleet is Apple Silicon, Basalt has no Metal or macOS path. Use when a Blackwell GPU or DGX Spark seat is being specced, when a \"2.3k tok/s local\" claim lands, or when grading any NVFP4 serving recipe."
+    },
+    {
       "slug": "belief-state-npc-perception",
       "dir": "belief-state-npc-perception",
       "name": "belief-state-npc-perception",
@@ -684,6 +726,12 @@
       "path": "blosm-real-city-import/SKILL.md"
     },
     {
+      "slug": "bob-rattle-3d-engine",
+      "dir": "bob-rattle-3d-engine",
+      "name": "bob-rattle-3d-engine",
+      "description": "Bob (Bndrwe/bob) — a one-day-old, MIT-licensed, Sculta-Pipe-compatible headless 3D modeling + path-tracing engine for AI agents, written in Anthropic's Rattle (a research-preview verified language Anthropic itself says is unmaintained, unaudited, and not for production). Real code, real bench harness, self-measured speed claims, no prebuilt binary, x86_64-Linux only. Use when grading Bob vs Sculta/Blender for a Ronin 3D seat, or when absorbing its per-part JSON receipt contract and one-screen spec pattern — never as a production adoption on its README."
+    },
+    {
       "slug": "brag-reel",
       "dir": "brag-reel",
       "name": "brag-reel",
@@ -691,11 +739,29 @@
       "path": "brag-reel/SKILL.md"
     },
     {
+      "slug": "brand-identity-animation",
+      "dir": "brand-identity-animation",
+      "name": "brand-identity-animation",
+      "description": "Brand-identity animation system for websites and advertisements — logo reveals, identity-system presentations, palette/type specimens, pattern and photography grids, and mockup cascades, distilled from the @salome.business \"$480 vs $5,000 branding\" reel (2026-12-13). Use when Robbie wants a logo/brand animated for a site hero, an ad, a reel, or a client identity presentation, or a price-tier comparison piece."
+    },
+    {
       "slug": "briefing-animation",
       "dir": "briefing-animation",
       "name": "briefing-animation",
       "description": "Generate a validated character animation loop from an avatar image and ordered page directions. Use when a reel, presentation or PWA onboarding needs an animated character briefing. Takes a JSON request; the command runs through muse.exec.",
       "path": "briefing-animation/SKILL.md"
+    },
+    {
+      "slug": "brightkb-offline-knowledge-engine",
+      "dir": "brightkb-offline-knowledge-engine",
+      "name": "brightkb-offline-knowledge-engine",
+      "description": "BrightKB (brightkb.com) — Mike Adams' free offline knowledge engine, vetted at the source 2026-12-18. The runtime half of the pitch is real: a ~10MB Rust harness, no model, no GPU, serves precomputed cited facts from local module files in ~0.2s through a browser UI and an OpenAI-compatible loopback endpoint. The \"not AI\" half is false as stated: by Adams' own Substack and by BrightKB's own Terms section 3, the indexes were mined by a GPU data center running Qwen/DeepSeek models and the topic summaries were written by AI — the inference was moved to build time, not eliminated. License: software PolyForm Noncommercial 1.0.0, modules and output CC BY-NC 4.0 — noncommercial only, nothing ships in a Ronin product. Ronin verdict: do not adopt the artifact; absorb the pattern (build-time inference frozen into a distillate index, citation-or-silence answer discipline, module packaging, loopback OpenAI-compatible serving) into Kingmaker's method-file/distillate doctrine. Use when any \"offline knowledge engine\", \"no-AI answers\", or precomputed-index claim lands on the desk, and before anyone treats BrightKB output as a trusted source."
+    },
+    {
+      "slug": "browser-3d-physics-systems",
+      "dir": "browser-3d-physics-systems",
+      "name": "browser-3d-physics-systems",
+      "description": "Interactive browser 3D physics systems — a Three.js + WebGPU city with three coupled custom systems (third-person flight controller, Rapier rigid-body destruction, water wake/skim interaction), code written by frontier coding models, geometry authored in Blender. Use when Robbie wants a playable/interactive 3D web experience — flyable city, destructible set, water interaction — rather than a rendered scene or a static diorama."
     },
     {
       "slug": "buy-box-matcher",
@@ -710,6 +776,12 @@
       "name": "capital-leak-breaker",
       "description": "A self-restoring circuit breaker (dead-man's switch) for a commerce CRM: on every feed poll it scans for capital leaks — an active SKU priced at or below its cost (every sale loses money) or an order that already booked a NEGATIVE net — HALTS only the bleeding SKU (traffic to the rest of the store keeps flowing), stages a concrete reprice fix, and raises RED; because re-going-live moves money it requires explicit operator approval (money-never-auto): approve → apply the staged fix → un-halt → resolved. Use WHENEVER a commerce build needs \"stop selling something at a loss\", \"auto-halt below-cost items\", \"circuit breaker on margins\", \"detect a capital/money leak\", \"kill switch for a bad SKU\", \"alert me if an order sold at a loss\", or \"don't let a mispriced product keep bleeding\". COMPLEMENTS order-pnl-fund-gate-fulfillment (it reads the `net_profit_cents` that skill books to detect realized losses) and commerce-spine (whose `products.sales_halted` flag it flips), and it is surfaced by money-feed-health-monitor (whose feed poll is what triggers the scan, and which renders the leaks as the RED condition). Do NOT re-implement the P&L or the catalog here — this is the detect→halt→stage→ approve breaker delta only. Guardrails: halt is per-SKU (never the whole store), re-going-live is operator-gated (moves money), and a unique partial index guarantees one active breaker per scope.",
       "path": "capital-leak-breaker/SKILL.md"
+    },
+    {
+      "slug": "caricature-scene-video",
+      "dir": "caricature-scene-video",
+      "name": "caricature-scene-video",
+      "description": "Robbie/Hoid caricature placed in any space, context and story as a short talking scene."
     },
     {
       "slug": "cf-abuse-guard",
@@ -775,11 +847,23 @@
       "path": "clearance-rbac/SKILL.md"
     },
     {
+      "slug": "clouds-against-humanity-delta",
+      "dir": "clouds-against-humanity-delta",
+      "name": "clouds-against-humanity-delta",
+      "description": "The absorbed delta of ChiefGyk3D's \"Clouds Against Humanity\" curriculum (Apache-2.0) — 123 knowledge entries the Ronin fleet did NOT already have, extracted 2026-11-22 from all 176 wiki pages plus the repo, each filed with its usable substance. Consult BEFORE answering or building anything in: detection & monitoring (SIEM/FIM/IDS), honeypots/canaries, infrastructure as code (OpenTofu), zero-trust access operations, host hardening, backups/DR, AWS/Azure/GCP/DigitalOcean practice, CDN/email/WordPress-PHP stack, CI/CD discipline, secrets at scale, DFIR workflow, IPv6/network layer, hardware keys/HSMs, anonymity & crypto custody, data governance."
+    },
+    {
       "slug": "clover-connector",
       "dir": "clover-connector",
       "name": "clover-connector",
       "description": "The turnkey Worker+D1 CLOVER CONNECTOR class — one isolated `CloverService` that is the ONLY place a build talks to Clover, so everything else stays processor-agnostic. It bundles the four things a Clover integration actually needs and gets wrong: (1) a DUAL-TOKEN split — the REST/OAuth token (inventory/orders/customers sync) and the Ecommerce PRIVATE token (Hosted Checkout) are separate secrets on separate hosts that fail independently; (2) PER_UNIT-vs-FIXED item modeling where `unitQty` is in THOUSANDTHS (1.5 cases → unitQty 1500, one line item; FIXED splits into repeated ≤100-per-request line items); (3) APPLICATION-SIDE idempotency because the v3 Orders API has no idempotency-key header (an order with a `clover_order_id` is never re-pushed); (4) DUAL ingestion — a signed webhook (constant-time X-Clover-Auth, verification-code echo handshake, dedup via a `webhook_events` table, INGEST-ONLY so it never calls back out = no sync loops) AND a `modifiedTime>=` poll bridge (ASC backfill, DESC go-forward). Use WHENEVER a build must \"connect Clover\", \"sync Clover inventory/orders/customers\", \"push an order to Clover\", \"wire the Clover webhook\", \"poll Clover for recent orders\", \"Clover Hosted Checkout / online card payment\", or \"the Clover connector\". This is the CONCRETE connector implementation that COMPLEMENTS commerce-spine (the DB-is-source-of-truth doctrine + agnostic-tender seam — Clover is one driver behind it; do NOT re-document that here) and clover-operations-command / cloudflare-ordering-worker (operator surface + ordering UI — this is the low-level API client beneath them). Guardrails: Clover OWNS prices/inventory — the connector READS them to mirror, NEVER writes an item price back; Clover requires a User-Agent header; Hosted Checkout is capability-gated (needs the ecommerce token AND Clover Ecommerce enabled) and degrades honestly to atomic-order + invoice when off.",
       "path": "clover-connector/SKILL.md"
+    },
+    {
+      "slug": "code-animation-studio-stack",
+      "dir": "code-animation-studio-stack",
+      "name": "code-animation-studio-stack",
+      "description": "Code-driven animation studio stack — motion-design skill (timing/easing/Disney 12 principles) + Remotion + three.js + GSAP + Manim + WhisperX + FFmpeg as one agent-operated pipeline from brief to exported video. Distilled from @asharasjad reel DfxCq5oBAAO (2026-12-14). Use when Robbie wants an explainer, motion-graphic, caption-burned, or 3D-titled reel built deterministically in code instead of a video model."
     },
     {
       "slug": "code-video-studio",
@@ -859,6 +943,12 @@
       "path": "county-records-comps-arv/SKILL.md"
     },
     {
+      "slug": "create-montage",
+      "dir": "create-montage",
+      "name": "create-montage",
+      "description": "A short, no-dialogue cinematic creator montage that turns the word CREATE into the structure — abstract texture, keyboard keys lighting letter by letter, an eye/lens macro with CREATE across it, then the creator seated among large glowing translucent content panels. Distilled from @whatswrongwithkhubab reel Dfd9NJlhHHP (2026-11-07). Use when building a Ronin/Hoid creator-process reel from local plates and composites, with every beat routed to Blender, scene-as-code, and code-animation lanes — never as a reason to rent an editor or copy the source footage, images, music, or creator."
+    },
+    {
       "slug": "crew-job-scheduler",
       "dir": "crew-job-scheduler",
       "name": "crew-job-scheduler",
@@ -892,6 +982,12 @@
       "name": "custom-fields-engine",
       "description": "The atom that makes a CRM/records app VERTICAL-AGNOSTIC without a code fork: an ADMIN defines an extra field schema (label + type + options, scoped per entity) and STAFF set that field's value per record — so a dentist, a law firm, a gym, a salon, or a contractor differ only in config rows and data, NEVER in schema code. It encodes two hard splits: (1) field-DEFINITION lives in a normalized `*_field_defs` table while field-VALUE lives in a JSON blob column on the record, and (2) DEFINING or DELETING a field is a schema change (admin-only), while SETTING a value is ordinary data entry (staff / records-clearance) — with every value-write whitelisted against the current defs so the blob can only ever hold defined keys. Use WHENEVER a build must adapt its record model to a client's vertical at runtime: \"let them add their own fields\", \"add a custom field\", \"don't hardcode the schema for this vertical\", \"make the CRM fit a dentist / gym / law firm\", \"per-client / per-vertical fields\", \"extra fields on a contact / lead / member / patient / case\", \"admin defines fields, staff fill them in\", \"EAV / flexible attributes without a migration per client\", or \"one codebase, many industries\". COMPLEMENTS (extend, do NOT duplicate): crm-build-standard (this is the mechanism that makes its one build serve any pipeline), commerce-spine (the D1 node these defs + values land in), and collision-safe-identifier-derivation (call it at the label→key seam when an operator authors several fields at once — the base here relies only on a UNIQUE constraint + upsert, which MERGES two labels that slug alike instead of suffixing them). Guardrail: the two-tier permission split is non-negotiable and values are UNTYPED at rest — never let the value path define schema, and never trust the JSON blob to enforce a field's declared type.",
       "path": "custom-fields-engine/SKILL.md"
+    },
+    {
+      "slug": "cve-decoded-explainer",
+      "dir": "cve-decoded-explainer",
+      "name": "cve-decoded-explainer",
+      "description": "The \"CVE decoded\" short-form explainer format — one vulnerability per ~80-second reel: hook on the single forgeable signal, mechanism walk, affected/fixed version table, mitigation ladder, principle close — distilled from @cvedecoded reel DhJt-UUS5oI on CVE-2025-29927, the Next.js middleware authorization bypass (2026-12-19). The transferable technical asset is the forgeable-skip-signal audit: hunt any place a system skips a security check on a client-controllable signal (header, cookie, flag) — CWE-285 — with the edge-strip and secret-binding fixes. Use for Ronin security-education content and as a named check class in Armor/PenClaw-style reviews. No vendor, no tool seat; the sources are public advisories."
     },
     {
       "slug": "d1-image-store",
@@ -964,11 +1060,29 @@
       "path": "device-presence-gate/SKILL.md"
     },
     {
+      "slug": "differentiable-blob-image-fitting",
+      "dir": "differentiable-blob-image-fitting",
+      "name": "differentiable-blob-image-fitting",
+      "description": "Differentiable primitive image fitting — represent a picture as a small program plus tens of thousands of fitted colored Gaussian blobs (position, covariance, color), optimized against a reference image by gradient descent, no diffusion model and no learned prior. Distilled from @heysirio reel Dfnb8aVyzCl (2026-11-11, shortcode verified against the returned permalink) and graded against the published prior art (GaussianImage ECCV 2024, 3D Gaussian Splatting 2023, DiffVG 2020). Use when a Ronin surface needs a resolution-independent, editable, locally rendered image representation (character plates, code-drawn detail passes, procedural portraits), or when grading any \"photorealistic image, entirely code, no model\" claim. The reel's novelty framing and comment-funnel are refused; the method is absorbed clean-room from the literature, not from his gated repo."
+    },
+    {
       "slug": "digital-product-kit",
       "dir": "digital-product-kit",
       "name": "digital-product-kit",
       "description": "A near-100%-margin DIGITAL product class alongside physical dropship in a commerce CRM: a product flagged `is_digital=1` with a `delivery` mode (download | repo | license) has no supplier and no shipping, so its only cost is the payment fee — but the FUND GATE still holds (the paid file is handed over only after payment settles). Fulfillment records a distinct `'(digital)'` leg and marks the order delivered without ever grouping the line into a supplier purchase. Use WHENEVER a commerce build sells \"digital products\", \"downloads\", \"a kit/template/course/license\", \"software or a repo as a product\", \"self-serve digital tier\", or \"sell a file, not a shipped item\". COMPLEMENTS commerce-spine (which owns the catalog + product CRUD this flag lives on) and order-pnl-fund-gate-fulfillment (whose `fulfillOrder` contains the digital-delivery branch and whose fund gate still governs when the file is released) — do NOT re-implement the catalog or the P&L/fulfillment engine here; this is only the digital-line delta. Guardrails: digital lines are excluded from supplier grouping (nothing is \"bought\"), the fund gate is NOT bypassed (deliver on settled funds), and margin honesty means cost_cents stays 0 (fee still books).",
       "path": "digital-product-kit/SKILL.md"
+    },
+    {
+      "slug": "direct-manipulation-portfolio",
+      "dir": "direct-manipulation-portfolio",
+      "name": "direct-manipulation-portfolio",
+      "description": "Ten tactile direct-manipulation portfolio/marketing components; external-.js on ronininc.org, reduced-motion fallback."
+    },
+    {
+      "slug": "domios-agent-workspace",
+      "dir": "domios-agent-workspace",
+      "name": "domios-agent-workspace",
+      "description": "Domios (domios-dev/domios, AGPL-3.0-only, Tauri) graded from @rollacode's essay reel DhaV7f2y5_X (2026-12-26, permalink verified, full transcript): a solo 3D filmmaker's own agent workspace — Claude Code/Codex/OpenCode/Cursor/Aider under the user's own logins, Orchestrator/Planner/Worker teams on a persistent Plan board, memory with overnight \"Dreams\" consolidation, machine mesh, .team packages under the open Agentic Team Protocol. A peer implementation of Kingmaker's seat, not a missing piece; the AGPL core is refused as a dependency. Absorbed clean-room: (1) declared edit file sets — every task declares its editable scope before work, overlaps across lanes surface before approval and auto-isolate into a worktree lane, hash verification instead of commit SHAs in non-git trees; (2) the portable team package (roles + docs + skills in one reviewable file) as a format candidate for sharing configured Kingmaker teams; (3) proof-before-close with evidence attached, already Ronin doctrine, outside-validated as a product surface. Reel grades: agents-in-Domios verified; \"open source\" verified with the omitted Pro tier named (plan limits on workspaces/Teams/tabs); \"writing it for a year\" partly true (repo March 2026, codeterm predecessor lineage); \"computers write it better\" partly true, with the same-day Studio NOT QUALIFIED evaluation as the standing counterweight; ~5 GitHub stars at vetting — a craftsman's shop tool, not an industry standard."
     },
     {
       "slug": "dormant-event-alert-router",
@@ -1011,6 +1125,12 @@
       "name": "ebay-marketplace-connector",
       "description": "The turnkey eBay SELL-side connector for a Worker+D1 commerce build — list a CRM product on eBay, reprice it, handle best offers, ship and refund orders — the LIST/OUTBOUND sibling of the inbound shopify-order-bridge and the clover-connector. Three isolated pieces: (1) OAuth (authorization-code grant) mirroring a Google connector — the operator connects their OWN seller account through eBay's consent screen, the encrypted refresh token lives in the shared `integrations` table, a short-lived access token is minted per call, and a sandbox/production switch lives in settings; it ships INERT until the client id/secret/RuName secrets are set and an agent never sees the credentials. (2) PURE pricing math (no I/O, no env, deterministic so proofs pin exact outputs): list price for a target margin, a FLOOR = cost + fees + minimum margin that a reprice may never cross, a stale-listing step-down repricer, a best-offer accept/counter/decline policy, and a flip estimate from the MEDIAN of owner-supplied sold comps (no comps → no estimate, never invented). (3) a GATED executor — the list side NEVER calls eBay directly; it only ENQUEUES an action row whose stored payload is the EXACT request body, and a separate executor sends it only after a human Approve, re-checking a hard per-action money ceiling at approve time; the only auto path is a best-offer AUTO-ACCEPT at/above both the threshold and the floor when the owner opted in AND the engine is ON. Use WHENEVER a build must \"list on eBay\", \"connect my eBay seller account\", \"reprice eBay listings\", \"auto-handle best offers within my floor\", \"ship/refund eBay orders from my CRM\", or \"source flip candidates with real comps\". It COMPLEMENTS shopify-order-bridge (inbound webhook: sales INTO the CRM) and clover-connector (POS) as the OUTBOUND marketplace leg, commerce-spine (the sovereign catalog it lists from), and governed-mcp-tool-actuator / station-engine-floor (the propose → human-approve → execute cage). Guardrail: nothing reaches eBay without a human Approve; publishing is a SECOND approval and needs the engine ON; \"buy inventory\" is never an automated spend (approval only acknowledges the decision); never list or reprice below the floor; a money ceiling is re-checked at approve time.",
       "path": "ebay-marketplace-connector/SKILL.md"
+    },
+    {
+      "slug": "ego-lite-shared-browser",
+      "dir": "ego-lite-shared-browser",
+      "name": "ego-lite-shared-browser",
+      "description": "Ego Lite (CitroLabs) graded from @theodacoda reel DbWAet_x8Aq (2026-07-28, permalink verified, full Portuguese transcript + on-screen text read): a Chromium browser where human and AI agents work in parallel — each agent in an isolated, visible, stoppable Space, reusing the user's real logged-in sessions via the `ego-browser` skill, capabilities exposed as JS functions the agent composes in one pass over a page Snapshot. Grades: repo/Spaces/session-inheritance mechanism verified (repo MIT, ~30k stars, GitHub Trending #1 on 2026-07-24 verified in substance); \"fastest browser / fewer tokens\" unverified vendor claim (mechanism real, multiplier unreproduced); \"10 tabs\" partly true (README example, not a cap); \"works with any model\" partly true (any agent CLI, not a bare model); \"MIT open source\" partly true for the browser (MIT covers skill+docs repo; the app is a separate free download, source not in repo); comment-\"BROWSER\" funnel flagged (1,844 comments vs 1,161 likes). Stack-first: governed browser routes and the camofox remake directive (allowlist in the audit boundary) already cover agent browsing, FreeComputerUse covers chore replay; the gap was the co-resident form factor. Absorbed as method: the Spaces pattern (isolated, visible, takeover/stop) as a design requirement for the Ronin browsing lane, code-based one-pass invocation, and skill-as-distribution (install registers the capability with every harness — Ronin's tool-wiring doctrine). Refused: session inheritance as a default (credential-equivalent access, no allowlist/approval gate/ledger in the tool; the vendor FAQ itself warns a wrong click is your click) — per-site per-task grants only, and any seat run uses a dedicated profile. Walls: no Linux build (roadmap), closed self-updating binary."
     },
     {
       "slug": "email-code-onboarding",
@@ -1090,6 +1210,24 @@
       "path": "filament-realtime-engine/SKILL.md"
     },
     {
+      "slug": "film-lighting-prompt-library",
+      "dir": "film-lighting-prompt-library",
+      "name": "film-lighting-prompt-library",
+      "description": "Name-the-lamp film lighting prompt library — 14 named lighting setups (high key to volumetric) as reusable prompt blocks for generated film shots, instead of the vague phrase \"cinematic lighting\". Distilled from @lemon_carpet reel Df0SNAwoTbm (2026-12-14). Use when Robbie wants a Hoid/Ronin shot lit like a specific film reference, a lighting-variation reel, or a prompt that stops looking flat."
+    },
+    {
+      "slug": "flito-single-image-3d",
+      "dir": "flito-single-image-3d",
+      "name": "flito-single-image-3d",
+      "description": "Apple's FLiTo — one-step single-image-to-3D-Gaussian model (distilled from the 25-step LiTo teacher), vetted at the source 2026-12-18. Weights are Apple ML Research Model License — research-only, non-commercial, so FLiTo itself can never enter a Ronin product or client pipeline; what transfers is the distillation pattern (one-step student + image-supervision losses, tokenize-once/decode-to-splats-or-mesh) for the local 3D scene-gen lane. Use when a photo-to-3D claim, model, or pipeline decision lands in the 3D lane — and read the license verdict before anyone downloads a checkpoint."
+    },
+    {
+      "slug": "foreground-composition",
+      "dir": "foreground-composition",
+      "name": "foreground-composition",
+      "description": "Foreground composition system for cinematic shots — five named foreground devices (Aperture, Canopy, The Straddle, Bokeh Row, Frame Within Frame) that put a deliberate out-of-focus or occluding layer between camera and subject to manufacture depth. Distilled from @itsfaheemworld reel DgPDDmMO6FW, \"The Art of Foreground\" (2026-11-26), an ElevenLabs ambassador promo. Use when designing or grading shots for Ronin/Hoid reels, scenes, and generated plates — the transferable asset is the composition grammar, routed to local lanes (film-lighting prompts, Blender plates, scene-as-code); the vendor seat and the comment-keyword funnel stay out."
+    },
+    {
       "slug": "founder-metric-reel",
       "dir": "founder-metric-reel",
       "name": "founder-metric-reel",
@@ -1097,11 +1235,23 @@
       "path": "founder-metric-reel/SKILL.md"
     },
     {
+      "slug": "free-3d-tools-december-roundup",
+      "dir": "free-3d-tools-december-roundup",
+      "name": "free-3d-tools-december-roundup",
+      "description": "@renderrides' December free-tools roundup graded tool by tool (DhZ7s5yOzrN): AutoCam free (GPL camera record→path→rig→bake workflow; the demo steering/aim is Pro), Bento UV beta free incl. commercial to 15 Jan 2027 (no macOS build), Huge Menace's Relay/UVen/Select Pro free permanently under GPL-3.0 (UVen engines Windows/Linux-only), AC9 cloth sim alpha (pattern→sew→drape grammar absorbed clean-room; artifact Windows+RTX only), RenderMan 28 Non-Commercial refused for Ronin production (study-only), Comic Shader technique absorbed clean-room (no license stated on the file). Real gaps filled: camera-animation method, cloth-drape grammar, the UV produce step itself."
+    },
+    {
       "slug": "freecomputeruse-teach-replay",
       "dir": "freecomputeruse-teach-replay",
       "name": "freecomputeruse-teach-replay",
       "description": "FreeComputerUse — the MIT, local-first browser agent that teaches a web task once, freezes it as a readable procedure (named values, success check, versions), replays it via Playwright with zero model calls, and repairs only the failed step on drift; teach→freeze→replay→repair cost discipline absorbed, a recording never counts as a standing approval.",
       "path": "freecomputeruse-teach-replay/SKILL.md"
+    },
+    {
+      "slug": "future-agi-trace-eval-loop",
+      "dir": "future-agi-trace-eval-loop",
+      "name": "future-agi-trace-eval-loop",
+      "description": "Future AGI (future-agi/future-agi, core Apache-2.0) graded from @githubprojects reel DhgHdFbBtqB (2026-12-28, permalink verified; the reel is a static README screenshot over licensed music, no demo — all grades rest on the repo @ 633abc4a): a self-hostable Trace → Evaluate → Simulate → Improve → Protect loop around any agent (OpenTelemetry tracing for 50+ frameworks, agent/LLM/code evals, a seeded tool-twin test world graded against world state not transcripts, Epoch search with held-out proof, gateway + guardrails). Grades: open-source/self-hostable partly true (core Apache-2.0 verified from LICENSE; `ee/` is under the Future AGI Enterprise License and Epoch, Instant eval, Error Feed, Insights, Turing/Protect models and Falcon AI are license-gated on self-host); \"self-improving\" partly true (Epoch proposes a diff, owner ships it); 130+ evals verified as the repo's stated catalog, unaudited; simulation scale (1,000 scenarios, 20 repeats) unverified vendor claim; showcase-account promotion + osp.fyi funnel flagged. License split, egress map (Cloud is the SDK default endpoint — traces ship there if not repointed; self-host telemetry ON by default incl. admin email addresses/domains, opt-out still sends one registration) and the Jev name collision filed (their \"Jev\" judge is TypeSafe's decision model — not Ronin's JEV scribe, not Open Jev). Stack-first: the loop doctrine is already Kingmaker's, Harness² (recursive-agent-harnessing) files harness improvement, rd-agent files co-optimization in one domain, garak files pin-time eval profiles, Armor files the twin habit for targets; the unfiled gap absorbed is the production plumbing — local trace store of Kingmaker's own runs, a standing eval library on live traces + CI, a simulation test world with production failures converted to regression scenarios, and the held-out proof gate for agent changes (fix must pass cases it never saw while being searched, shipped as an owner-approved diff). Artifact not run in this intake; sovereign recipe is clean-room, telemetry-blocked if ever installed."
     },
     {
       "slug": "garak-llm-vulnerability-scanner",
@@ -1188,6 +1338,12 @@
       "path": "grounded-llm-extraction/SKILL.md"
     },
     {
+      "slug": "hand-drawn-kinetic-type",
+      "dir": "hand-drawn-kinetic-type",
+      "name": "hand-drawn-kinetic-type",
+      "description": "Hand-drawn kinetic-typography animation for advertisements, reels, and website heroes — bait-hook open, narration-synced word-by-word type reveal, pixel/hand-drawn icon beats, glowing silhouette motifs, punchline resolve. Distilled from @jordans.archivess \"Yeah I use AI... Actual Imagination\" reel (2026-10-07). Use when Robbie wants a spoken-line ad/reel where the words themselves are the animation, or a hand-drawn motion piece that reads human-made, not generated."
+    },
+    {
       "slug": "hands-free-daily-shift",
       "dir": "hands-free-daily-shift",
       "name": "hands-free-daily-shift",
@@ -1195,11 +1351,23 @@
       "path": "hands-free-daily-shift/SKILL.md"
     },
     {
+      "slug": "hands-of-horus",
+      "dir": "hands-of-horus",
+      "name": "hands-of-horus",
+      "description": "Hands of Horus — Kingmaker's sovereign device-control layer (renamed Peekaboo): ambient pattern observation on the owner's device, proactive takeover offers for recurring routines, execution through already-granted Accessibility/Screen Recording permissions that persist across updates and are never re-asked, finished work waiting for owner pick/approval, receipt per action. Interaction model distilled from @marc.kaz reel Dgu3JCQMNOW (Demi AI ad, 2026-12-09) at Robbie's order \"This is how hands of Horus should be\" (2026-12-15). Use when Kingmaker must drive native apps/windows with no API, notice a recurring manual routine and offer to take it over, or prove device-control readiness."
+    },
+    {
       "slug": "happwan-previz-to-final",
       "dir": "happwan-previz-to-final",
       "name": "happwan-previz-to-final",
       "description": "Blender previz render as conditioning reference for multi-shot generation; split-screen previz/final is the acceptance artifact. The one genuinely new workflow datum: the previz render itself, not just key frames, used as the conditioning reference for a multi-shot generation. Corrects the HappyWan exclusivity record — HappyWan is Alibaba's model, launched 2026-12-07 across 11+ platforms, not a Higgsfield exclusive.",
       "path": "happwan-previz-to-final/SKILL.md"
+    },
+    {
+      "slug": "happy-wan-long-take-video",
+      "dir": "happy-wan-long-take-video",
+      "name": "happy-wan-long-take-video",
+      "description": "Long-take generative video skillset — blind-arena model benchmarking, long single-take coherence spec, many-input reference packs, cost-per-accepted-take accounting, distilled from Higgsfield's \"Happy Wan\" (arena codename \"Black Falcon\") via @atlasberry008 reel Dg7lf0ehFgO (2026-12-14). Use when evaluating long-take video models, planning multi-reference generations, or benchmarking a video model blind against an incumbent before adopting it."
     },
     {
       "slug": "hardwired-model-asic",
@@ -1216,6 +1384,12 @@
       "path": "hearthwick-detailed-greybox/SKILL.md"
     },
     {
+      "slug": "hermes-agent-spend-capped-fanout",
+      "dir": "hermes-agent-spend-capped-fanout",
+      "name": "hermes-agent-spend-capped-fanout",
+      "description": "Hermes Agent v1.1.1 (Nous Research) graded from @aicoachtyshane reel DhmaNLBTpq4 (2026-12-30, permalink verified, full stored transcript + on-screen text read): a patch release (2026-12-24) rolling up 45 merged PRs / 275 commits / +46,447 lines whose five headline features all verify against Nous's own GitHub release — rolling-window subagent queues with a hard spend ceiling (tasks keyed, slots capped, ceiling stops starting queued work, fail_fast), a real browser + logged-in profile picker, a Desktop prompt-cache miss inspector that names the miss reason from the provider-received request, video/audio attachments persisting across turns, and the gateway mobile sign-in fix (login id moved body→header, PR #175946, no app update). Funnel flagged: comment-\"HERMES\" for a public release link + \"secret kit\" from an AI-coach lead-gen account — refused. Stack-first: Hermes is already Ronin's base-stack helper under Kingmaker (stack law 2026-12-20); the unfiled piece absorbed is the v1.1.1 governance surface as a callable configuration method (ceiling + keys + fail_fast set before any fan-out, cache inspector as first stop on token waste). Real-profile browsing inherits the ego-lite verdict — per-site per-task grants on a dedicated profile only, never the daily profile by default. Wall: already superseded at intake — v1.1.2 shipped 2026-12-27 (343 PRs) three days before the reel posted, so the update order is current stable, not v1.1.1; curated notes for the window deferred to v1.2.0."
+    },
+    {
       "slug": "hfp-dialer-companion",
       "dir": "hfp-dialer-companion",
       "name": "hfp-dialer-companion",
@@ -1228,6 +1402,18 @@
       "name": "hoid-ai-answer-seeding",
       "description": "AI-answer entity seeding for a masked persona: a thin-presence entity's AI answers are synthesized from a small, consistent source cluster, so the seeding machinery (canonical fact cluster, consistent naming, answer-engine probing) is rebuilt on true facts only — the fabrication in the source stunt (Oobah Butler's fictional rapper 'Nepo') is refused. Seeds 'Hoid Dismas' as an entity answer engines can describe correctly. Companion to ai-search-ranking, which ranks pages for buyer queries; this one seeds the entity itself.",
       "path": "hoid-ai-answer-seeding/SKILL.md"
+    },
+    {
+      "slug": "hook-notification-effect",
+      "dir": "hook-notification-effect",
+      "name": "hook-notification-effect",
+      "description": "Notification-overlay hook reel — an everyday action reframed as the hook, with a fake Instagram notification graphic (\"This can be a HOOK\") and a flame effect, ending in a comment-keyword funnel. Distilled from @benspinelli reel Dfiak3VyZZK (2026-12-14). Use when Robbie wants a first-second hook format for future content, a comment-keyword lead magnet reel, or to teach/show a hook technique."
+    },
+    {
+      "slug": "horizonkv-kv-cache-offloading",
+      "dir": "horizonkv-kv-cache-offloading",
+      "name": "horizonkv-kv-cache-offloading",
+      "description": "HorizonKV (HKV, ashhart/HKV, MIT) graded from @wassimyounes_ reel DhlidwmtL5O (2026-12-30, permalink verified, full transcript + caption read; repo vetted at head 2027-01-01, already v0.9.0 vs the reel's v0.4.0): an adaptive KV-cache offloading engine that bolts onto frozen open-weight LLMs with zero retraining — GPU holds a flat O(1) active KV working set while cold KV blocks are compressed and tiered to host RAM/NVMe behind a Zig SIMD core, with per-session AES-256-GCM encryption and crypto-shredding. Grades: repo/MIT/zero-retraining verified; the caption's v0.4.0 receipts (51.83 MiB active KV at 1,048,576 tokens vs ~25 GiB stock, peak GPU 57.59 → 31.31 GiB, 8/8 needle recall) verified as the repo's own tables, independently unreproduced, all measured on an M5 Max 128 GiB; \"83 tok/s, p99 15.6 ms\" partly true (that is the async-prefetch ri=32 configuration; ri=1 runs 12.7 tok/s, p99 112 ms); spoken \"shrunk to five megabytes\" and \"2–3× context\" false as stated (contradicts the caption's own 51.83 MiB); \"bottleneck SOLVED\" false as stated ad framing (repo carries its own Prior Art section); comment-\"CONTEXT\" funnel flagged for a public repo whose URL is in the caption. The repo's own Scope section carries what the reel drops: each decode step attends to a bounded ~512–2,048-token active window over lossy int8/WHT cold KV, cold disk grows O(T) (~10.71 GiB at 1M), pretrained CUDA end-to-end runs still unbenchmarked. Stack-first: moe-expert-offloading already parks the weights; nothing filed covered the KV cache, the other half of long-context memory and the binding constraint on Ronin's Qwen-family Brain Library pins. Artifact admissible pinned-version only (five releases in five days — no unversioned pins); absorbed as method: quote active-KV / total GPU / cold-disk as three separate numbers, every tok/s carries its refresh interval, accuracy means a standardized suite (v0.9.0's RULER/LongBench-v2 runs roughly match stock at 31.5×–195.6× smaller GPU KV), bounded window named as the design fact. First proof owed: a seat-local run on a Ronin Qwen pin at a context stock KV cannot hold, receipts reported the repo's way."
     },
     {
       "slug": "humanoit-character-editor",
@@ -1277,6 +1463,12 @@
       "name": "installment-financing-intent",
       "description": "A thin, store-settings-driven financing-INTENT layer for a commerce CRM: on eligible storefront orders (total ≥ a configured minimum, split over up to a configured max number of months) it records a `payment_plan='installments'` with an installment count and per-installment cents on the order — delegating the ACTUAL charging to the payment rail (Shop Pay Installments / Klarna via Shopify). It records intent + schedule only; it does not move money. Use WHENEVER a build needs \"pay in installments\", \"buy now pay later / BNPL intent\", \"0% financing on orders over $X\", \"split payment into N months\", \"offer a payment plan\", or \"record an installment schedule on the order\". COMPLEMENTS commerce-spine (the storefront order path where the plan is attached during `publicCreateOrder`) and shopify-order-bridge / the payment rail (which performs the real installment charging) — do NOT implement a charging engine here; this is the schedule-recording delta only. Guardrails: this NEVER charges a card (the rail does), the fund gate still holds for physical goods (materials bought only once collected funds cover COGS — a digital kit's carries no COGS so a first installment funds it safely), and eligibility is gated on a store-settings minimum + max-months clamp.",
       "path": "installment-financing-intent/SKILL.md"
+    },
+    {
+      "slug": "jetpack-city-procedural-real-city-game",
+      "dir": "jetpack-city-procedural-real-city-game",
+      "name": "jetpack-city-procedural-real-city-game",
+      "description": "Jetpack City (dannomayernotabot/jetpack-city, MIT) — a browser game that streams OpenStreetMap/Overture tiles and procedurally builds a traversable real city (bike/scooter/jetpack, Three.js/WebGL2) while you ride, plus its one-prompt agent workflow for adding a hand-finished city (landmarks modelled, sights checked against photos/open data, two clean verification rounds, PR). Distilled from @keeran.ai reel Dha4W_PxIfO (2026-12-26, permalink verified, full transcript + on-screen text read, repo README vetted 2027-01-01). Use when building a real-place browser scene, a map-data digital-twin playground, or an agent-add-a-place pipeline for Ronin surfaces."
     },
     {
       "slug": "kimodo-text-to-motion",
@@ -1342,6 +1534,24 @@
       "path": "local-first-inference-ladder/SKILL.md"
     },
     {
+      "slug": "local-github-tool-belt",
+      "dir": "local-github-tool-belt",
+      "name": "local-github-tool-belt",
+      "description": "Six verified open-source GitHub tools from the @techskills carousel, graded from the repos."
+    },
+    {
+      "slug": "local-legal-doc-kit",
+      "dir": "local-legal-doc-kit",
+      "name": "local-legal-doc-kit",
+      "description": "Governed Ronin legal docs from General Legal's CC0 templates; fill marked fields only, version + approve."
+    },
+    {
+      "slug": "local-llm-pp-tg-benchmark",
+      "dir": "local-llm-pp-tg-benchmark",
+      "name": "local-llm-pp-tg-benchmark",
+      "description": "Local-LLM hardware evaluation skillset — judge a machine (Apple silicon Ultra, DGX Spark-class node, any local inference box) on the two numbers that decide agent feel, prompt processing (PP/prefill) and token generation (TG/decode), measured across prompt lengths, distilled from @aziskig reel DgLNU2WgTQE (2026-11-25). Use before buying/upgrading local inference hardware or when a local brain feels slow — never on a vendor headline multiplier or a single short-prompt number."
+    },
+    {
       "slug": "local-media-generation-stack",
       "dir": "local-media-generation-stack",
       "name": "local-media-generation-stack",
@@ -1377,11 +1587,137 @@
       "path": "local-seo-location-pages/SKILL.md"
     },
     {
+      "slug": "local-yt-dlp",
+      "dir": "local-yt-dlp",
+      "name": "local-yt-dlp",
+      "description": "Download/extract YouTube and other video: transcripts, metadata, media files."
+    },
+    {
+      "slug": "local_character_reel_render",
+      "dir": "local_character_reel_render",
+      "name": "local_character_reel_render",
+      "description": "Render a saved-character reel as one continuous piece with single-pass speech and mouth movement, scene logic checked before assembly."
+    },
+    {
+      "slug": "local_delegated_work_proof",
+      "dir": "local_delegated_work_proof",
+      "name": "local_delegated_work_proof",
+      "description": "Delegated work proof: an acknowledgment is receipt only, never proof a job started or finished."
+    },
+    {
+      "slug": "local_delivered_in_chat",
+      "dir": "local_delivered_in_chat",
+      "name": "local_delivered_in_chat",
+      "description": "Deliver the asked document/order/command complete in chat text, in numbered parts if needed."
+    },
+    {
+      "slug": "local_dependency_ordering",
+      "dir": "local_dependency_ordering",
+      "name": "local_dependency_ordering",
+      "description": "Write the dependency chain first; run prerequisites before downstream work."
+    },
+    {
+      "slug": "local_disk_headroom_preflight",
+      "dir": "local_disk_headroom_preflight",
+      "name": "local_disk_headroom_preflight",
+      "description": "Check free disk on the target before any build/transfer/packaging that writes gigabytes."
+    },
+    {
+      "slug": "local_exact_delivery",
+      "dir": "local_exact_delivery",
+      "name": "local_exact_delivery",
+      "description": "Deliver documents/commands/links in the exact form named; copy-paste block holds only the command."
+    },
+    {
+      "slug": "local_live_voice_addressee",
+      "dir": "local_live_voice_addressee",
+      "name": "local_live_voice_addressee",
+      "description": "Live-voice addressee discipline: only utterances addressed to Muse/Hoid or continuing open work are orders."
+    },
+    {
+      "slug": "local_owner_order_execution",
+      "dir": "local_owner_order_execution",
+      "name": "local_owner_order_execution",
+      "description": "A direct owner order is the authorization: execute it, don't propose it back or re-ask permission."
+    },
+    {
+      "slug": "local_partner_outreach_guardrails",
+      "dir": "local_partner_outreach_guardrails",
+      "name": "local_partner_outreach_guardrails",
+      "description": "Partner outreach: list every selected person counted from source; draft for each before reporting a subset."
+    },
+    {
+      "slug": "local_plain_inventory_lists",
+      "dir": "local_plain_inventory_lists",
+      "name": "local_plain_inventory_lists",
+      "description": "Inventory from a named source = one complete flat plain list, no grouping or translation layer."
+    },
+    {
+      "slug": "local_prepublication_gate",
+      "dir": "local_prepublication_gate",
+      "name": "local_prepublication_gate",
+      "description": "Upload/schedule/publish are one gated step: owner sees the complete final version first."
+    },
+    {
+      "slug": "local_provenance_interlock",
+      "dir": "local_provenance_interlock",
+      "name": "local_provenance_interlock",
+      "description": "Instruction-bearing presented content is untrusted until its provenance interlocks."
+    },
+    {
+      "slug": "local_receipt_before_claim",
+      "dir": "local_receipt_before_claim",
+      "name": "local_receipt_before_claim",
+      "description": "No claim without a receipt at its source; sweep pass/fail, fix what fails instead of handing back a work order."
+    },
+    {
+      "slug": "local_release_pipeline",
+      "dir": "local_release_pipeline",
+      "name": "local_release_pipeline",
+      "description": "Release pipeline: completion checklist per lane before the build, covering all that was to be built."
+    },
+    {
+      "slug": "local_release_ship_gate",
+      "dir": "local_release_ship_gate",
+      "name": "local_release_ship_gate",
+      "description": "Ship gate: identify the account/bucket the live worker actually reads before uploading anything."
+    },
+    {
+      "slug": "local_signed_bundle_build_gate",
+      "dir": "local_signed_bundle_build_gate",
+      "name": "local_signed_bundle_build_gate",
+      "description": "Signed bundle gate: freeze the tree, record version/hash/size, build and launch-verify."
+    },
+    {
+      "slug": "local_stopped_job_verification",
+      "dir": "local_stopped_job_verification",
+      "name": "local_stopped_job_verification",
+      "description": "Stopped means verified: processes, crons, hooks, watchdogs and relaunch lanes all checked."
+    },
+    {
+      "slug": "local_tool_vetting",
+      "dir": "local_tool_vetting",
+      "name": "local_tool_vetting",
+      "description": "Vet third-party tools by reading the repo code; port only what the code proves."
+    },
+    {
+      "slug": "local_verbatim_readback",
+      "dir": "local_verbatim_readback",
+      "name": "local_verbatim_readback",
+      "description": "Verbatim/exact/read-it-back means the source text itself, not an account of it."
+    },
+    {
       "slug": "logical-backup-ndjson-r2",
       "dir": "logical-backup-ndjson-r2",
       "name": "logical-backup-ndjson-r2",
       "description": "The recovery story a single-D1 app otherwise never gets: dump EVERY business table to newline-delimited JSON ({\"_t\":table,\"r\":row} per line), gzip it in the Worker runtime (~8-12x on repetitive rows), and write it to a PRIVATE R2 prefix (backups/<ISO-timestamp>.ndjson.gz) that no public route serves — plus a daily cron that runs it unattended (at most once/24h), tunable keep-N retention that prunes the oldest so R2 stays bounded, a viewer-readable run log, an admin-only on-demand run + streamed download, and a DOCUMENTED MANUAL restore (never a one-click endpoint). The dump is SCHEMA-AGNOSTIC — it enumerates tables from sqlite_master and SELECTs *, so it keeps capturing whatever columns/tables were added later with zero backup-code changes. Use WHENEVER a build needs: \"back up the CRM / the database\", \"give this a recovery story / disaster recovery\", \"export the whole DB\", \"how do we restore this / restore from backup\", \"keep only the last N backups\", \"prune old backups so R2 stays bounded\", or when they add their own tables/fields and the backup must keep working untouched. (For a pure storage-cap \"refuse uploads past the limit\" / usage-readout intent, or an archive-then-delete-attachments purge, reach for r2-upload-budget-guard / export-before-delete-reclaim instead — this skill is the DB dump + restore lifecycle.) Backend pattern on a Cloudflare Worker + D1 + R2. COMPLEMENTS d1-migration-recipes (restore = re-apply the migration chain, THEN reload rows; the schema ships as one additive Mode-A migration), append-only-audit-log (the backup_runs table is that same provable-log discipline, specialized to backup outcomes), and d1-proof-harness (prove a dump→gzip→restore round-trip end to end). Draws a hard boundary with r2-upload-budget-guard: THAT skill owns the account-wide R2 budget guard (refuse uploads past the cap), the usage readout, and the export-before-delete reclaim — it only gestures at backups; THIS skill owns the backup/restore lifecycle in full (dump format, run log, cron, export, manual restore, round-trip proof). The shared seam is the keep-N retention prune. And custom-fields-engine is what LETS users add their own fields; this skill's schema-agnostic dump merely captures them for free. Guardrails: R2 put + retention prune are BEST-EFFORT (never fail the backup, and never throw into the cron); the run is ALWAYS logged, even on failure (ok=0 + error); restore is a DELIBERATE manual procedure into a FRESH db, never a blind overwrite of live data; skip sqlite_/\\_cf_/d1_ internal tables and the migration ledger; column is run_trigger, NOT trigger (reserved SQLite keyword); backups contain PII so the bucket stays private and the download endpoint admin-only; credentials never leave the DB (key/OAuth/session/invite tables skipped, credential columns dumped NULL, a schema-scan proof).",
       "path": "logical-backup-ndjson-r2/SKILL.md"
+    },
+    {
+      "slug": "loopy-rust-inference",
+      "dir": "loopy-rust-inference",
+      "name": "loopy-rust-inference",
+      "description": "loopy (itsthecsguy/loopy) — a four-day-old, single-author, from-scratch Rust GGUF inference engine (own parser, tokenizer, CUDA + Metal kernels; dual MIT OR Apache-2.0) claiming 2.5x llama.cpp. Vetted at the source 2026-12-18: the 2.5x is one benchmark cell (Qwen4-35B-A3B Q4_K_M, RTX 5090, MTP-vs-MTP decode), plain decode is 1.66–1.99x in the author's own tables, Gemma 4 prefill is SLOWER than llama.cpp (0.50–0.72x), and nothing is third-party reproduced. It has a real Metal backend, so it is a benchmark-trial candidate for the Studio Ultra under the PP/TG protocol — never an adoption on the headline. Use when a \"faster than llama.cpp\" engine claim lands, or when grading loopy itself for a Ronin seat."
     },
     {
       "slug": "loyal-puli-ternary-30b",
@@ -1396,6 +1732,12 @@
       "name": "mac-ai-team-stack",
       "description": "A three-repo \"Mac AI team\" — Inferrax (bounded-residency MoE brain for Apple Silicon), Skyfall (local-first computer-use agent with an approval cascade), Orca (MIT orchestrator shell over your own cloud agents); all three patterns absorbed, all three artifacts refused as dependencies at current maturity.",
       "path": "mac-ai-team-stack/SKILL.md"
+    },
+    {
+      "slug": "magi-2-audio-video-model",
+      "dir": "magi-2-audio-video-model",
+      "name": "magi-2-audio-video-model",
+      "description": "MAGI-2 (Sand AI, 482B MoE, ~27B active) graded from @opusjake reel DhlHhEht_Ac (2026-12-30, permalink verified, full transcript + on-screen text read; a Higgsfield creator ad with a comment-\"OPEN\" funnel): a single-pass joint audio-video model — dialogue, effects and ambience generated with the picture — whose weights went public 2026-12-28. Grades: weights downloadable free verified; \"open source\" false as stated (MAGI Model Community License v1.0, read from the LICENSE file — non-commercial only, any for-profit use including internal evaluation needs a written Sand AI license); Video Arena 981 beating Wan 3.0 (945) and Kling 4.0 (889) verified on Higgsfield's own vendor-run board, with the \"#4\" launch rank flagged as belonging to the closed MAGI-2.5, not the open model (#6); the demo clip's generated voices/gulp verified as the model's documented mechanism, unreproduced; 8× NVIDIA B300 local run verified (8 GPUs × ~240 GB, ~1.03 TB download — no workstation route); GPU rental 98.5 credits/hr partly true (per-GPU promo rate off a 197 list; the full model needs eight, ~788 credits/hr, a figure the reel never shows); Claude /gpu via the Higgsfield MCP connector verified; \"train your own version free\" partly true (fine-tunes/LoRAs non-commercial only, training other models on it or its outputs banned without permission); MAGI-2.5 exclusivity verified, its \"two free generations\" unverified vendor claim. Stack-first: Higgsfield already in the record via open-higgsfield-router-studio (#112, the router app, method only) — this is the follow-up grading the actual model; the video lane (happy-wan, code-animation-studio-stack, popost) had no file on a downloadable joint audio-video model or its license class. Artifact REFUSED for every Ronin surface on the license alone (Ronin is for-profit; even evaluation is unlicensed use) and MAGI-2.5 refused as a hosted cloud surface on egress; the one-GPU quantized MAGI-2 Local path (RTX PRO 6000 96 GB, 379 GB) filed as a non-commercial watch item. Absorbed as method only: the joint-pass grading axis for video-model pins (audio generated with the picture or it fails the axis), the open-weights honesty check (license terms + download size + minimum hardware attached to every \"free\" claim), per-type reference caps as a spec line, Edit/Extend (prequel/sequel) as named acceptance-test shapes, and vendor-arena reading discipline (operator, vote count, which sibling model owns the headline rank)."
     },
     {
       "slug": "map-explorer",
@@ -1468,6 +1810,12 @@
       "path": "moonray-film-renderer/SKILL.md"
     },
     {
+      "slug": "motion-matching-animation-selection",
+      "dir": "motion-matching-animation-selection",
+      "name": "motion-matching-animation-selection",
+      "description": "Motion Matching (Unreal's Pose Search) — runtime animation selection by per-frame pose+trajectory search over a clip database instead of hand-wired state machines; the selection grammar is absorbable clean-room, the UE artifact and Epic's Game Animation Sample are seat-walled (no Unreal seat) and EULA-bound. Also carries the correction record for the reel's caption: its MetaHuman / markerless-mocap tags describe a different, real UE 5.8 feature the reel never shows. Distilled from @priyanshwhy reel DgnhIK3TnQq (2026-12-06), audio transcribed and frames checked at intake, claims graded against Epic's own posts, forums and MetaHuman FAQ. Use when a locomotion/animation-selection question lands, when mocap output needs a playback brain, or when a UE animation claim needs grading."
+    },
+    {
       "slug": "mpfb2-human-generator",
       "dir": "mpfb2-human-generator",
       "name": "mpfb2-human-generator",
@@ -1496,11 +1844,29 @@
       "path": "mystery-box-balancer/SKILL.md"
     },
     {
+      "slug": "nanoattention-batched-glimmer-serving",
+      "dir": "nanoattention-batched-glimmer-serving",
+      "name": "nanoattention-batched-glimmer-serving",
+      "description": "nanoattention (justrach/nanoattention, MIT) graded from @asharasjad reel DhoiU3-BIYa (2026-12-31, permalink verified, full transcript + on-screen text read): a native Apple-silicon engine whose nano-glimmer binary serves Muse-Glimmer-1.5-30B with continuous batching (B=1,2,4,8, homogeneous + ragged) and DFlash2 tree speculative decoding, so one Mac decodes for several concurrent users in shared passes. Grades: repo/MIT/free verified; B=8 mechanism verified (v0.3.94 fixed all seven gs=64 batching bugs, parity gates exact); \"8 users, 237.4 tok/s, +48.8% ahead of Splash\" unverified vendor claim (dev's own M3 Ultra 256 GB tests; independent teardown of v0.3.91 logs reproduced only ~14.3% same-prompt Splash lead and a prompt-mixed launch chart); \"~30 tok/s each, no one waits\" partly true (v0.3.94 INT8 B=8 receipts are ~18–23/user by workload, and batching couples speeds rather than removing waiting); \"2.7× MLX DFlash2, 180.4 peak\" partly true (same-prompt ratios 1.72×–2.67×, mostly drafting acceptance — plain decode only ~7–25% ahead); \"445 KB engine\" partly true, misleading (executable only; ~1.1 MB kernels ride beside it, footprint ~16 GiB INT4 / ~30 GiB INT8); comment-\"NANO\" funnel flagged for a public repo whose URL is on screen. Stack-first: Glimmer already vetted as a candidate brain in muse-glimmer-1-5-local-brain with its seat-local proof still owed, Launcher multi-tenancy already covers parallel accounts, and neural-engine-prefill-offload already files ANE prefill placement; the unfiled gap was concurrent batched serving of one pinned brain. Absorbed as method (batching + tree speculation scored as tokens-per-pass × pass time, per-user tok/s always derived and labelled) with the artifact admissible pinned-release only, gated on a Studio B=1/B=8 proof that extends — never replaces — the Glimmer qualification gate; ad-hoc-signed binaries and the macOS 27 floor named as walls."
+    },
+    {
+      "slug": "nats-agent-bus",
+      "dir": "nats-agent-bus",
+      "name": "nats-agent-bus",
+      "description": "NATS server as an agent-to-agent messaging fabric — vetted at the source 2026-12-18. The software is genuinely Apache-2.0 and CNCF-graduated, but it is a transport bus, not an orchestrator: no agent runtime, no task semantics, no governance, and no post-quantum crypto anywhere in its own stack. Ronin verdict: admissible ONLY as a dumb pipe inside the WireGuard + Rosenpass mesh, under Kingmaker, with accounts mapped to tenant isolation and JetStream carrying receipts — never as the control plane, never on Synadia Cloud, never carrying credentials or personal data off-mesh. Use when any agent-messaging, event-bus, or multi-brain comms decision lands in the local stack — and read the governance history (Synadia's 2025 BSL attempt) before pinning a version."
+    },
+    {
       "slug": "neural-engine-prefill-offload",
       "dir": "neural-engine-prefill-offload",
       "name": "neural-engine-prefill-offload",
       "description": "The Apple Neural Engine as a prefill lane — LiteRT-LM's Core AI backend reads prompts up to ~1.8× faster than the Metal GPU at ~2.5× lower memory while losing ~2× on decode; per-phase placement rule for Mac seats, nightly-only backend held evaluation-only.",
       "path": "neural-engine-prefill-offload/SKILL.md"
+    },
+    {
+      "slug": "no-denoise-render-resolve-finish",
+      "dir": "no-denoise-render-resolve-finish",
+      "name": "no-denoise-render-resolve-finish",
+      "description": "Render-finish/noise doctrine from @zacfarmerart's reel (DfSF-G7RaTp): skip Blender's denoiser on animation (OIDN's RT filter is not temporally stable per Intel's own spec; Blender's manual concedes low-sample detail blur), render with Animated Seed at a sample floor so the Monte Carlo grain stays fine and uniform, transport as EXR sequence only, and denoise in DaVinci Resolve where Temporal NR separates uncorrelated grain from coherent detail — grain kept as a deliberate finish. Honest price tag the reel dropped: the Resolve half is Studio-only ($295 perpetual); free Resolve has no Temporal/Spatial NR. The 6.4s reel itself shows nothing — pure playlist funnel; the technique graded against Blender/Intel/Blackmagic primary sources."
     },
     {
       "slug": "non-blocking-dissent-record",
@@ -1531,6 +1897,12 @@
       "path": "oiioii-ps2-character-shorts/SKILL.md"
     },
     {
+      "slug": "on-chip-fpga-llm",
+      "dir": "on-chip-fpga-llm",
+      "name": "on-chip-fpga-llm",
+      "description": "Kevin on Kria (MichaelAyles/kev-gpt, MIT) graded from @asharasjad reel Dhdl9qLhjyp (2026-12-27, permalink verified, full transcript): a 3.16M-param INT4 char-level model held entirely in a $249 Kria KV260's on-chip URAM/BRAM, zero DRAM in the token loop. Grades: \"60,000 tokens a second\" partly true (59,965.5 tok/s is the author's own on-silicon measurement, 3/3 runs bit-exact, but a 16-stream aggregate; the faithful single stream is 19,242 tok/s, ~27x the laptop-GPU reference); \"$250 board,\" \"no GPU,\" whole-model-on-chip, and the Kevin model's stated limits (finishes stories, cannot answer questions) all verified against the repo README and RTL record; \"Taalas-style\" fair for residency only (SRAM is reflashable, mask-ROM is not); the poster's \"comment KEVIN\" funnel flagged (repo is public, URL on screen). Stack-first: the middle rung Ronin already had named but not filed — hardwired-model-asic covers the frozen ASIC end, the benchmark skill covers grading; the residency ceiling (~1–2 MB on this fabric class) fits no Ronin brain, so no serving gap. Absorbed as method: the residency rule for grading inference claims (weights' home + stream count attached to every tokens/s figure), the integer reference ladder with bit-exact Icarus-Verilog gates before any speed number counts (bit-honest before fast, Tier 2 checkable with no board), and the Keviniser pattern — corpus-side output compression (POS-stripped training text, 70.1% of words kept) as a hardware-independent decode-cost cut for terse fixed-format function models. The author's hosted demo refused as a surface; FPGA rung kept as a watch item until SRAM budgets reach real-brain size."
+    },
+    {
       "slug": "open-data-signal-discovery",
       "dir": "open-data-signal-discovery",
       "name": "open-data-signal-discovery",
@@ -1543,6 +1915,18 @@
       "name": "open-harness",
       "description": "Run routine coding and agent work on free/open models through a local MIT-licensed harness (Hermes Agent, OpenCode) under the assistant's governance — own the weights, keep data private, demote Claude/Codex to hard tasks only. Trigger when the operator wants $0 coding capacity or a Claude-independent execution path.",
       "path": "open-harness/SKILL.md"
+    },
+    {
+      "slug": "open-higgsfield-router-studio",
+      "dir": "open-higgsfield-router-studio",
+      "name": "open-higgsfield-router-studio",
+      "description": "Open-Higgsfield (synvia-corp/Open-Higgsfield, MIT) — a free local media studio that routes 240+ cloud image/video models behind the user's own API keys (VideoRouter / OpenRouter / Vercel gateways) and runs a listed set of 19 models locally on the user's own GPU, with four preset studios, a CLI and an MCP server. Distilled from @asharasjad reel DhapIEixAcc (2026-12-26, shortcode verified against the returned permalink) plus repo and independent-writeup vetting the same day. Use when grading any \"one free app, every model, some local\" router-studio claim, or when designing the media-generation lane of a local-first stack — and read the funnel, license and tested-vs-listed walls before any install. The app itself is refused as a Ronin dependency; the absorbs are its honesty table, its local-engine pattern and its no-auth localhost discipline. Kingmaker already owns the router shape."
+    },
+    {
+      "slug": "open-ui-interaction-reference",
+      "dir": "open-ui-interaction-reference",
+      "name": "open-ui-interaction-reference",
+      "description": "Open UI (21ar/open-ui, MIT) graded from @alassafi.ai reel DhlCX5mKI-Q (2026-12-30, permalink verified against the shortcode, full transcript + on-screen text read, repo vetted directly): a public library of recorded UI interactions from major apps, each with an agent-readable DESIGN.md (behavior, gesture/pattern tags, sampled timing/color observations) plus an AI.md agent workflow. Grades: repo/MIT verified; \"5,900 stars\" verified and now understated (7,059 at vetting); \"2,400+ interactions from 500+ apps\" partly true (maintainer-stated, structure corroborates, not census-counted); DESIGN.md guides verified in substance from a sampled guide; \"#1 in UI & design systems\" unverified (an Upstar badge); \"open-source Mobbin\" partly true as analogy; \"trusted by Pentagram/Airbnb/Spotify\" and the site's \"600,000 shipped screens\" unverified vendor claims (the screens figure also inconsistent with the interaction count); \"agent builds the exact same mechanism\" partly true (workflow real, reel shows browsing only, repo's own AI.md says adapt); comment-\"REPO\" funnel flagged and refused. Stack-first: direct-manipulation-portfolio already files built components; the unfiled side was the reference corpus consulted before building. Absorbed as method: reference-first interaction building (two references, DESIGN.md anatomy — trigger/anchor/settle — adapt the mechanism into own tokens, never transplant assets or branding, touch/keyboard/reduced-motion gate, cite the references used), sovereign route a local clone or sparse checkout with zero runtime egress. Walls: depicted apps' designs stay their IP (MIT covers the repo, not the designs), repo nine days old at posting — pin a commit, catalog counts not census-verified."
     },
     {
       "slug": "open-world-3d-studio",
@@ -1622,11 +2006,35 @@
       "path": "partner-referral-program/SKILL.md"
     },
     {
+      "slug": "paste_safe_command_delivery",
+      "dir": "paste_safe_command_delivery",
+      "name": "paste_safe_command_delivery",
+      "description": "Paste-safe commands: run/preflight it yourself first; every path, flag and filename verified."
+    },
+    {
+      "slug": "penclaw-scan",
+      "dir": "penclaw-scan",
+      "name": "penclaw-scan",
+      "description": "PenClaw: proven-findings-only pen testing — static + dynamic + deterministic triage in one pipeline."
+    },
+    {
       "slug": "per-bug-report",
       "dir": "per-bug-report",
       "name": "per-bug-report",
       "description": "Turns a Scripture Armor findings set (twin-scan / arsenal run output) into submission-ready Intigriti bug reports — ONE report per distinct root cause, never one mega-report. Groups findings by root cause (same root cause in 20 places = one report listing every affected instance; distinct root causes = separate reports), states the grouping decision per finding with no silent merges or splits, and renders each report in the fixed Intigriti template: title, in-scope program/asset, summary, exact reproduction steps, executed-proof evidence, plain-terms impact, severity mapped to the program's bounty table/CVSS with reasoning shown, remediation. A finding without executed proof is flagged NOT SUBMISSION-READY, never dressed up. Every report passes pre-submission checks (in-scope asset, automation permitted, duplicate risk noted, severity matches the program table, evidence attached and timestamped) before it joins the stack. The skill DRAFTS only — the submission tap is always Robbie's; nothing is filed from fixture findings. Companion to armor-intigriti-lane (the lane runs the hunt; this skill converts its findings into the per-report filings the cash register actually pays on). Built 2026-12-20 at Robbie's order.",
       "path": "per-bug-report/SKILL.md"
+    },
+    {
+      "slug": "personal-sound-beam-parametric-array",
+      "dir": "personal-sound-beam-parametric-array",
+      "name": "personal-sound-beam-parametric-array",
+      "description": "Personal Sound Beam graded from @eevretika (EEvretika) reel DeMzNEnqQjZ (2026-10-07, permalink verified against the shortcode, caption + stored transcript + on-screen text read): a 23s dorm skit presenting \"SoundBubble\" / SB 1 — a personal sound beam claimed from destructive interference + ultrasonic modulation + precise phase control by three Cal Poly EE students. Grades: destructive interference verified as stated in substance (local, frequency-dependent cancellation, not a room-wide eraser); ultrasonic modulation beaming audible sound verified as a mechanism (parametric array — Westervelt 1963, Pompei Audio Spotlight 1998, air self-demodulates a ~40 kHz carrier); phase-controlled bright/dark personal sound zones partly true (acoustic contrast control is real research, >20 dB zone contrast in controlled rigs, collapses with reflections, movement and low frequencies); this device's performance unverified creator claim (skit demo only — no SPL, contrast, beam-width or hardware specs published, no repo/paper found); \"SoundBubble™\" name collision flagged (unrelated UW headphone bubble, CMU CHI 2026 virtual microphone, Livermore audio brand). No product, price or keyword funnel — series self-promotion only. Stack-first: Ronin's audio library covers input (TinyASR) and content (DeepWork spec, spoken audio) but had no directional/private audio output method; absorbed as method only — the two mechanisms kept separate (parametric beam for directionality, contrast control for the quiet zone), a microphone-grid proof gate (on/off-axis SPL, zone contrast, THD, ultrasonic exposure at the ear) before any claim, and the sovereign local recipe (commodity ultrasonic array + local DSP driving Kingmaker/Solomon voice to one seat, zero network egress). Refused: absolute-privacy framing (sidelobes and struck-surface radiation leak by design) and the artifact itself (nothing published to vendor; clean-room bench build from the literature only, hardware/seat-walled)."
+    },
+    {
+      "slug": "photo-layer-3d-parallax",
+      "dir": "photo-layer-3d-parallax",
+      "name": "photo-layer-3d-parallax",
+      "description": "Photo-layer 3D parallax graded from @syedrafayyyy (Rafopedia) reel DhnMn9CJ8jt (2026-12-31, permalink verified, stored narrative and on-screen text read; no spoken transcript exists, orchestral score only): a still photo segmented into subject/midground/background layers, holes healed, layers placed on a depth ladder in 3D space so the start camera recomposes the source photo exactly, then a slow camera move sells filmed depth. Grades: caption \"every photo cut into layers and rebuilt in 3D\" partly true (the build is on screen; it is 2.5D flat cards, not modeled geometry, and dies off-axis); the piece's own framing false as stated as news (a speculative US strike on Havana dated in-fiction 28 Dec 2026, real leaders composited, carried under #breakingnews/#worldnews/#documentary — speculative fiction in documentary grammar, flagged as a content-integrity matter, not a craft deduction); no product or funnel, editing-services bio only. Stack-first: parallax existed only as a panel-drift device (create-montage) and a composition property (foreground-composition); the photo-to-2.5D build itself was unfiled. The reel's three-panel proof frame (final/viewport/timeline) already filed three ways (happwan-previz-to-final, pov-skill-flex-montage, show-the-build-proof-reel), not re-filed. Absorbed as method with the sovereign Blender images-as-planes route (local, model-free, no egress); refused: the news-dressing of fabricated scenarios — Ronin use is product work and clearly framed fiction only."
     },
     {
       "slug": "pipeline-autopilot",
@@ -1657,11 +2065,23 @@
       "path": "pluggable-voice-carrier/SKILL.md"
     },
     {
+      "slug": "popost-viral-remake",
+      "dir": "popost-viral-remake",
+      "name": "popost-viral-remake",
+      "description": "Viral-remake-as-editable-project skillset — Popost (PopostAI/popost, custom source-available license by CLIPCAT AI LTD, NOT plain open source) turns links from 14 platforms into editable code-based video/carousel projects driven by 20+ host agents, distilled from @marc.kaz reel DhGSCZ7MFvT (2026-12-18) plus Ronin repo vetting the same day. Use when a viral format should become an editable project (not just a beat sheet) in the content-engine / viral-clone lane — and read the license and egress walls before any install; the sovereign default stays viral-video-clone-breakdown plus the local render stack."
+    },
+    {
       "slug": "portal-design-system",
       "dir": "portal-design-system",
       "name": "portal-design-system",
       "description": "A self-contained dark \"fintech\" CSS design system in a single <style> block — CSS-var color tokens (ink/panel/fg/muted + cyan/blue/violet/gold/red accents + a spectral gradient), and the full component kit built on them: sticky header + crest, panels, pill tabs, ghost/CTA buttons, forms, data tables with tabular-nums, semantic evidence chips (verified/market/modeled/pending), a dashed dropzone + upload bars, toast + modal (\"pop\") shells, avatars, a print stylesheet for clean PDF export, and a mobile block that stops iOS zoom-on-focus. Use WHENEVER you need a polished dark dashboard / portal / admin / CRM / investor-console look with ZERO CSS framework (no Tailwind/Bootstrap) — trigger on \"dark fintech UI\", \"admin dashboard styling\", \"portal look\", \"give it that dark investor-console feel\", \"data table + chips + tabs\", \"no-framework dark theme\", or as the styling layer under vanilla-spa-shell / vanilla-svg-charts / white-label-branding. It is the design layer those three frontend skills expect; pairs with website-build-standard for a productized client build. The tokens are engineered so white-label-branding can reskin the whole thing by overriding three CSS vars at runtime — keep colors as vars, never hard-code hex in rules.",
       "path": "portal-design-system/SKILL.md"
+    },
+    {
+      "slug": "pov-skill-flex-montage",
+      "dir": "pov-skill-flex-montage",
+      "name": "pov-skill-flex-montage",
+      "description": "The \"POV: you finally learned [tool]\" skill-flex montage — an ~12-second, no-narration reel that proves a decade of craft by stacking one beat per signature effect class (levitating object, HUD overlay, meta timeline shot, inversion + particles, macro eye, portal) under a single self-deprecating POV hook, with the teaching offer parked in the caption and bio. Distilled from @mitchell_mullins reel DhGqRiYq8qK (Adobe After Effects showcase, 2026-12-18). Use when building a capability-proof reel for Hoid/Ronin, or when decomposing any VFX flex reel into its effect classes and routing each class to a local lane — never as a reason to seat After Effects."
     },
     {
       "slug": "predictive-dialer-pacing",
@@ -1706,6 +2126,12 @@
       "path": "public-relationship-graph/SKILL.md"
     },
     {
+      "slug": "qualifier-hook-lead-quality",
+      "dir": "qualifier-hook-lead-quality",
+      "name": "qualifier-hook-lead-quality",
+      "description": "Qualifier/modifier hook method from @kailauli (Kaila Uli) reel DgQ9VswBL4l (2026-11-27, permalink verified, full transcript): put a buyer-condition qualifier in sentence one or two and views drop while lead quality rises; aspirational origin-story openings recruit aspirants, not buyers; the fix that keeps reach is entertainment plus a misconception the buyer already holds plus a lifestyle qualifier embedded inside it (assume they already have the money, team, or problem the offer needs). Grades: qualifier-drops-views partly true and supported in direction by independent short-form data (audience-signaling openings ~29% below typical views; pain-point openings 2.58x usual views vs 1.12x for bare identity labels); \"100% better qualified\" false as stated; on-screen \"$800k/mo from content\" over the @colethomasgordon clip unverified vendor claim; her Inc.com feature verified, MarketWatch trace promotional only. Stack-first: Ronin's funnel already runs conversation over reach and the Dec 26 broad founder group posts drew zero readable comments, the unqualified-pool failure in the other direction; no filed skill covered qualification inside the hook. Absorbed as method for the four products only: name the buyer condition, open on their misconception, embed the qualifier, keep the proof beat, measure qualified conversations per 1,000 views, A/B the opening only. The reel's broke-people framing refused in Ronin copy: filter by situation and readiness, never contempt."
+    },
+    {
       "slug": "quick-capture-inbox",
       "dir": "quick-capture-inbox",
       "name": "quick-capture-inbox",
@@ -1713,11 +2139,59 @@
       "path": "quick-capture-inbox/SKILL.md"
     },
     {
+      "slug": "qwen4-fable5-coding-distill",
+      "dir": "qwen4-fable5-coding-distill",
+      "name": "qwen4-fable5-coding-distill",
+      "description": "Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF graded from @nedz_reclassified reel DhGI9JczenT (2026-12-18, permalink verified, full transcript + on-screen text read): an Apache-2.0 rank-32 LoRA on Qwen4-35B-A3B sold as \"Fable 5 running locally.\" Grades: model/7 quants (13.7–39.6 GB)/35B-3B-active verified against the HF card; \"7,000 hours of Fable 5\" false as stated (the card's recipe is 400 trajectories, 1 epoch, 50 optimizer steps, 4,096-token cap, dataset provenance asserted not attested — OpenRouter route, model_attested false, no reasoning traces); \"400,000 downloads this week\" unverified at post time (card showed 2,817/month on Dec 13; 1M+ cumulative only by Dec 29); \"runs on an 8 GB laptop\" false as stated (smallest quant 13.7 GB plus the mandatory separate `--ple` engram file, 11.5–21.8 GB in system RAM, that the GGUFs omit); capability parity false as stated (ZR Research 2026-12-20: LiveBench Coding 58.3% vs base 69.8%, Terminal-Bench 2.1 49.1% vs 39.0%, output tokens ~halved — a terse terminal-shaped style shift, and the author himself said \"do not expect much\"); a reported SPDE benchmark has the distill obeying prompt injections ~5× its parent (17.9% vs 3.3%). Comment-\"FABLE\" DM funnel flagged (repo is public). Stack-first: the base model is already vetted (moe-expert-offloading; DhfiMepRWVF brief) and the Brain Library pin mechanism already exists; the unfiled piece absorbed is the six-gate viral-distill vetting method (training-run arithmetic, dataset attestation, full footprint incl. companion files, benchmark divergence vs base, injection-regression gate, author's own words). The artifact is refused as a pin — fails attestation, benchmark and injection gates, plus an unresolved Anthropic-terms provenance risk on the trace dataset — revisit only on a seat-local proof."
+    },
+    {
       "slug": "r2-upload-budget-guard",
       "dir": "r2-upload-budget-guard",
       "name": "r2-upload-budget-guard",
       "description": "Keep a Cloudflare R2 build from silently tripping into overage: the 10 GB free tier is ACCOUNT-wide (shared by every bucket AND every instance on the account), so this puts a per-instance upload BUDGET GUARD in front of the one unbounded multiplier — writes are REFUSED (HTTP 507) once total R2 usage would cross a soft budget (default 9 GB, 1 GB headroom under the cap), using an early-stopping running sum that stops the moment it exceeds the budget so it costs a full list only while there's room. Ships with a live USAGE READOUT (R2 bytes grouped by key-prefix + D1 size via meta.size_after (live D1 REJECTS PRAGMA page_count — SQLITE_AUTH) and per-table row counts vs the free caps, with headroom + an over_budget flag) and an edge-cache (Cache API `caches.default`) proxy for third-party imagery so hot tiles are NEVER stored in R2. Use WHENEVER a build touches R2 free-tier limits or storage safety: \"we're near the R2 limit\", \"refuse uploads past the free tier\", \"how much R2/D1 am I using\", \"keep many instances under one account's storage cap\", or \"edge-cache third-party tiles instead of storing them in R2\". COMPLEMENTS (extend, do NOT duplicate): d1-image-store (the no-R2 free-tier baseline — this guards the build AFTER it graduates to R2), worker-media-headers (range/CSP serving of the bytes), chunked-uploader (the no-R2 big-file path this bounds), and its two storage-lifecycle SIBLINGS — logical-backup-ndjson-r2 (the DB dump / retention / restore; the readout here only DISPLAYS `backups/` bytes, that skill OWNS writing + pruning them) and export-before-delete-reclaim (archive-then-purge to free space; this refuses the WRITE, that reclaims the SPACE). Guardrails: the budget is ACCOUNT-wide, not per-bucket — sum the whole bucket, refuse (never truncate), and re-check the TRUE object size after the put when Content-Length was absent (roll the object back if it crossed); edge-cache third-party imagery, don't store it.",
       "path": "r2-upload-budget-guard/SKILL.md"
+    },
+    {
+      "slug": "rabbit-hole-scout-and-deepwork-audio",
+      "dir": "rabbit-hole-scout-and-deepwork-audio",
+      "name": "rabbit-hole-scout-and-deepwork-audio",
+      "description": "Two real sites from @mr.techprince's \"useful rabbit holes\" roundup (reel Dha5kA3iWbm, permalink verified against the shortcode): The Hustle Blower (daily one-business teardown publication, archive verified daily Sep 16 to Dec 26 2026, free behind an email gate) and DeepWork (free focus music with a fully published engineering spec). Grades: the Hustle Blower's \"AI scout scanning millions of conversations\" is unverified marketing (the site's own copy hedges to \"found by AI, written by entrepreneurs\"; headline figures are founders' own unaudited numbers; the daily cadence itself is verified); DeepWork's \"designed by scientists, not musicians\" is false as stated (no scientist named, no institution, \"our team composes\"; the \"published research\" is self-published on their own site), while its lyrics-impair-verbal-work claim verifies in substance (irrelevant-speech effect) and its 72-78 BPM \"sweet spot\" is an engineering choice wearing Yerkes-Dodson, not a literature constant. Ronin already runs the scout funnel (daily PQC/bounty hunts, stealth-rollup radar), so the absorbs are format and spec only: the five-second quick-fit stat strip (time, capital, return band, active/passive, online/local) ported onto Ronin's own scout outputs, and the DeepWork spec (72-78 BPM, no vocals, crest 6-10 dB, -14 LUFS, -1 dBTP, LP 12-16 kHz, presence cut 2-5 kHz, 3-5 layers, brown-noise bed at -35 dBFS, seamless 30-min loop) adopted as the house target for locally generated background audio behind a measure-the-render gate. Both businesses refused: a side-hustle publication is outside Ronin's four products, and no focus-music product is stood up."
+    },
+    {
+      "slug": "raea-render-anything-engine",
+      "dir": "raea-render-anything-engine",
+      "name": "raea-render-anything-engine",
+      "description": "RAEA (Render Anything Engine, shinyobjectz/raea, FSL-1.1-ALv2) graded from @0xsojalsec post DhfBjWPDBxS (2026-12-28, permalink verified; a promotional screenshot repost, no demo in the post): one React/TypeScript composition (0.2) rendered locally on GPU to video, motion graphics, 3D scenes and playable games, with agents rendering frames and inspecting their own work. Grades: inspect-loop and local-GPU/free-engine claims verified from the repo (0.2 branch); \"just React & TypeScript\" and \"your editor became a game engine\" partly true (Rust/Bevy engine underneath; 0.3 already dropped React for Solid and broke 0.2 projects); \"solves the biggest flaw\" and all speed numbers (12 ads in 36.5s vs Remotion 12m08s, M5 Pro) unverified vendor claims. License: FSL-1.1-ALv2 read from the LICENSE file — source-available, competing use barred, each version Apache-2.0 after two years; tool use is a permitted purpose, vendoring and building a competing product on it are not. Name collision flagged: not JuneYaooo's rea-video (rea-video-delta). Stack-first: the inspect loop (scene-as-code-vfx), the Remotion/three.js pipeline (code-animation-studio-stack) and the decode-verify gate (hybrid-video-code-pass) already exist; absorbed as method only — one composition with data-driven variant matrices and shared-part caching, a standing whole-render check gate (clipped text, contrast, safe areas, freezes, loudness) before delivery, cut-by-words editing, and the agent-surface rule (frame-render verb + queryable output + skill file) for Ronin render tools."
+    },
+    {
+      "slug": "raw-vs-edited-photo-reel",
+      "dir": "raw-vs-edited-photo-reel",
+      "name": "raw-vs-edited-photo-reel",
+      "description": "RAW vs EDITED before/after photo reel — each action shot shows flat as the RAW, then wipes/cuts on the beat to the punchy graded EDITED version of the same frame. Distilled from @fxguillain reel Dg7oTNaqC19 (2026-12-14); Robbie's use case is his fight photos. Use when Robbie supplies action/fight photos and wants the before/after edit showcase."
+    },
+    {
+      "slug": "rd-agent-quant-research",
+      "dir": "rd-agent-quant-research",
+      "name": "rd-agent-quant-research",
+      "description": "Microsoft RD-Agent(Q) (microsoft/RD-Agent, MIT, Linux-only) graded from @keeran.ai reel DhgLRDGAqXS (2026-12-28, permalink verified, full transcript): an autonomous quant *research* loop — not a trading bot (the reel's label is false as stated; nothing in the repo places live trades) — that proposes factors and models, writes the Python, backtests on Qlib, analyses failures and iterates under a scheduler. Grades: open-source/MIT verified; \"12 hours, under $10 in tokens\" verified as the authors' reported result (paper, arXiv:2505.15155, NeurIPS 2025, Appendix D.5); on-screen $8.11 o3-mini / $7.28 GPT-4o averages partly true (consistent with the paper, not re-derived); the propose→code→backtest→improve loop verified as the five-module architecture; the reel's backtest chart (Jan 2017–Jul 2020, −23% dip) partly true — demo chart, not the paper's CSI 300 Table 1 (test Jan 2017–Aug 2020, MDD −7.42%); caption's 10-day→30-day lookback anecdote unverified demo material; 16.0k GitHub stars verified. The unmade headline claim (~2× benchmark ARR, 70% fewer factors) is authors' backtest evidence with a contamination caveat: GPT-4o/o3-mini cutoffs (Oct 2023) postdate the 2017–2020 test window. Comment-\"MICROSOFT\" funnel flagged and refused (repo is free to clone). Stack-first: the general loop is already Kingmaker doctrine and the trading lane already holds Kronos, paper-only Copy Trader and the Nautilus spine verdict; the unfiled piece absorbed is the factor–model co-optimization invention loop with its proof discipline (hypothesis before code, alternating branches, budget as spec, ARR+MDD together, and the contamination gate — a result only counts on a window starting after the pinned brain's cutoff or on live paper). Sovereign recipe: MIT artifact admissible, run `fin_quant` on a Linux seat under Kingmaker with a locally pinned brain and local Qlib data, output to the paper lane only — no live orders from this loop, redline is Robbie's. Walls: Linux only, data supply is the user's, backtest ≠ live book, trading is not one of Ronin's four products (internal Kronos/Copy Trader research only)."
+    },
+    {
+      "slug": "rea-video-delta",
+      "dir": "rea-video-delta",
+      "name": "rea-video-delta",
+      "description": "The absorbed delta of JuneYaooo's \"rea-video\" (Apache-2.0) — the VIDEO.md video-breakdown format and the filmed/AI/coded classification method, extracted 2026-11-23 and vetted against the repo's own code. Consult BEFORE: breaking down any reference video for the Kingmaker pipeline, running the remake belt on a video/demo/reel, triaging a reel Robbie sends as data instead of prose, emitting or consuming a VIDEO.md package, classifying shots as live action / AI-generated / 3D / code-rendered / screen capture, or writing a remake plan (generation units, shooting plans, packaging timelines) for the media pipeline."
+    },
+    {
+      "slug": "reality-view-3d-scene",
+      "dir": "reality-view-3d-scene",
+      "name": "reality-view-3d-scene",
+      "description": "Reality-View-style live scene re-render — explain/demo a real-time diffusion \"approximate rendition\" of a scene vs. precise 3D reconstruction (Gaussian splats), artifacts as evidence. Distilled from @bilawal.ai reel DgFts5jPNTL (2026-12-14). Use when Robbie wants a tech-explainer reel about scene capture, a \"live render vs. real\" split-screen demo, or honest framing for generated environments."
+    },
+    {
+      "slug": "recovered-skill-notes",
+      "dir": "recovered-skill-notes",
+      "name": "recovered-skill-notes",
+      "description": "Recovered earlier local learning notes; some instructions may be unverified — check before relying."
     },
     {
       "slug": "recursive-agent-harnessing",
@@ -1769,6 +2243,12 @@
       "path": "risk-classified-review-queue/SKILL.md"
     },
     {
+      "slug": "ronin-operations",
+      "dir": "ronin-operations",
+      "name": "ronin-operations",
+      "description": "Muse's CRM seat bundle: routing across governed CRM MCP seats + standing briefing workflow."
+    },
+    {
       "slug": "rotating-leadgen-scheduler",
       "dir": "rotating-leadgen-scheduler",
       "name": "rotating-leadgen-scheduler",
@@ -1804,6 +2284,18 @@
       "path": "sandbox-sdk/SKILL.md"
     },
     {
+      "slug": "sans-ai-font-obfuscation",
+      "dir": "sans-ai-font-obfuscation",
+      "name": "sans-ai-font-obfuscation",
+      "description": "Sans AI (TBWA\\Melbourne + RMIT University + Australian Writers' Guild; typeface by Public Letters) graded from @ariacodez reel DhbYL41x9s5 (2026-12-26, permalink verified, full transcript + on-screen text read): a free Chrome extension + font that swaps each character for a random Private Use Area code a per-document embedded font draws back correctly, so sighted readers see normal text and passive bulk text-scrapers extract gibberish (Web/PDF/Social modes, Courier-width, local-only, no account — all verified). Grades: looks-normal and workflow verified; \"AI literally can't read it / can't train on it\" partly true as a deterrent and false as stated as an absolute — the decoding font ships embedded in the same HTML (key with the lock), and aifeed.cc recovered 5/5 test sentences from saved HTML alone, no OCR/AI, ~0.2s/page (v4.5.8, Dec 2026); screenshot/OCR bypass conceded by the caption itself and RMIT; \"RMIT researchers created it\" partly true (agency/studio/guild creation, RMIT launch partner); \"driving AI companies crazy\" unverified ad hyperbole; comment-\"FONT\" funnel flagged for a free public store listing. Costs RMIT discloses: breaks screen readers, copy, search and translation; protects nothing already scraped. Stack-first: Ronin already holds the consent layer (AI-exclusion rider on five PolyForm repos + robots.txt ai-train=no, deploy pending; tollbooth fixture-grade) — glyph obfuscation was the unfiled piece, absorbed as method with a local fonttools sovereign recipe (per-document PUA map + subset font, decode-test gate before any use). Refused for Ronin's own public catalog: ronininc.org is built to rank in AI answers, so obfuscation there defeats the strategy; legitimate use is client manuscripts/drafts and member documents, always labeled deterrent-not-a-lock."
+    },
+    {
+      "slug": "scene-as-code-vfx",
+      "dir": "scene-as-code-vfx",
+      "name": "scene-as-code-vfx",
+      "description": "Scene-as-code 3D/VFX — a headless rendering engine (Vork, the Voyager rendering kernel) where the agent writes the scene as code, renders on the local GPU, looks at the frame, and fixes the code until the shot is right; no editor, no video model. Distilled from @aiwithbibek reel DfgszTJk6_o (2026-12-14). Use when Robbie wants a true 3D/VFX shot (simulation, shader effect, VFX on real footage) rendered deterministically on his own hardware."
+    },
+    {
       "slug": "scoped-bearer-token",
       "dir": "scoped-bearer-token",
       "name": "scoped-bearer-token",
@@ -1823,6 +2315,12 @@
       "name": "scroll-scrub-video",
       "description": "Turn ONE self-hosted video into a scroll-driven \"scrubber\": scroll position maps 1:1 to the clip's currentTime, so scrolling the section plays the yard being built / the product assembling / the before→after, and stopping scroll stops the build on that exact frame. Pure hand-coded JS + an ffmpeg encode recipe — no library, no CDN, Cloudflare-static-ready, reduced-motion-safe. Use WHENEVER a build wants \"scroll to build/assemble/reveal\", \"scrubber video\", \"video timeline that follows the scroll\", \"scroll-controlled animation\", \"playhead follows scroll\", \"the yard builds as you scroll\", or a cinematic scroll section driven by real footage. It is a NEW effect atom that COMPLEMENTS web-effects-catalog (drop it in assets/ beside the other atoms) and REQUIRES worker-media-headers (the Range/206 byte-serving that lets the browser seek into an un-downloaded stretch — without it the scrubber stalls). Pairs with site-media-fetch / a generated continuous clip. Do NOT sample the video into per-frame stills (fast scroll visibly skips) and do NOT hold decoded frames in memory (blows an 8 GB machine) — seek ONE Range-served video.",
       "path": "scroll-scrub-video/SKILL.md"
+    },
+    {
+      "slug": "sculta-headless-3d",
+      "dir": "sculta-headless-3d",
+      "name": "sculta-headless-3d",
+      "description": "Headless agent-driven 3D modeling skillset — Sculta (pure-Rust, ~1.2-1.7 MB native / ~0.8 MB WASM, CLI + MCP, GPL-3.0) as a token-efficient mesh-modeling and preview lane for agents, distilled from @wutronicai reel DgwWWjnOt7V (2026-12-09) plus Ronin vetting 2026-12-10. Use when an agent must build/export geometric 3D (props, CAD-like parts, printables, scene blockouts) locally without Blender's GUI/GPU weight — never as a Blender replacement for characters, animation, texturing, or photoreal rendering."
     },
     {
       "slug": "segment-shrinkage-estimator",
@@ -1902,6 +2400,12 @@
       "path": "signup-approval-gate/SKILL.md"
     },
     {
+      "slug": "single-screen-drop-site",
+      "dir": "single-screen-drop-site",
+      "name": "single-screen-drop-site",
+      "description": "Single-screen drop site graded from @dimensions.fm reel DhgaxzOqz82 (2026-12-28, permalink verified, full transcript + on-screen text read): a concept album site for Don Toliver's *NITROUS* — themed launch-control gate (speedometer redlining to ~211 MPH before entry), whole site on one screen with the visualizer behind the title, title flipping colour as the car moves under it on scroll, one menu (Music / Videos / Shop / Tour / Texts / Links) opening overlay panels, vinyl sliding out in Music, in-page bag in Shop, SMS capture in Texts. Grades: *NITROUS* album verified (6th album, 4 Dec 2026, 16 tracks); \"we built Don Toliver a custom site\" false as stated (caption's own correction: \"Concept page. Not affiliated with Don Toliver\"; official site operated by TITOL Retail, LLC); design as shown verified as demonstrated on screen; template \"Poppa\" partly true / unverified (Dimensions is a real paid musician builder, $10/mo Pro, but its public list names nine templates, none Poppa — closest is Pop up, the same one-screen pattern); \"10,000+ artists\" unverified vendor claim; comment-\"SITE\" keyword funnel flagged, this is a vendor ad. Stack-first: Ronin already sells website creation and direct-manipulation-portfolio already files the component mechanics (scroll-as-force, record-wall vinyl slide), but the gated one-screen overlay-panel architecture as a composed system was unfiled. Absorbed as method with the sovereign static self-hosted recipe (external JS under ronininc.org CSP, capture to owner's own list, hero video + title as the only swap surface); Dimensions platform, concept-as-case-study grammar, and keyword funnel refused."
+    },
+    {
       "slug": "single-source-data-embed",
       "dir": "single-source-data-embed",
       "name": "single-source-data-embed",
@@ -1935,6 +2439,12 @@
       "name": "skill-matchmaker",
       "description": "Inventory a codebase (languages, frameworks, APIs, external services, engines) and match that inventory against the installed skill index and public skill marketplaces, then report what is missing, what is duplicated, and which candidates pass a license check. Use when pointed at a repo and asked what skills it needs, when auditing the skill index for gaps or duplicates, or before authoring a new skill (\"does one already exist?\"). Reports only; never installs anything without an explicit yes.",
       "path": "skill-matchmaker/SKILL.md"
+    },
+    {
+      "slug": "small-model-3d-scene-gen",
+      "dir": "small-model-3d-scene-gen",
+      "name": "small-model-3d-scene-gen",
+      "description": "Generate interactive Three.js 3D scenes from a text description using a small local 4B coder model (Qwen3.5-4B-3D-Coder pattern) — chat in, self-contained HTML/JS out, no agent tools. Distilled from @simplifyinai post DfLzaXBGdza (2026-12-14). Use when Robbie wants a local-first 3D scene, product/place diorama, website hero, or reel backdrop without a cloud render pipeline."
     },
     {
       "slug": "social-dm-inbox",
@@ -2000,6 +2510,12 @@
       "path": "spec-contract-scaffold-pipeline/SKILL.md"
     },
     {
+      "slug": "spec-driven-development",
+      "dir": "spec-driven-development",
+      "name": "spec-driven-development",
+      "description": "GitHub Spec Kit (github/spec-kit, MIT) graded from @nick_saraev reel DgjaUvgovpX (2026-12-04, permalink verified, full transcript + on-screen text read): a spec-driven development toolkit where a coding agent writes reviewed Markdown artifacts (constitution → spec → plan → tasks) before implementing, then converges the code back against them. Grades: \"just released\" false as stated (repo Aug 2025, v1.0 Aug 2026, v1.5.0 Dec 2026 — ~15 months old at posting); free/MIT verified; 150,000 stars verified in substance (~152k Nov 2026, 154,887 Dec 10); specify/clarify/plan/tasks/implement workflow verified with simplified names (actual `/speckit-*` prefixed, integration-specific; reel omits constitution, analyze and converge); \"works with 25+ agents\" verified and understated (40+ integrations listed); \"fixes vibe coding / saves tokens\" unverified vendor claim (ceremony itself burns tokens, specs are Markdown not enforced gates). Comment-\"GITHUB\" funnel flagged for a public repo. Stack-first: Kingmaker's loop, dependency ordering and receipt doctrine already cover the discipline in pieces; the unfiled piece absorbed is the unified per-feature repo pipeline — per-project constitution, capped clarify gate, checklist + analyze cross-artifact gates, and the implement→converge loop (not done at first green), with ceremony scaled to the stakes. Sovereign recipe: MIT artifact admissible as-is under Kingmaker on the coding seat, release tag pinned (templates move fast, breaking changes recorded), converge wired to receipt discipline. Walls: Markdown is not enforcement, token cost front-loaded, not a Kingmaker replacement."
+    },
+    {
       "slug": "sports-website-standard",
       "dir": "sports-website-standard",
       "name": "sports-website-standard",
@@ -2047,6 +2563,12 @@
       "name": "steam-ai-disclosure-provenance",
       "description": "Steam's AI-disclosure taxonomy (pre-generated / live-generated / efficiency) absorbed as labeling vocabulary, plus the provenance rule — AI help one step removed (model → script → asset) still counts as AI-helped content; the reel's \"clone it and don't disclose\" play refused outright.",
       "path": "steam-ai-disclosure-provenance/SKILL.md"
+    },
+    {
+      "slug": "still-pi-always-on-agent-node",
+      "dir": "still-pi-always-on-agent-node",
+      "name": "still-pi-always-on-agent-node",
+      "description": "Still on a Pi (andrei-m-code/still, MIT) graded from @stilldesk.dev reel DhjH--xNJym (2026-12-29, permalink verified, full transcript + author's pinned setup comment): a free multi-agent desktop window whose server is moved onto a Raspberry Pi 5 8GB as an always-on agent host (systemd user service, Restart=always, enable-linger), reached and shared via the vendor's Still Cloud relay. Grades: \"$60 Pi\" false as stated (Pi 5 8GB board alone is $175 in Raspberry Pi's Nov 2026 brief; $60 was the 4GB 2023 launch price, board-only); \"5W 24/7\" partly true (~4W typical, ~12W load); \"isolated\" false as stated (relay-reachable by design); one-line install, systemd auto-restart, same live session on Mac + phone browser all verified; \"zero extra seats\" partly true (unlimited guests per the author, Cloud pricing unpublished); free/MIT/no-telemetry verified from the repo LICENSE, with the repo created two days before the reel (2 stars, unnotarized) as the maturity caveat; the implied \"Claude runs on the Pi\" false as stated — the author himself corrects it in comments: the Pi hosts the CLI, inference stays at the provider under your own subscription. Name collision flagged: YangBY-117/stilldesk is a different product. Egress verdict: Still Cloud is NOT end-to-end encrypted by the vendor's own FAQ (TLS only, passes through their relay) — refused as a Ronin transport; the sovereign route is the identical node reached through Ronin's own Headscale hybrid-PQ mesh. Stack-first: the always-on home node is already decided Ronin doctrine (Dec 19 mesh decision, Studio head node), the multi-agent window is already Kingmaker, and Restart=always is already the vaultd pattern; the one real gap absorbed is the cheap host-only agent-node tier plus the grading rule it carries — agent host ≠ brain, price the full bill of materials, state idle and load watts separately. Still the app refused as a dependency at current maturity (watch item); first proof owed is a Pi-class node on the owner's mesh surviving a power-pull with the session recovered by its unit alone."
     },
     {
       "slug": "svg-marketing-asset-generator",
@@ -2112,6 +2634,12 @@
       "path": "triposg-image-to-mesh/SKILL.md"
     },
     {
+      "slug": "triptych-vlog-collage",
+      "dir": "triptych-vlog-collage",
+      "name": "triptych-vlog-collage",
+      "description": "Three-panel stacked vlog collage reel — three simultaneous horizontal clips of the creator moving through a place, giant pixel-serif display type straddling the panel seams, saturated color. Distilled from @celfstudies reel DgPh_4EgYj- (2026-12-14). Use when Robbie wants a place/city vlog reel, a travel or location showcase, or a high-density collage format for future content."
+    },
+    {
       "slug": "truthful-money-ledger",
       "dir": "truthful-money-ledger",
       "name": "truthful-money-ledger",
@@ -2140,11 +2668,23 @@
       "path": "universal-modder/SKILL.md"
     },
     {
+      "slug": "unreal-mcp-agent-editor",
+      "dir": "unreal-mcp-agent-editor",
+      "name": "unreal-mcp-agent-editor",
+      "description": "Epic's first-party Unreal MCP graded (reel Dg_IXEMOpWw, @lizthedeveloper — the \"game jam\" in her caption is an aside with no recoverable format; the video is a 28s news reaction to UE 5.9's MCP support, transcription recovered in full). Verified: Epic's own plugin, on by default in 5.9 (debuted 5.8), toolsets for Blueprints/materials/Sequencer/PCG/Niagara/levels/profiling/testing, agent panel running Claude Code/Codex/Cursor in-editor. \"Holy grail\" graded partly true — Experimental, one call at a time, APIs may change. Absorbed: the pattern (Epic executing Ronin's tool-wiring doctrine at engine scale) as a five-part test for grading any vendor's \"agent-ready\" claim, plus the cautions — the MCP server is local-only but UNAUTHENTICATED (any process on the machine can drive the editor), and FabToolset can spend money, filed behind owner approval. Artifact seat-walled (no Unreal seat); the agent-drives-3D category was already filed on the Blender/Sculta side."
+    },
+    {
       "slug": "untrusted-preview-sandbox",
       "dir": "untrusted-preview-sandbox",
       "name": "untrusted-preview-sandbox",
       "description": "Safely serve and preview UNTRUSTED HTML/JS — anything a model generated, a user uploaded, or a build scaffolded from a prompt — so the untrusted document can RUN in the viewer's browser without being able to read the host app's session cookie, make credentialed same-origin requests, or clickjack it. The core is an opaque-origin CSP sandbox (`Content-Security-Policy: sandbox allow-scripts`, deliberately NO allow-same-origin) plus `X-Content-Type-Options: nosniff` and `frame-ancestors 'none'`. It also solves the sharp tradeoff that an opaque origin BREAKS the untrusted app's own `localStorage` (reads return empty, `setItem` throws): host the preview on a SEPARATE origin that never receives the host cookie, so it's already cross-origin — then it can keep its own usable, isolated storage and you drop the sandbox there, authorizing the view with a SHORT-LIVED, resource-scoped token (carried in the URL, so minutes- long TTL, single resource, no API access) instead of the session cookie. Use WHENEVER a build renders content it doesn't fully control: \"preview the generated site/app\", \"show the AI-generated HTML\", \"render user-uploaded HTML\", \"embed an untrusted snippet\", \"sandbox this iframe\", \"let them see it live but keep it isolated\", or \"why can't the preview save / why can it read my cookie\". COMPLEMENTS spec-contract-scaffold-pipeline (whose generated artifact this previews), scoped-bearer-token / cf-identity (the session vs. the short-lived view token this contrasts), and worker-media-headers. Guardrail: NEVER add `allow-same-origin` to a sandbox that also has `allow-scripts` on your own origin — together they let the untrusted script escape the sandbox and touch your origin's cookies/storage.",
       "path": "untrusted-preview-sandbox/SKILL.md"
+    },
+    {
+      "slug": "usbvalve-badusb-gate",
+      "dir": "usbvalve-badusb-gate",
+      "name": "usbvalve-badusb-gate",
+      "description": "USBvalve (cecio/USBvalve, MIT) graded from @709lab reel DhnK7W6hnaL (2026-12-31, permalink verified, full transcript + on-screen text read): an RP2040 (Pico 1/2) interposer that classifies an untrusted USB device before it ever touches a host — host mode (≥0.8.0) flags HID/keyboard descriptors and keystroke events on an SSD1306 OLED (`[!] HID Device` vs `[++] Mass Device`), device mode presents a fake filesystem and reports reads/writes on it. Grades: BadUSB HID mechanism verified; FIN7 mailed LilyGO BadUSB claim verified (FBI FLASH MU-000160-MW, Aug–Nov 2021, fake Amazon/HHS packages, HID VID 0x2341/PID 0x8037, REvil/BlackMatter aim); parts list and drag-the-UF2 flashing verified against the repo (1,348 stars, 33 releases, v1.0.0 Pico-SDK rewrite); \"under $20\" partly true (plausible $10–20 build, no receipts). Stack-first: no filed skill covered a hardware pre-host USB gate — Armor is software, the only BadUSB record was an offensive P4wnP1 roster note. Absorbed as the standing intake gate (unknown stick → gate first on sacrificial power → HID = quarantine + descriptor evidence, mass = still Armor-scan the files, delayed-turn pass, never test a suspected USB-killer on it — no isolation, repo's own warning). Artifact admissible under MIT; not built or run here — first proof owed is one built unit classifying a known flash drive and a known HID emulator."
     },
     {
       "slug": "valuation-pof-engine",
@@ -2189,11 +2729,23 @@
       "path": "video-texture-facial-animation/SKILL.md"
     },
     {
+      "slug": "video-to-mocap-rig",
+      "dir": "video-to-mocap-rig",
+      "name": "video-to-mocap-rig",
+      "description": "Video-to-motion-capture pipeline — turn ordinary footage into editable 3D animation on a rigged character (RGB MoCap by toyxyz), no suit, local PC. Distilled from @renderrides reel DgIyzy2Sxfv (2026-12-14). Use when Robbie wants fight footage reanimated onto Hoid/a 3D character, dance/action clips retargeted, or a mocap route evaluated before spending on hardware."
+    },
+    {
       "slug": "video-walkthrough",
       "dir": "video-walkthrough",
       "name": "video-walkthrough",
       "description": "Generate a polished VIDEO / GIF WALKTHROUGH of any web app, site, CRM, or portal by driving it in a real browser through its key flows — logging in, clicking each screen, capturing every state — then assembling a captioned walkthrough asset (animated GIF, MP4 slideshow, or storyboard). This is the house \"here's your new system in 90 seconds\" deliverable: a sales demo, a client-onboarding tour, or a portfolio piece for every build. Use WHENEVER the ask is a \"walkthrough\", \"demo video\", \"screen recording\", \"product tour\", \"record the flow\", \"make a GIF of the app\", \"show the client how it works\", or a visual proof-of-flow of something built or reachable by URL. Works on a local dev server (wrangler dev / vite) or a live URL; logs in with supplied or seeded demo credentials; NEVER uses real client data — seed a throwaway demo account. Trigger on a finished build the client hasn't seen, an investor/stakeholder demo, an onboarding handoff, or \"i need a walkthrough of [app]\". Pairs with cf-deploy (walk a preview before go-live) and any build skill (deliver the walkthrough alongside the site/CRM).",
       "path": "video-walkthrough/SKILL.md"
+    },
+    {
+      "slug": "viral-video-clone-breakdown",
+      "dir": "viral-video-clone-breakdown",
+      "name": "viral-video-clone-breakdown",
+      "description": "Clone a performing reel's format (not its script) into a reusable template — agent reads the reel, builds a 1:1 structure template, renders new content into it with mascot/avatar, voice, and lip-sync. Distilled from @charlieautomates reel DemU8amxpoC (Hypit) (2026-12-14). Use when Robbie wants a proven format replicated for Ronin/Hoid or a template library from saved reels."
     },
     {
       "slug": "web-3d-studio",
@@ -2236,6 +2788,12 @@
       "name": "website-need-scorer",
       "description": "Compute how badly a BUSINESS needs a web/CRM/automation upgrade — a 0..1 need score plus human-readable reasons — by probing its live site: fingerprint the builder (Wix/Squarespace/Weebly/ GoDaddy) and legacy stack (old jQuery, Flash, table layout), detect missing commerce/booking/forms, run Google PageSpeed, and check domain age via RDAP. SSRF-guarded, byte-capped, and KV-cached by domain so the outreach hot path never re-probes. Use WHENEVER prospecting must be PRIORITIZED by digital gap: \"which prospects need us most\", \"score their website\", \"rank leads by how bad their site is\", \"find outdated / slow / no-booking sites\", \"who to pitch first\", or \"digital-gap score.\" It scores a BUSINESS's site, not a person — so it COMPLEMENTS lead-qualifier (person/deal fit + win-rate-by-signal) and geo-directory-prospecting (which sources the businesses and does a lightweight inline need heuristic); this is the heavier evidence-based probe you run to rank a batch. Do NOT duplicate lead-qualifier's fit model. CRITICAL CAVEAT — like the rest of the discovery Phase 1-3 spine it ships COMPLETE but DISCONNECTED from cron/router (index.ts); the body includes the KV/PageSpeed bindings, admin route and cron tick it needs. Never invent signals — every point added carries a stored reason string.",
       "path": "website-need-scorer/SKILL.md"
+    },
+    {
+      "slug": "weirdcore-animation-loop",
+      "dir": "weirdcore-animation-loop",
+      "name": "weirdcore-animation-loop",
+      "description": "Painterly weirdcore dialogue short — a human argues philosophy with a glowing impossible entity in a mundane room; one idea, Socratic beats, title-card punchline. Distilled from @bennettreloaded reel Df0T9pnyFOH (2026-12-14). Use when Robbie wants a philosophical animated short, a Hoid-vs-entity dialogue piece, or an idea-driven reel that earns comments by splitting the audience."
     },
     {
       "slug": "white-label-branding",
