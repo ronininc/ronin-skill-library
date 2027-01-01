@@ -1,0 +1,25 @@
+name: local_plain_inventory_lists
+title: Plain inventory lists
+description: Answer an inventory drawn from a named source system, document or file set with one complete flat plain list on the first reply, with no grouping or translation layer.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:df20da7b
+  - assistant-msg-1179e14e
+  - message:089efc37
+  - assistant-msg-0ad192d4
+  - message:9337b3ba
+  - message:826c14c4
+  - /opt/muse/skills/self-awareness/SKILL.md
+  measurement:
+    proxy_metric_id: user_format_correction_followups
+    success_criterion: Over 28 days, zero user messages correct the format, grouping or completeness of an inventory or abilities answer, against the four correction baseline in this window covering a grouping correction, a repeated grouping correction, a request for list form and a completeness challenge.
+    window_days: 28
+  needs_review: false
+  rationale: One exchange in this window needed four user corrections to get a plain complete list. The user said not to put abilities in that format and to just tell what they are (message:df20da7b), the next answer still grouped them under Water, Earth, Fire and Air headings (assistant-msg-1179e14e), the user objected that the elements were still there (message:089efc37), a later abilities answer arrived in prose and drew a request for a list (message:9337b3ba), and its first version omitted a tier and drew a completeness challenge (message:826c14c4). The same friction is recorded as a standing correction in the alignment synthesis, so memory alone has not held it. Skill search for flat plain list and inventory format returned no covering skill. This skill codifies the first answer rule and a count check against the source, which is the exact point where each correction landed. The skill is now scoped to inventories drawn from a named source system, document, registry or file set. It expressly does not cover questions about Muse own capabilities and does not supersede the self awareness skill rule in /opt/muse/skills/self-awareness/SKILL.md to organize capability answers around the user life domains and active projects.
+  review_after: 2026-11-18T15:41:36.796976+00:00
+  reviewed_at: 2026-10-21T15:41:36.796976+00:00
+  run_id: sirun_76ef38ee69254149b1d846313e9c5602

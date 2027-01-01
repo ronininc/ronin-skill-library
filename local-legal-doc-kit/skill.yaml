@@ -1,0 +1,10 @@
+name: local_legal_doc_kit
+title: Local legal doc kit
+description: 'Governed legal-document pipeline for Ronin Inc built on General Legal''s CC0 attorney-drafted template library (12 templates in LLM-optimized markdown with marked fill-in fields): NDAs, MSAs, privacy policies, terms of use, offer letters, DPAs. The template is the fixed source of truth; Solomon fills marked fields only; every document is versioned and approved before use. Trigger when Robbie needs a contract, policy, or client onboarding doc.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

@@ -1,0 +1,24 @@
+name: local_github_tool_belt
+title: Local github tool belt
+description: 'Six vetted GitHub tools from the @techskills reel (2026-10-03): ad-audit skill, finance terminal, trading agent, agent stealth browser, HTML-to-video renderer, AI media studio — mapped to Solomon''s engines with license verdicts and audit-boundary intake. Trigger when Robbie wants any of these absorbed under Solomon''s governance.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  evidence_handles:
+  - file:/home/hatch/workspace/custom-skills/local-github-tool-belt/SKILL.md
+  - inventory-revision:43b57db59ac1427dbbb3590587f359f1041fbfef0065b590ceecabdd74e25c7b
+  - file:/home/hatch/workspace/custom-skills/local-app-remake-belt/SKILL.md
+  - inventory-revision:15deb11a2e4af12f3c47c58e7a8dfd2e50dd20b56e3e728084d02b1353e255d5
+  measurement:
+    proxy_metric_id: managed_skill_inventory_count
+    success_criterion: Active managed custom skills fall from 10 to 9, the retired catalog no longer surfaces in skill_search discovery, remake runs in the window still produce a behavior spec and a license verdict per tool, and zero delegated or scheduled failures cite the retired catalog absence.
+    window_days: 14
+  rationale: Retirement half of the consolidation in this batch. The merged local_app_remake_belt proposal in this batch carries forward this catalog's durable verdicts (claude-ads MIT dock, FinceptTerminal AGPL dual-license reverse-engineer only, Vibe-Trading infrastructure only, camofox allow-list, hyperframes Apache-2.0, open-generative-ai key protocol) plus the audit-boundary wrapper, so no safety content is lost when this dated 2026-10-04 snapshot leaves active discovery.
+  review_after: 2026-11-07T15:28:01.894816+00:00
+  reviewed_at: 2026-10-24T15:28:01.894816+00:00
+  run_id: sirun_df232d14fb31400ca37d88703d0b21b5

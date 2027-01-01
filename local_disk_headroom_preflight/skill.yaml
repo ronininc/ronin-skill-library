@@ -1,0 +1,21 @@
+name: local_disk_headroom_preflight
+title: Disk Headroom Preflight
+description: Check free disk space and clear or commit staged trees before a large build, transfer or fold-in starts, so storage never kills a job mid run.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: retired
+  evidence_handles:
+  - sirun_89f2441a0bab4e66977fd30697b0ca60
+  - 34cdf9c5d8be14212ddc2b5a7a3352bfdc681510d3529837911303e27c3c9f91
+  - db06436664f6d88da72c5988d5d0f0691032479a5b8a41c85aacf8adbbb4caf7
+  measurement:
+    proxy_metric_id: managed_skill_inventory_count
+    success_criterion: Active managed learned skills drop from 16 to 15 with local_disk_headroom_preflight retired, and over the window zero builds, fold-ins or transfers die mid run from insufficient disk space, showing the disk preflight carried in local_release_pipeline still fires.
+    window_days: 14
+  needs_review: false
+  rationale: 'Consolidation is required at 16 active learned skills. local_release_pipeline (run sirun_89f2441a0bab4e66977fd30697b0ca60, review_after 2027-01-02) already declares supersedes local_disk_headroom_preflight, and reading both files this audit confirms its Measure headroom and freeze the tree section carries the disk method: free-space check, full write-size estimate plus margin, stop-and-report shortfall, staged-tree clear/commit-then-clear/keep verdicts, Trash never recursive delete, recheck receipt before restart, and stage-boundary rechecks, plus both alternatives. The other two superseded fragments were retired Dec 7; this fragment stayed active only because its full revision was not carried then. The inventory now supplies revision 34cdf9c5d8be14212ddc2b5a7a3352bfdc681510d3529837911303e27c3c9f91, so retire it to complete the merge and remove duplicate discovery. No new failure mechanism in this window (0 failed cron, window turns healthy, remaining failures are generic cron_worker not-finished and tool_call records without a repeated skill-addressable shape) justifies another change.'
+  review_after: 2026-12-24T17:41:01.947918+00:00
+  reviewed_at: 2026-12-10T17:41:01.947918+00:00
+  run_id: sirun_20eee188d448472a921eaab6f83a1c85

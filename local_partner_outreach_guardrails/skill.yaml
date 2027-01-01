@@ -1,0 +1,34 @@
+name: local_partner_outreach_guardrails
+title: Partner and funnel outreach guardrails
+description: Draft partner or joint venture outreach to every selected recipient with no pricing, no invented figures and only a verified booking route, and write public business funnel posts as a short founder plug in the user's own lines with no dash constructions, shown with its poster before posting and watched for comments without replying.
+category: Communication
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - f88c7b43
+  - e363a886
+  - 84a5cd2c
+  - df72f296
+  - b3a09447
+  - 57c40f12
+  - 82cbb572
+  - 10e1b299-a26df439
+  - 08bef2ab
+  - 3b98ab21
+  - 20f9048e
+  - message:382e1ec0-cc7b-43ec-a57d-077452bf1241
+  - message:ab7226c4-8169-4286-8ea4-7a130b2d958d
+  - message:3df5adf1-09a0-4967-bfeb-33b1ce4bd6ce
+  - message:25803021-bcb8-4143-9cb7-812b1c14eca1
+  - message:20211ba7-f2c5-4e92-9ff8-aa4bb62060aa
+  measurement:
+    proxy_metric_id: outreach_correction_followups
+    success_criterion: Over 28 days, zero user corrections remove pricing, splits or invented figures from partner outreach drafts, zero corrections name a missing selected recipient, and every outreach batch offers only a booking route verified as currently working. Every public funnel post is a short founder plug rewritten from the user's own lines with no dash constructions, the exact copy and poster are shown before posting with the website in the post, comments and messages are notified and never answered without a separate order, and each group result is reported live, pending or unverified separately.
+    window_days: 28
+  needs_review: false
+  rationale: 'Chunk 3 evidence shows one outreach batch failing on three independent axes in sequence: drafts at f88c7b43 carried $99 per month and a 50/50 split, corrections e363a886, 84a5cd2c and df72f296 restated the pricing rule, b3a09447 settled on removing all pricing, and 57c40f12 shows invented ranges for a recipient. The same batch first covered only 3 of 12 selected reactors at 82cbb572 before the other 9 were built at 10e1b299-a26df439, and it offered a scheduler the user had reported broken at 08bef2ab, repeated at 3b98ab21 and corrected at 20f9048e. Skill search for outreach pricing returned only the system customer_outreach skill, which covers consented campaigns and none of these guardrails. This skill codifies the three checks at the points they failed: full list first, no unsupplied figures, verified booking route only. Dec 26 a Facebook group funnel post drew four corrections in minutes: shorten it to a sweet offer with no storyline (message:382e1ec0-cc7b-43ec-a57d-077452bf1241), use the founder plug lines he dictated and only rewrite them (message:ab7226c4-8169-4286-8ea4-7a130b2d958d), drop the hyphen constructions people read as machine written (message:3df5adf1-09a0-4967-bfeb-33b1ce4bd6ce), then watch comments and messages without replying (message:25803021-bcb8-4143-9cb7-812b1c14eca1) and put the actual website on the posts (message:20211ba7-f2c5-4e92-9ff8-aa4bb62060aa). No managed skill covered public funnel copy, and this outreach skill is its home, so the funnel section is added and the expired window is renewed.'
+  review_after: '2027-01-24T04:44:00+00:00'
+  reviewed_at: '2026-12-27T04:44:00+00:00'
+  run_id: sirun_27570baec6534291b80ba3035f7b5eb5

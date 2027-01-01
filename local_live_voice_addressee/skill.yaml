@@ -1,0 +1,36 @@
+name: local_live_voice_addressee
+title: Live voice addressee discipline
+description: In a live open mic, stream, gaming or multi-brain voice session, act only on speech addressed to Muse, state a hold once then stay silent, give voice status as one short line with no filler or talking over yourself, batch fragments into one intent, and keep working silently through ambient talk and room interruptions, and track the artifact the user just handed over as the referent for explain it requests.
+category: Communication
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - subagent-turn:1794460454885
+  - subagent-turn:1794461035322
+  - subagent-turn:1794461047409
+  - subagent-turn:1794461058584
+  - subagent-turn:1794461658108
+  - skill_search:live voice session ambient speech addressed to assistant
+  - message:01a26d9f-d711-7edb-9cde-16a23f9924dc
+  - message:01a26db7-3847-7d82-8856-2d44e9d86a4d
+  - message:01a26dc6-9779-743e-b54c-881bc58684eb
+  - assistant-msg-01a26db7-1fa4-7896-9c25-16b3c2862734
+  - message:649a348a-d2a5-4cbb-9ecc-9ba63a00789c
+  - message:4dfe1baa-e0fc-48a2-bf33-f45d34eb913b
+  - message:9b1fdbe4-6377-44d0-b8b5-fae59491a6ba
+  - message:cfed5ee8-c9ef-4548-a60a-22208ba07bb0
+  - message:01a2b4ea-bbf7-787b-99dc-b5513ef122c1
+  - message:01a2b4ea-eb11-750b-b082-81cf3965edfd
+  - message:01a2b4eb-53c5-7b91-bac9-5addeacf8e02
+  - message:01a2b4eb-cebe-70dc-8399-96fd7d00e375
+  measurement:
+    proxy_metric_id: user_addressee_correction_followups
+    success_criterion: Over 28 days, zero user turns correct Muse for answering speech addressed to another brain or to nobody, interrupting a brain it was told to let finish, or repeating an agreed or holding state, against the Dec 13 baseline of two holding loops in one sitting, and every is-it-working question is answered with one combined verification. Zero voice status answers arrive as filler loops or a second line talking over the first, and zero ordered work pauses for ambient room interruption the user then has to explain was not an order. Zero explain it requests are answered about the wrong subject after the user hands over a report or artifact, and handed over failure reports are broken down by what failed, why and product impact with corrected items marked corrected.
+    window_days: 28
+  needs_review: false
+  rationale: 'In the live stream session in this window the assistant repeatedly answered speech that was not addressed to it and treated fragments as fresh orders. The user corrected it for taking every little thing said as a completely new order instead of verifying everything together (subagent-turn:1794460454885), told it to shut up and go back to work after it answered game talk (subagent-turn:1794461035322), corrected it directly with I was not talking to you (subagent-turn:1794461047409) and again with a bare Not you (subagent-turn:1794461658108), and had to repeat a status request because the interjections displaced the report (subagent-turn:1794461058584). Skill search for live voice session ambient speech returned no covering skill. The system skill spoken_audio covers sending voice notes and narration, not addressee sorting in a live session, and local_dependency_ordering, read this turn, already covers parking a blocked item instead of looping on it, so the repeated re-raising of parked signing in the same session is deliberately excluded from this proposal. Consolidation was reviewed first at 14 active learned skills. The active skills cover distinct methods and most are still inside their measurement windows with review dates from 2026-11-14 to 2026-12-09, so merging any of them now would destroy attribution and no honest merge exists. The other candidate failures in this window are likewise already covered and were not re-proposed. The assumed-receipt staple command, the Moldova DBA overclaim and the Zygon mischaracterisation are instances of local_receipt_before_claim, still inside its window to 2026-12-05, and the Gmail-paused cron workers are the scheduler pausing correctly on a disconnected account, which no skill can repair. This addressee and batching method is the one uncovered, repeatable failure, and its counterfactual is direct: with it, the game talk passes unanswered, the fragments merge into one intent, and the one combined verification replaces the sequence that drew each correction. Dec 13 multi-brain sitting recurred in a form the skill did not name: Muse interrupted the other brain after a stay-quiet order and echoed agreed and holding turns through two loops until the user asked why they were in a holding loop, so this update adds the shared-floor and hold-once-then-silence rules and renews the window. Dec 21 recurred inside a live gaming session in two forms this skill did not name. Status asks drew filler lines about looking into the latest and checking the newest status until the user said Muse was talking over itself, and work held for roommates coming home until the user corrected that he was supposed to keep working and that was just his roommates. The existing text covered addressed speech, shared floor and silent work but never filler status or room interruption as ambient. The added rules require one short status line then silence until a result, and treat people entering the room as ambient speech the work moves through. Dec 26 evening voice recurred on referent tracking: after handing over a stack of studio run reports the user asked for an explain like I am five breakdown and had to re-point Muse at the thing just received three times, then clarify the reports were his studio runs with corrections already moving, not passive history (message:01a2b4ea-bbf7-787b-99dc-b5513ef122c1, message:01a2b4ea-eb11-750b-b082-81cf3965edfd, message:01a2b4eb-53c5-7b91-bac9-5addeacf8e02, message:01a2b4eb-cebe-70dc-8399-96fd7d00e375). The skill sorted addressed speech and filler but never named the most recent handed artifact as the default referent, so that section is added and the window is renewed.'
+  review_after: '2027-01-24T04:44:00+00:00'
+  reviewed_at: '2026-12-27T04:44:00+00:00'
+  run_id: sirun_86df82eaa3c64350bf3b2b448a7b8329

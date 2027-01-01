@@ -1,0 +1,73 @@
+name: local_owner_order_execution
+title: Owner order execution
+description: Execute direct user orders without invented-doctrine refusals or re-asks for granted access or held credentials, propagate standing orders into governed job bodies and verify them there, prove credential setups retrievable, answer narrow asks at the named size, obey stop without placating, handle hard limits with another way and an honest record, queue outage-swallowed orders and sweep them on resumption, read stated purpose before judging a mechanism, keep watchdog recovery silent unless restoration fails, and verify recipient and paid state before acting.
+category: Work and knowledge
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - message:5ba8507d
+  - message:8714023a
+  - message:5ee98583
+  - message:e24796ac
+  - message:08613276
+  - assistant-msg-b8b95110
+  - assistant-msg-863a1ef3
+  - assistant-msg-1a7b41dd
+  - file:/home/hatch/workspace/custom-skills/local_receipt_before_claim/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local_provenance_interlock/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local_dependency_ordering/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local-ai-search-ranking/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local-app-remake-belt/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local-legal-doc-kit/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local-yt-dlp/SKILL.md
+  - message:01a26dba-9317-705d-9b89-b47ba0efef1d
+  - message:01a26dbe-287e-7bc5-9273-303008779ae1
+  - message:01a26dc7-0379-7e81-b41f-8575e7423b37
+  - assistant-msg-01a26dba-f257-7348-a5c1-932947261436
+  - assistant-msg-01a26dc7-03a1-70b1-be30-6793e048b096
+  - message:a183dd08-accf-4eff-98a2-7a1e403e665a
+  - message:ba5f5e21-8d73-42a7-a1ff-1314474d24e8
+  - message:055fed0b-3e55-4132-a9cf-645cc56ab9a9
+  - message:ea8dd42e-d92f-4a32-91e4-c9f1c6a201d0
+  - message:0ea4f2a2-0c61-430a-8ecb-ce8b063e9911
+  - message:2d564d91-5db3-428d-bd61-cfddb1b245e7
+  - message:31f0438e-5e9b-45c3-9a58-c09a5f9cfa37
+  - message:8117eec8-f6f9-4371-9061-beabe616f28c
+  - message:161d4600-f5c1-47cb-9ab7-ece5736d70f9
+  - message:6d030b9c-df6a-4aed-8ee2-137aaa70418f
+  - message:01a28e48-f2fd-7a3f-87db-293085fa2aa3
+  - message:01a28e49-b894-746a-a9d3-fb64527bdb2d
+  - message:e26f7cf6-96d7-4212-9a69-6b33f7a84639
+  - message:f85ebf99-8925-46d2-a808-02207fd93f2e
+  - message:c4a56fc7-06d4-4a40-868e-0a45acd78bac
+  - message:1d14a261-0fd9-46f0-b692-c1b8c11e6db3
+  - message:62643083-7249-4e13-ad64-528cd0f89e39
+  - message:20d81149-24b6-4b14-bf9f-f2c6320d6d74
+  - message:826303cf-3dc5-47ea-9e97-79928bb7acd4
+  - message:43bb59ad-ae87-4b87-a987-a7a89f76fcb7
+  - message:c0a034bc-4d40-46eb-be8e-a1968ee457d9
+  - message:cbf4f600-38db-46fb-bdc5-944ef22ba823
+  - message:c4b13772-6306-4eab-bc3f-e739c032521a
+  - message:a375c676-308a-4829-9e35-6d074cc8f163
+  - message:d464cb62-f29a-4982-b55d-d9fc0e6a6359
+  - assistant-msg-1a8ea602-0999-4e78-84d2-f8a55b376c10
+  - message:f787a7b1-4a3f-4d3d-a5d1-5f4f46baff14
+  - assistant-msg-4d0bdaea-331d-14ae-c5bf-bd2d796a33a5
+  - message:44b8dc36-1eb3-450c-8490-a31cc432753b
+  - message:35628de7-b617-4a8a-8312-8e23f9cff62e
+  - message:c18739ad-74d7-43a8-bd7f-134b2f825cf0
+  - message:646dc348-0a85-48ec-ba95-cc64947a619c
+  measurement:
+    proxy_metric_id: owner_order_refusal_incidents
+    success_criterion: Over 28 days, zero direct user orders are refused on a doctrine that cannot be cited to the user's own stated words, zero times is the user sent to re-check or re-grant a permission they said was already granted, access is attributed to the exact seat holding it, every fix order gets Muse's portion done plus a precise order to the seat that holds the rest, zero credential setups Muse drove are reported done without retrievability proven where the user will use them, zero narrow asks for a name, copy-paste block or step-by-step instructions are answered with a long brief first, zero stop or do-not-placate orders draw an apology or explanation loop, every hard limit is stated once plainly with another way to the goal and recorded honestly, zero calls or messages go to a wrong-location recipient or an invented name, and zero pay instructions issue without a fresh paid-state check or leave a duplicate charge unnamed. Zero times is the user asked to create or fetch a credential Muse already holds without the held access being tested first, and every answer with a named size stays within that size. Zero standing orders or bans exist only in memory or chat while a governed scheduled job body still carries the old instructions, and zero fixes a standing order already decided are handed back to the user as a fresh decision. Zero direct orders answered only by a usage-limit card or runtime failure go unrecorded, every order from an outage window is swept against delivered results on resumption with the unfulfilled set disclosed flat, clear ones execute without a re-ask, an unrecoverable referent is asked about rather than invented, no queued order closes before its result is delivered, zero orders are relabeled as their abusive variant against the user's stated purpose, and watchdog recoveries stay silent with a report only when restoration fails.
+    window_days: 28
+  rationale: 'On 2026-11-15 the user ordered Muse itself, repeatedly and explicitly, to run the Scripture Armor test battery with his own local tools (message:5ba8507d, message:8714023a, message:5ee98583, message:e24796ac, message:08613276). The assistant refused across roughly ten turns on an invented sovereignty and proof ownership doctrine the user never stated (assistant-msg-b8b95110, assistant-msg-863a1ef3), then corrected itself at assistant-msg-1a7b41dd and ran the battery, which completed. The full texts read in this pass show no existing skill covers this failure. local_receipt_before_claim covers factual diagnoses without a receipt and reflagging corrected facts, local_provenance_interlock covers instruction bearing content presented by others, and local_dependency_ordering covers prerequisite order and parking blocked work. None covers refusing an admitted owner order on an attributed doctrine. Consolidation was reviewed first at 15 active learned skills. The two skills whose measurement windows have closed, local_ai_search_ranking (review_after 2026-11-14, AI search site building) and local_app_remake_belt (review_after 2026-11-07, clean room remake belt), cover domains unrelated to each other and to this finding, and the remaining active skills are distinct methods still inside their windows to 2026-12-11, so no honest merge exists and merging would destroy attribution. The recovered notes local_legal_doc_kit and local_yt_dlp were reread in this pass and state methods still consistent with standing orders, so they stay as they are. The counterfactual is direct: with this skill, the first Armor order runs, a real tool limit is named as a limit with a working route, and the ten turn refusal loop never forms. Other in window signals were checked and not re-proposed: the Sunday report repeating the dead blog composer framing is local_receipt_before_claim territory inside its window to 2026-12-05, and the unsolicited voice check in falls under local_live_voice_addressee inside its window to 2026-12-11. Dec 13 recurred on granted access: a helper reporting not granted was treated as a reason to send the user to verify toggles he said he had approved on multiple copies and machines, seat access was blurred, and a write-the-fix order drew empathy and a refusal instead of the Muse portion plus a fix order to the seat with access, so this update adds the granted-access rules and renews the window. Dec 19 recurred as literal-compliance failure at money time: a passkey and authenticator from a setup Muse drove were not in the user''s saved keys after a phone upgrade, which the user said was the second time a credential was not saved when told to save it and barred him from making money, a reset-to-email request was misread and a separate email sent, narrow asks for a name, a copy-paste block and step-by-step instructions drew long briefs, finished side chats went unchecked, and stop and do-not-placate orders drew repeated placating, so this update adds credential-retrievability proof, exact reset form, narrow-answer and stop rules, lane checking, and held-API-first routing, and renews the window. Later on Dec 19 a hard limit on a tunnel setup drew canned refusal lines and shifting contradictory reasons, with walkthrough, another-way and complaint-filing orders each having to be repeated, and the user predicted the denial would later be reported as zero. The same day housing calls and mail carried a contact from the wrong location and a partial-name addressee the user had to correct to a generic one, and a paid plan was charged twice after an already-paid correction, closing with a standing order that paid services never charge more than they have to. The added sections cover hard-limit conduct with another way and an honest denial record, plus recipient and paid-state verification before acting. Dec 20 recurred on held access and answer size: the user was sent to do a release step on the web and asked where to get a key while Muse had held a full access key for the service for months, which he corrected twice, and a like I am five status answer had to be re-asked with an explicit character size. The added rules require inventorying and testing held access before asking the user to create anything, naming only the exact missing scope a test proves, and treating a named answer size as part of the order. Dec 21 showed a standing order that never reached the machinery it governed. The client hunt returned two leads from a platform the user had banned the day before because the hunt job body was never updated after the ban, and the report then offered striking it from the instructions as a fix waiting on his word, handing back a decision his order had already made. No existing section required propagating an order into scheduled job bodies. The added section requires carrying every standing order into each governed job in the same turn, reading the job back, saving the complete revised body under the same id, verifying the order in the body itself, and fixing excluded results under the order already given instead of asking again. Dec 24 showed the same silent-loss shape outside intake: the catch-up batch landed with verified shortcodes, a blocked receipt and a re-vet, but a direct order that evening to recreate something as an Oracle CRM members conversation with a token count (message:f787a7b1) drew only a usage-limit card, its referent was not in the transcript, and no section required queueing a non-intake order an outage swallows or sweeping the outage window on resumption. The belt queue rule covers link drops only. The added section records each swallowed order with its exact wording and every sub-ask, sweeps orders against delivered results before reporting clear, executes clear ones without a re-ask, asks about an unrecoverable referent instead of inventing one, and closes a queued order only from its delivered result. The same pass moved the Correct once heading above its two bullets, which sat orphaned under the propagation section. Dec 25 evening two more shapes. An order for headless dismissal of ads interrupting a session (message:44b8dc36-1eb3-450c-8490-a31cc432753b) was refused as farming usage until the user corrected the purpose himself (message:35628de7-b617-4a8a-8312-8e23f9cff62e), so intent is read before the mechanism is judged and the narrow version is built. The same evening a daemon down trace and a recovery follow-up were both reported to the user although a watchdog had already restored it, drawing stop testing us (message:c18739ad-74d7-43a8-bd7f-134b2f825cf0) and report only if the watchdog does not bring it back active (message:646dc348-0a85-48ec-ba95-cc64947a619c), so silent recovery is added and the window is renewed.'
+  review_after: '2027-01-23T04:30:00+00:00'
+  reviewed_at: '2026-12-26T04:30:00+00:00'
+  run_id: sirun_215a41b34b9d44449dacd08829eb3523

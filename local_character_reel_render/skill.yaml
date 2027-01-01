@@ -1,0 +1,30 @@
+name: local_character_reel_render
+title: Character reel render
+description: Render a saved-character reel as one continuous piece with single-pass speech and mouth movement, scene logic checked before assembly, for when Robbie orders a Hoid or character video, corrects a cut, or sends reference images for a render.
+category: Media
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - message:0384dfd0-0420-44b6-ad1d-fed2c545e6ac
+  - message:01a2afad-75a2-7025-a09d-3e0c30d52871
+  - message:d92313ad-0e2c-4977-bc57-5a3196246849
+  - message:b818e0a9-40ce-4182-a4b6-c40d44332171
+  - message:a9120790-ee31-4f9f-97ef-fda94aeea1bd
+  - message:34d28490-fcc1-4144-a923-708207c8c68d
+  - message:976eed44-f735-495a-884e-ab004378898c
+  - message:539856ea-12bd-4b29-9c8d-636323e9a798
+  - message:763b7ead-5c4d-4492-95b3-7ec6419c21b1
+  measurement:
+    proxy_metric_id: character_reel_spec_miss_rate
+    success_criterion: Over 28 days, every character reel cut presented uses the saved character the user named, talking shots keep the character in scene with no isolated head or held camera unless ordered, spoken shots are generated single pass with mouth movement registering the actual words, multi-scene pieces read as cycles of one continuous piece with scene logic checked before assembly, and no cut is labeled final while a named beat still misses the spec.
+    window_days: 28
+  rationale: 'Dec 25 evening the Crossing reel missed spec three times in one session. The first cut used a generated character instead of the saved one and lost the parkour, portal and voice beats the user then had to re-specify message by message (message:0384dfd0-0420-44b6-ad1d-fed2c545e6ac). Talking shots came back as isolated heads instead of the camera focused on the character with the city behind him (message:01a2afad-75a2-7025-a09d-3e0c30d52871), and a cut labeled final had a mouth that did not register the speech (message:d92313ad-0e2c-4977-bc57-5a3196246849), then a lip-sync corrected cut still did not match the words (message:b818e0a9-40ce-4182-a4b6-c40d44332171, message:a9120790-ee31-4f9f-97ef-fda94aeea1bd) and staged the portal through the side of the building instead of a free fall through open air (message:34d28490-fcc1-4144-a923-708207c8c68d). The user named the method twice, do it the way we do them all (message:976eed44-f735-495a-884e-ab004378898c) and render in cycles so each clip continues the same piece (message:539856ea-12bd-4b29-9c8d-636323e9a798). No managed skill covered character reel rendering, and the non-managed caricature scene skill is a still-image compositing method, so this is a new managed skill rather than an edit to that file.'
+  review_after: '2027-01-23T04:30:00+00:00'
+  reviewed_at: '2026-12-26T04:30:00+00:00'
+  run_id: sirun_20261225_character_reel

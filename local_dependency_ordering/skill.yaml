@@ -1,0 +1,27 @@
+name: local_dependency_ordering
+title: Dependency-ordered execution
+description: Order multi-step work by its real prerequisites, prove each prerequisite end to end on the real thing before loading downstream work onto it, and park a blocked item instead of looping on it while ranked work waits.
+category: Work and knowledge
+include_in_prompt: false
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - message:72c48782
+  - message:5ecb0926
+  - message:44020a3c
+  - message:d7969444
+  - message:b2cb06b5
+  - message:7d1c239c
+  measurement:
+    proxy_metric_id: downstream_rework_corrections
+    success_criterion: Over 28 days, zero user messages correct the work order or tell the agent to finish a prerequisite first, zero scheduled jobs or tasks are enabled for machinery that has not been proven end to end, and zero blocked items are looped on while a higher ranked unblocked item waits.
+    window_days: 28
+  rationale: Evidence since the 2026-10-30 watermark shows repeated work done out of dependency order. The user corrected the sequence in messages 72c48782, 5ecb0926, 44020a3c and d7969444, stating the CRM interface must be finished and usable before method files, payments docking and Kingmaker docking can proceed, and that pentest work waits on Little Brother being usable. The agent also stayed stuck on one HackerOne payout form while 17 named resources waited (b2cb06b5) and admitted treating a lower ranked item as the first step after ranking another first (7d1c239c). No active skill covers ordering work by prerequisites or gating task loads on end to end proof, confirmed by skill search, and local_release_ship_gate covers only release artifact verification. Consolidation was reviewed first at 11 active learned skills and no honest merge exists, because eight skills are still inside their measurement windows and the three needs_review notes cover distinct unrelated methods.
+  reviewed_at: 2026-11-01T01:28:28.185986+00:00
+  review_after: 2026-11-29T01:28:28.185986+00:00
+  run_id: sirun_7d087d2eb5054407bcb6d35b4ed8141d

@@ -1,0 +1,23 @@
+name: local_yt_dlp
+title: Local yt dlp
+description: Recovered local skill; review its instructions before reuse.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  rationale: 'The recovered note local_yt_dlp (inventory revision bb8b35fdede43bbd9aab27884d5fda9ed67fdb9013a18cc44e0f52b0cd7cf60d, needs_review true) instructs downloading reference videos and extracting audio, and keeping downloads in /tmp. That directly contradicts Robbie''s standing order of 2026-12-02 (MEMORY.md, WATCH DON''T DOWNLOAD): the governed browser watches in place, nothing is downloaded and no media artifact is assembled, with the Dec 1 diagnostic download as the error of record. The note''s legitimate use, transcript and metadata reading, is already proven through the governed browser: on Dec 3 the K browser''s transcript panel returned timestamped captions during the C-9 sphere acquisition. No evidence in this window shows the skill serving a purpose the browser path cannot serve, so the note is retired rather than kept as a discoverable download method. The other recovered note, local_legal_doc_kit, was read this turn and kept as is: its template-pinned, attorney-review, owner-tap governance is still consistent with standing orders, so no proposal is made for it.'
+  evidence_handles:
+  - memory:MEMORY.md:watch-dont-download
+  - file:/home/hatch/workspace/custom-skills/local-yt-dlp/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local-yt-dlp/skill.yaml
+  measurement:
+    proxy_metric_id: watch_dont_download_violations
+    success_criterion: Over 28 days, zero downloads of video or audio media from YouTube or other video platforms, zero user corrections citing a download made against the watch-don't-download order, and transcript or metadata needs are met through the governed browser instead of a download tool.
+    window_days: 28
+  review_after: 2027-01-01T16:10:09.729715+00:00
+  reviewed_at: 2026-12-04T16:10:09.729715+00:00
+  run_id: sirun_de90d61c1fa8441b8755145ccb50a07b

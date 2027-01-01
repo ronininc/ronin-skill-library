@@ -1,0 +1,48 @@
+name: local_exact_delivery
+title: Exact delivery in the form named
+description: Deliver documents, passages, commands and links in the exact form named, with a copy and paste block containing only the command itself, preflighted against the real machine, source and remote repo, and claim delivery only after the sent message proves it.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:f3ecfe48
+  - message:41651d3e
+  - message:c59abf7b
+  - message:a6efe55a
+  - message:5b24d051
+  - assistant-msg-bee4c19a
+  - memory:MEMORY.md:md-delivery-chat-only-no-file-saving
+  - memory:MEMORY.md:voice-call-commands-must-actually-be-in-the-chat
+  - message:879cbbaa
+  - message:963f9e38
+  - message:c8d43d0a
+  - 97ed0653
+  - 85754f66
+  - message:ee087c7a-0da1-462c-a813-0c1c3ff8521d
+  - assistant-msg-01a277c7-824f-70c5-9bec-af9d523b417a
+  - message:cd15c304-2b56-4709-b869-64d8cb303487
+  - message:b36dec91-5a01-4309-9469-ae1079623dba
+  - message:afe8a6b9-d878-4f3d-8d37-ea3632bc3234
+  - assistant-msg-01a277d3-0b25-7ecd-8fd5-bfe19f364d10
+  - message:a3782c91-ca17-473a-a3a1-1a3f4337c3aa
+  - message:b6d0d15d-2c29-4ddc-b95a-1450810fcdd9
+  - message:0c8601f4-d8eb-410f-a6ec-7628eb94dbd8
+  - message:5aafa3a4-9c6e-470e-b631-ec1b8d5db5a1
+  - message:48687cd1-eb50-4e88-95fe-4fe5147f883f
+  - message:01a29628-38a3-7b72-b276-311d931f2503
+  - message:01a29629-ee21-7f76-80cc-193e5bdab5a3
+  measurement:
+    proxy_metric_id: user_delivery_claim_correction_followups
+    success_criterion: Over 28 days, zero user messages correct a false claim that a document, MD or command is in the chat, zero correct a verbatim delivery for paraphrase, third person retelling or truncation, zero report a handed command failing because a named file did not exist, the script was written for the wrong seat or environment, or a re-run acted on a stale artifact, zero clone or install commands are handed over before the manifest they need is verified present in the remote repo the user will pull from, and zero viewable-link requests are answered with a download or the user's own content handed back instead of a link that opens in the named form. Zero copy and paste requests are answered with a prose or spoken write-out of the command, and every delivered block reads as shell alone with no narration word inside it.
+    window_days: 28
+  rationale: 'At 20 active learned skills the consolidation trigger is live, and three managed skills fragment one delivery act: delivered_in_chat, verbatim_readback and paste_safe_command_delivery. The evidence shows the same delivery failures repeating across all three fragments, so merging them into one discoverable skill with each fragment kept as its own section is the honest consolidation, and no new skill is added in this batch. Dec 14 recurred on remote state: a clone and link command was handed over while the harness merge into the remote repo was still in flight, the cloned repo had no package manifest, the user hit the missing file twice including after a pull that changed nothing, and only then was the proven tarball route given, so this update adds remote-manifest verification, production-order-is-not-a-receipt, and verify-before-retry rules and renews the window. Dec 18 recurred on form: an anyone-can-view link request for a photo folder was answered with a download of the user''s own content, the user corrected that he needed what he actually asked for and then named the viewable gallery page form himself, and a did-I-get-that-link follow-up went unanswered in the flow, so this update adds deliver-the-form-named and answer-the-link-question rules and renews the window. Dec 20 recurred on command form: the user asked for a command again, then as a copy and paste command and not spoken, received a prose write-out joining steps with English words, pasted it into the terminal where it broke, and corrected that he had asked for a copy and paste bubble and got a write out instead. The added rules require the block to contain only the command, steps joined with shell operators or one block per step, and a read back of the block as the shell will read it before sending.'
+  supersedes:
+  - local_delivered_in_chat
+  - local_verbatim_readback
+  - paste_safe_command_delivery
+  needs_review: false
+  review_after: '2027-01-18T06:12:00+00:00'
+  reviewed_at: '2026-12-21T06:12:00+00:00'
+  run_id: sirun_8476a9dbebd842dca07f0624a01f57ff

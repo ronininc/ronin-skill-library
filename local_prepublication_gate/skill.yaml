@@ -1,0 +1,41 @@
+name: local_prepublication_gate
+title: Pre-publication gate for public surfaces
+description: Gate any public video, ad, site page, repo surface or live stream recap behind a full show-first review, keep monetization method off public recaps until it has paid and the user says otherwise, settle edit versus generated reanimation and the presenter spec from the named reference before building, and check identity, licence wording and claim accuracy before it is uploaded or published.
+category: Communication
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:e138cea1
+  - assistant-msg-285c0eb7
+  - message:039b719f
+  - message:7593ce69
+  - assistant-msg-a807b519
+  - message:9f8de368
+  - message:83f83cfb
+  - assistant-msg-118527e6
+  - assistant-msg-4d9c2bd3
+  - file:/home/hatch/workspace/custom-skills/local_prepublication_gate/SKILL.md
+  - message:16d57beb-ca21-4c7d-9cd4-b42a412238a0
+  - message:7d6f33a7-9b9a-42d0-a104-e7bebcbc08ff
+  - message:83544c50-a958-47fb-8d8e-418aec2f320b
+  - message:fc0c926e-bf8c-4a0d-96b9-49228c6e403c
+  - message:05f5e81f-dbd7-4256-9ea6-b979c2f45265
+  - message:e7d7db12-ad39-427d-b4e8-90a7e70a573d
+  - message:4ab85f73-1f5e-4f1e-b8a0-2a197944c4ad
+  - message:dd1eaaa4-2985-4118-808e-4f6848281180
+  - message:7b65fd84-603b-4104-8148-27eb76747718
+  - message:aa8a90f9-c108-471a-af2f-617c56e1b094
+  - assistant-msg-87cefa7d-bdfb-471f-b7ee-e683862f3c09
+  - message:20206b61-75dd-43c2-bf15-76a9cad522e4
+  - message:1225b417-15ee-4529-a72d-cdfc824a5652
+  measurement:
+    proxy_metric_id: user_publication_correction_followups
+    success_criterion: Over 28 days, zero media builds are delivered with an aspect ratio, visual style, audio presence, presenter age, speech pace or accent that mismatches the user-named reference or order, zero user messages correct a build for reordering existing clips instead of generating the ordered recreation, padding with weak clips, cropping the subject out of frame, or imposing a default mask or different face over a named likeness, and every media build report in the window states the reference dimensions, style, audio track and presenter spec it inspected. Zero public or live recaps disclose a monetization method, bounty filing strategy or tollbooth mechanic before the user has made money from it and explicitly cleared it, and every such recap carries shipped product facts only.
+    window_days: 28
+  needs_review: false
+  rationale: 'In this window the user ordered a Scripture Armor hero film in the Kingmaker hero style at 16:9 (e138cea1), after a vertical mix-up (039b719f), and received a 128 second Hoid cinematic (285c0eb7). The named reference (7593ce69) proved on inspection to be pure motion graphics with the product centred and no Hoid footage (a807b519). The rebuild was then delivered silent and the user had to report it (9f8de368, ''There''s no sound''), because the builder assumed muted output while the reference carries AAC stereo (83f83cfb); the sound version (118527e6) was music only. The corrected rebuild (assistant-msg-4d9c2bd3, 1280x720, 53.0s, AAC 48kHz, scripted from the verified report) shows the counterfactual works when the reference and the output are actually checked. The current local_prepublication_gate, read this turn, gates show-first, identity and licence checks but never requires inspecting a reference asset, so this is an update to that managed skill at its inventory revision, whose prior measurement window closed 2026-11-23. Consolidation was reviewed first at 17 active learned skills: the other candidate patterns in this window are already covered by skills still inside their windows and are not re-proposed, namely repo-grounded claims under local_receipt_before_claim to 2026-12-05, served-content divergence under local_release_ship_gate to 2026-12-17, and direct-order narrowing under local_owner_order_execution to 2026-12-13, and the verification and release families keep distinct stages so no honest merge exists. Dec 14 recurred on build kind and presenter spec: a masked default was asserted before watching an unmasked reference, the presenter read too old and spoke too fast with the wrong accent across three cuts, fight builds padded with weaker clips and cropped the subject out of panels, existing clips were reordered when a generated reanimation of indexed maneuvers on a like-him character was ordered, and the first generated cut overcorrected to a different face, so this update adds the build-kind, move-index, clip-ranking, framing and presenter-spec rules and renews the window. Dec 21 recurred on a live surface this gate did not name. Asked to tell his live audience what had been done, the rundown named the new per bug report skill and explained one report per root cause as how bounty money is made, and the user stopped it because he is supposed to make money from that before they know about it. The existing text cut money engine internals from ads, reels, captions, site copy and repo pages but never named a spoken live recap or the until it pays condition. The added section treats live and spoken rundowns as public surfaces, limits them to shipped product facts, and reads an order to tell the audience what was done as permission for the facts and never for the method.'
+  review_after: '2027-01-19T04:28:00+00:00'
+  reviewed_at: '2026-12-22T04:28:00+00:00'
+  run_id: sirun_ece55cad6c31429a80f1ae6557789c42
