@@ -1,0 +1,8 @@
+name: flito_single_image_3d
+title: FLiTo single-image 3D — one-step image-to-Gaussian, research-license wall
+description: Distilled skillset for Apple's FLiTo (apple-aiml-research/ml-flito, weights at apple/FLiTo) — one-step single-image-to-3D-Gaussians distilled from the 25-step LiTo teacher, with the license verdict (code under Apple's license, weights under the Apple ML Research Model License — research-only, non-commercial, product development excluded; BRIA RMBG-2.0 non-commercial), caption claims graded (10.17s M3 Max figure false as stated — Apple publishes 3.2s on M5 Max; "100% open-source" false as stated; splat count unpublished), and the sovereign recipe (absorb the distillation pattern, never the checkpoints) for the local 3D scene-gen lane. Distilled from @simplifyinai carousel DhFeA7LEtcr (2026-12-18) + repo/model-card vetting 2026-12-18.
+category: Content and media
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false

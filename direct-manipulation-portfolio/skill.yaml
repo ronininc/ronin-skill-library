@@ -1,0 +1,7 @@
+name: direct_manipulation_portfolio
+title: Direct-Manipulation Portfolio
+description: Ten tactile portfolio/marketing components built on direct manipulation — the visitor grabs, drags, hovers, and scrolls the interface itself and it responds physically (dot-matrix reveal, liquid distortion, particle morph, record wall, rift transition, floral scramble, grid collage, book flip, warped grid, walkthrough zoom). Use when building or upgrading a portfolio or marketing site section with physical, touchable interactions. Every component requires an external-.js implementation on ronininc.org (CSP script-src 'self') and a reduced-motion / low-power mobile fallback.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
