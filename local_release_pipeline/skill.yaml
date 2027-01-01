@@ -1,0 +1,38 @@
+name: local_release_pipeline
+title: Release build and ship pipeline
+description: Prove the product complete against its checklist with every component executed in a real end to end run, a finished chunk never reported as completion, symbolic links shipped as links and every external dependency declared in the app with an install button, then build, sign, prove and ship the release from disk preflight through the served artifact probe, before calling it shipped.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - 84c4b81e
+  - eb8c30cf
+  - 34cdf9c5
+  - message:bc39fd06-9caf-4426-a6ab-effbea20522f
+  - message:71daeb3e-32ac-4109-9ebe-89fef44e7296
+  - message:cefeb19a-71aa-447e-aac6-d7dc42ff1036
+  - message:71d37da6-5429-4374-aace-f9a61e528afc
+  - message:462bb64c-98d1-4a68-9740-1d175ca97a29
+  - message:3d91c0d4-9f4d-489a-a8bd-6e72d58070c4
+  - message:d7390b5e-bac2-4b1b-8603-1557ea837bf7
+  - message:26645572-7da3-4764-ad29-e4a4e54887e4
+  - message:d8f23e85-4078-4b02-b7d4-035a4118cda3
+  - message:a4eb2de7-7eee-49c1-a08f-4a868ec4b549
+  - message:457cbe77-b03a-45bd-b65d-e315ea7b2f47
+  - message:fc7dac06-1999-4b75-99c3-5f2100a95f21
+  - message:7f728c66-925e-4360-a92e-612e0d7d7a43
+  measurement:
+    proxy_metric_id: release_pipeline_failures
+    success_criterion: Over 28 days, zero builds die mid run from insufficient disk space, zero bundles are declared ready with a stale manifest or unsigned nested binaries, and zero shipped claims are reversed because a route or binding was absent from the deployed repo or a stranger probe failed. Zero releases are signed, published or handed over with download commands while their completion checklist still has unchecked items, and every end to end claim reports registered, shipped and executed component counts separately with zero executed never reported as working. Zero finished chunks are reported as completion against the full promised total, zero symbolic links are silently dropped from a shipped payload, and zero components ship needing an external program that is not declared in the app with an install button.
+    window_days: 28
+  needs_review: false
+  rationale: 'The inventory holds 17 active learned skills, so consolidation is required before adding more. The three merged skills are sequential stages of one release pipeline: disk preflight before the build, signed bundle build and launch, then ship gate mirror and probe, and the signed bundle skill already hands its artifact to the release ship gate. Evidence in this window keeps hitting the same pipeline: a build died with ENOSPC at the colosseum copy with only 161 MiB free, Data fell to 1.0 GiB free at 100 percent on Dec 5, Armor signing produced 85 nested signatures after the outer seal with 81 file-modified lines, and earlier ship claims were reversed when the deployed repo held no public download route. Merging preserves every specific check from the three sources in one pipeline skill instead of trading them for a vaguer rule. Dec 20 recurred on completeness before release: the user asked whether anything supposed to be built was still unbuilt and ordered a checkable list per bucket handed to the governing lane, a new version publish script was prepared while most registered tools neither shipped in the payload nor executed in the run, download commands and a markdown file were handed over instead of the wiring work itself, and the user restated that non finished work must not keep being published, especially after a public announcement pointing at it. The added opening section requires the per bucket completion checklist, registered versus shipped versus executed counts, a real job run with every dependent component activated and accounted for, and no signing, publishing or download handover until the checklist passes. Dec 21 added the payload rules under the completeness gate added the day before. The user approved a chunk while stating that doing those tools is not completion and is just one chunk of the total promised, corrected a next chunk order that had been read as another serialized batch instead of the rest of the tools, and ruled on flagged files that symbolic links ship so they work on every installed device and that any external tool a component needs must be made apparent with a button to install it, because a non-technical user is otherwise left flabbergasted. The added rules require chunk counts against the full total with the remainder named, links shipped as links after a target and egress verdict, and a dependency manifest from evidence inside each tree with in app declaration and install button before the checklist passes.'
+  supersedes:
+  - local_release_ship_gate
+  - local_signed_bundle_build_gate
+  - local_disk_headroom_preflight
+  review_after: '2027-01-19T04:28:00+00:00'
+  reviewed_at: '2026-12-22T04:28:00+00:00'
+  run_id: sirun_89f2441a0bab4e66977fd30697b0ca60

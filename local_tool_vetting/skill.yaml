@@ -1,0 +1,23 @@
+name: local_tool_vetting
+title: Third-party tool vetting
+description: 'Vet a third-party tool before it enters a build: verify its claims against its own code, take the license from the license file, scan and buff its defaults, and check the rejected-tools register before presenting it.'
+category: Work and knowledge
+include_in_prompt: false
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  evidence_handles:
+  - local_tool_vetting revision aa0f4af5f750db26f66f389e47c4d57dedb08369dbbb66a3ffa3f8edba64b13c
+  - local_app_remake_belt revision 7c0ce496a794f45f11c9106001cc249b90698ef94276574bac0f1e04dff80abf
+  measurement:
+    proxy_metric_id: managed_skill_inventory_count
+    success_criterion: Active managed custom skills fall by one through this merge, vetting and remake runs in the window still produce a behavior spec, a license-from-file verdict and a rejected-register check per tool, and zero failures cite the retired vetting skill absence.
+    window_days: 14
+  rationale: 'Retirement half of the same consolidation: local_tool_vetting is superseded by the merged local_app_remake_belt, whose first section carries its complete method. Proposing it again with status retired removes it from active discovery without losing the guidance.'
+  review_after: 2026-12-12T16:10:09.898860+00:00
+  reviewed_at: 2026-11-28T16:10:09.898860+00:00
+  run_id: sirun_27570baec6534291b80ba3035f7b5eb5

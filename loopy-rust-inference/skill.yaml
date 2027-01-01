@@ -1,0 +1,8 @@
+name: loopy_rust_inference
+title: loopy Rust inference — the 2.5x llama.cpp claim, dissected PP/TG
+description: Distilled skillset for loopy (itsthecsguy/loopy) — a from-scratch Rust GGUF inference engine (own parser/tokenizer, CUDA + Metal kernels, dual MIT OR Apache-2.0, no telemetry; pull-only egress via curl to Hugging Face) whose 2.5x llama.cpp headline is one cell (Qwen4-35B-A3B Q4_K_M on RTX 5090, MTP-vs-MTP decode 504.6 tok/s); plain TG is 1.66–1.99x in the author's own tables, Gemma 4 prefill is 0.50–0.72x (slower), the Inkling DSpark row is spec-vs-plain, all numbers self-measured and third-party unverified, and model coverage is four hand-built backends (Qwen4, Gemma 4, Gemma 3, Inkling 2) — not a general GGUF runner. Hardware verdict: Metal backend makes it a PP/TG bench-trial candidate on the Studio Ultra only; DGX Spark unproven (x86_64 prebuilt, GB10 arch unlisted). Adoption gate = local-llm-pp-tg-benchmark sweep on our seat, spec-symmetric, or it doesn't count. Distilled from @asharasjad reel DhHK2y1tKdf amplifying @thecsguy's X post (2026-12-18) + repo/bench-file vetting 2026-12-18.
+category: Infrastructure and systems
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false

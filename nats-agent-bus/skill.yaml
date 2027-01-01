@@ -1,0 +1,8 @@
+name: nats_agent_bus
+title: NATS agent bus — transport under Kingmaker, never the governor
+description: Distilled skillset for NATS (nats-io/nats-server) as an agent-to-agent messaging fabric — single-binary pub/sub subjects, JetStream persistence/KV, clustering/superclusters/leaf nodes, accounts as hard tenant isolation, NKeys + decentralized operator/account/user JWT auth, with the license/governance verdict (Apache-2.0, CNCF-graduated; Synadia's April 2025 attempt to withdraw and relicense under BSL settled 2025-05-01 — trademarks to the Linux Foundation, repos/domain stay CNCF, fork-under-a-new-name right reserved), claim grades (free/lightweight/client list verified; "agents wake each other" mechanism-true with offline fine print; "collaborate without human intervention" partly true — the bus removes the courier, not the governance), egress map (self-hosted zero egress; Synadia Cloud banned), mesh-doctrine grading (PQC fails on its own — Ed25519/TLS classical — satisfied only by riding inside the WireGuard + Rosenpass tunnel; tenant isolation passes via accounts), and the sovereign recipe (transport under Kingmaker only, subject taxonomy for km/hermes/openbot/claude lanes, JetStream RECEIPTS/JOBS streams, never carries credentials or personal data off-mesh). Distilled from @sina.growthtech reel DhGaiCLTwLG (2026-12-18) + docs/CNCF vetting 2026-12-18.
+category: Infrastructure and systems
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false

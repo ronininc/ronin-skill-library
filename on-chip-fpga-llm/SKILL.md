@@ -1,0 +1,77 @@
+# On-Chip FPGA LLM — The Whole Model Inside the Fabric (Kevin on Kria / kev-gpt)
+
+Distilled from @asharasjad reel Dhdl9qLhjyp (posted 2026-12-27, permalink verified against the shortcode; full stored transcript and on-screen text read), graded against the primary source: Michael Ayles' repo `github.com/MichaelAyles/kev-gpt` (MIT, SystemVerilog, created 2026-05-31, last push 2026-11-12) and its README, which is unusually honest engineering writing. The reel is a repost-style explainer of Ayles' project with a comment-keyword funnel ("Comment KEVIN and I'll send you the repo") — the repo is public and its URL is shown on screen, so the funnel gates nothing; every number in the reel is the project author's own measurement until independently reproduced. This is the **reconfigurable middle rung** of the specialization axis: companion to `hardwired-model-asic` (Taalas HC1, weights as mask-ROM, frozen at fab) and `local-llm-pp-tg-benchmark` (the grading discipline for tokens/s figures). Use when an FPGA-inference claim, an on-chip-residency pitch, or a "tiny model, absurd speed" headline reaches the board.
+
+## What it actually is (from the repo, not the reel)
+
+- **The board.** AMD/Xilinx **Kria KV260** Vision AI Starter Kit (Zynq UltraScale+ MPSoC), street price ~$249 — the reel's "$250 board" checks out. The board's Arm A53 cores and the programmable-logic fabric share one DDR4 controller at 17 GB/s peak.
+- **The model.** A **3.16M-parameter char-level nanoGPT**, INT4 weights / INT8 activations via Brevitas quantization-aware training (QAT loss within ~0.01 nats of the FP model). Total footprint ~1–2 MB — small enough that **all weights live in on-chip URAM, activations and KV cache in BRAM**. Zero DRAM traffic in the token loop. It was trained on TinyStories run through the author's "Keviniser," so it emits telegraphic Kevin-Malone-style text: it can continue a simple story and **cannot answer questions**. The author states this himself; the reel repeats it.
+- **The record.** **59,965.5 tok/s aggregate across 16 streams at 200 MHz**, measured on silicon, 3/3 runs, token stream bit-exact against the integer reference. The **faithful single-stream build runs 19,242 tok/s**. References on the same model, batch 1: A53 cores 11 tok/s, laptop CPU (ONNX Runtime) 1,273 tok/s, RTX 3050 Ti 719 tok/s. So the honest comparisons are: single-stream ≈ 27× the laptop GPU; 16-stream aggregate ≈ 83×.
+- **Why it works — the bandwidth wall.** Single-stream decode is memory-bandwidth bound: each token must stream the whole model once. A DDR-resident model on this board gets no uplift from the fabric because both sides share the same 17 GB/s controller. On-chip SRAM serves at hundreds of GB/s to TB/s. Residency, not compute, is the whole trick — the author's own thesis sentence: "a model small enough to live on-chip is necessarily dumb, and on-chip residency is the *only* thing that beats the board's Arm cores."
+- **The stream trick.** One weight pass serves all N streams (weight-stationary batching): 16 independent generations share each read of the weights, which is how the aggregate climbs while per-stream rate stays ~19–25k. Past N=16 the design hit a proven wall (three INT4×INT8 MACs per DSP is arithmetically impossible — 27-bit port vs 28 needed, proof script in the repo), so later gains came from split-brain cohorts on the dual-ported URAM, clock (200 MHz), and schedule pipelining. The author chased 100k tok/s and **publicly disowned it**: this architecture's ceiling on this chip is 62k–78k, with a hard fabric hang at 250 MHz.
+- **The serving trick.** The 16 streams double as keystroke-speculative completions in the live web chat (every keypress forks a stream; Enter shows the precomputed answer). Sampling was moved on-chip with the Gumbel-max trick (argmax over logit + T·g, g ~ Gumbel, reuses the existing argmax hardware), lifting localhost round-trip ~5.6×. The public demo figure (~1,658 tok/s) is WAN/tunnel latency, not fabric.
+
+## Claim grades (reel vs record)
+
+| Claim | Grade |
+|---|---|
+| "A $250 board writes 60,000 tokens a second" | **Partly true** — board price verified (~$249 KV260 starter kit); 59,965.5 tok/s is real but is the author's own on-silicon measurement (3/3 runs, bit-exact), not independently replicated, and it is a **16-stream aggregate**, not one generation. One stream is 19,242 tok/s. |
+| "No GPU" | **Verified** — the model runs in FPGA fabric; the board's GPU is not in the loop. |
+| "Developer Mike Ayles put the whole model inside the chip so it never waits for memory" | **Verified** — weights in URAM, activations/KV in BRAM, zero DRAM in the token loop (repo README and RTL layout). |
+| "That waiting is what slows most AI down" | **Verified in substance** — decode is memory-bandwidth bound at batch 1; this is the standard roofline result and the repo's own framing. |
+| "The model is tiny… trained to talk like Kevin from The Office. It can finish a simple story but it can't answer any questions" | **Verified** — 3.16M-param char-level model, Kevinised TinyStories corpus; the limitation is the author's own stated position, repeated honestly by the reel. |
+| "16 streams… one per chat runs at about nineteen thousand tokens [per second]" | **Verified** — 19,242 tok/s faithful single-stream build, counted cycles, in the repo's speed ladder. |
+| Blog headline shown on screen: "Taalas-Style On-Chip Weights on a $250 FPGA: a Language Model at 60k tok/s" (Aug 10, 2026) | **Partly true** — the "Taalas-style" label is fair for the residency principle only. Taalas hardwires weights as mask-ROM geometry; kev-gpt loads INT4 weights into reconfigurable SRAM, so the model **can** be changed by reflashing — the property Taalas gives up. The 60k figure carries the aggregate caveat above. |
+| "Comment KEVIN and I'll send you the repo" | **Funnel, flagged** — comment-keyword lead funnel by the reel's poster; the repo is public, MIT, and its URL appears on screen in the reel itself. Nothing is actually gated. |
+
+## The transferable system (what Ronin absorbs)
+
+1. **The residency rule for grading any inference claim.** Before crediting a tokens/s number, ask where the weights live during decode and what bandwidth feeds them. If weights stream from DRAM, the ceiling is model-bytes ÷ bandwidth, whatever the compute spec says. On-chip residency is the only route past that wall, and it caps model size at the SRAM budget (here ~1–2 MB). Apply via `local-llm-pp-tg-benchmark`: every speed figure gets a residency and a batch/stream count attached, or it does not enter Ronin copy.
+2. **The reference ladder as a proof gate.** kev-gpt's trust structure is the portable part: a full integer forward reference → KV-cached decode reference → pinned fixed-point formats → fabric-precision non-linear references → a per-phase sequencer reference exposing every intermediate. **Every RTL block is gated bit-exact against that ladder in Icarus Verilog simulation (no board required) before any speed number is trusted.** This is Ronin's assemble-freeze-test-once doctrine at block level: "bit-honest before fast." Any future Ronin hardware or kernel work adopts the ladder shape: one integer truth, staged precision reductions, a gate at every stage.
+3. **Corpus-side output compression (the Keviniser pattern).** The Keviniser strips the *training corpus* by part-of-speech (keeps main-verb "do," drops auxiliary "do"), keeping 70.1% of words / ~67% of tokens on the full TinyStories train split. The model then *emits* fewer tokens per unit of content, which cuts decode steps, weight streaming, and KV size simultaneously. The software-only version of this is directly usable: a house model fine-tuned or prompted toward a terse, fixed-format output dialect pays less per answer on any hardware. This is the same bet as Kingmaker's fixed-format function models — output length is a cost variable, and training the corpus is how you move it.
+4. **Weight-stationary multi-stream batching.** When many concurrent generations share one model, serve them from one weight pass instead of N passes. Standard batched-decode practice on GPU servers; kev-gpt is the clean minimal demonstration of why the aggregate number must never be quoted as a per-user number.
+5. **Honest ceilings as method.** The repo publishes its own roofline crossover, its disproven target (100k), its arithmetic impossibility proof (DSP packing), and its hard wall (250 MHz hang). A result stated with its ceiling is worth more than a bigger number without one — the grading posture Ronin already demands of vendor claims, here demonstrated by an independent builder.
+
+## License verdict
+
+- **kev-gpt: MIT** — verified from the LICENSE file in the repo root (standard MIT text, © Michael Ayles). Code, RTL, training and Keviniser tooling are all admissible.
+- **Carve-outs the repo itself names:** the Kevinised corpus release asset is derived from **TinyStories**, which keeps its own licence; the `big-kev` branch's Bonsai-8B model is PrismML's under **Apache-2.0** and is not included in the repo. Neither carve-out touches the main tree's MIT grant.
+- **Toolchain wall, not a licence wall:** Tier-3 board work needs AMD's **Vivado 2025.2** (proprietary, free WebPACK-class licence for this device family) plus the physical board. Tiers 1–2 (data tool, model, bit-exact gates) need only Python and Icarus Verilog (GPL, used as a tool, not vendored).
+
+## Egress map
+
+- **The artifact is fully local.** Training, simulation gates, and on-board serving all run on the owner's hardware; nothing in the repo phones home. Corpus fetch pulls TinyStories from its public source once, at setup.
+- **The author's live demo (chat.mikeayles.com) is his server.** Anything typed into it leaves the device. It is a demo exhibit, not a Ronin surface — do not route Ronin text through it. The sovereign route is the repo on local hardware.
+- **The reel's only audience directive is the KEVIN comment funnel** — refused as a source; the repo URL is on screen and was taken from there.
+
+## Hardware / seat constraints
+
+- **Model-size ceiling is the seat constraint:** KV260-class on-chip memory holds ~1–2 MB of INT4 weights. That is a 2–4M-param toy. No current Ronin brain (smallest pins are ~2B params) fits this class of fabric by two-plus orders of magnitude; the 8B side-quest on the same board falls back to DDR streaming at 11.3 tok/s — the wall reasserting itself. **No Ronin workload is served by this today.**
+- **Reproduction tiers:** Tier 1 (Keviniser + model) runs on any laptop; Tier 2 (bit-exact gates) needs only Icarus Verilog; Tier 3 (the silicon numbers) needs the ~$249 board plus Vivado and hours of synthesis per build. The trust-bearing tier is Tier 2 — the numbers' method is checkable without buying anything.
+- **Clock wall:** fabric hangs at 250 MHz on this device; the record build runs at 200 MHz. Headroom claims beyond that are not available on this silicon.
+
+## What Ronin already has vs the gap
+
+- **HAVE — the doctrine this validates.** The industry research line (Dec 2026) already concluded that on bounded, fixed-format tasks a small specialised model plus a verified function library beats a prompted frontier model, and the Dory distill program is built on exactly that: small brains, standard-shaped work, method files carrying the procedure. kev-gpt is the same bet at the hardware end — specialisation so extreme the model fits in SRAM — and it lands on the same limit from the other side: the model that fits is a toy. Both results bound the same truth: specialisation pays in proportion to how enumerable the task is.
+- **HAVE — the anti-pin warning, already filed.** `hardwired-model-asic` graded the mask-ROM end (frozen forever, no re-pin, no re-score). kev-gpt is one step softer — reflashable, so a corrected model can replace a bad one — but the size ceiling makes the distinction academic for Ronin brains today.
+- **HAVE — speed-figure grading.** `local-llm-pp-tg-benchmark` already refuses vendor tokens/s without conditions attached. This intake adds the two conditions that matter most for fabric claims: residency (on-chip vs streamed) and stream count (aggregate vs single).
+- **GAP: none actionable.** No capability is missing that a KV260-class board supplies at a usable model size. The genuinely new assets are method, not machinery: the reference-ladder gate shape and the Keviniser's corpus-side compression, both absorbed above in software form.
+- **NOT A GAP:** owning FPGA silicon. If a hardware proof artifact is ever wanted for its own sake (a teaching exhibit beside the Tiny Tapeout route in `hardwired-model-asic`), a KV260 with this MIT repo is the honest version: ~$249, fully reproducible gates, real numbers with their ceilings printed. Named so the option is on file, not because the board needs it.
+
+## Sovereign recipe
+
+1. **Absorb the ladder, not the board.** Any future Ronin kernel, quantisation, or accelerator work ships with an integer reference implementation and a bit-exact (or tolerance-stated) gate per precision stage, runnable without the target hardware. No speed figure is reported before its gate passes — bit-honest before fast.
+2. **Price output length.** When a Kingmaker function model has a fixed job, prefer the terse-dialect version of its training/fine-tune data (the Keviniser move, applied to format rather than comedy): fewer emitted tokens is a permanent, hardware-independent speed and cost cut, and it compounds with every serving improvement underneath.
+3. **Grade fabric claims by residency and streams.** On-chip + single-stream is the only like-for-like figure against a GPU batch-1 number. Aggregates get divided back to per-stream before they are compared or quoted.
+4. **Keep the FPGA rung as a watch item.** Re-vet when on-chip SRAM budgets or HBM-class FPGA parts move the residency ceiling into the hundreds of MB — that is the point where a real (if small) Ronin brain could live in fabric. Until then it is a proof-artifact option, not a serving lane.
+5. **Refuse:** the bare "60,000 tokens a second" headline without its aggregate and toy-model qualifiers; the comment funnel as a distribution route; the author's hosted demo as a surface for any Ronin text; and any framing of a 3.16M-param char model as evidence about useful-model serving speeds — it is evidence about bandwidth, which is exactly what it proves and nothing more.
+
+## Available connectors
+
+- [Instagram](/opt/hatch/connectors/instagram/CONNECTOR.md) for reading the source reel and checking the returned permalink against the requested shortcode.
+- GitHub (raw REST connector) for the repo of record: `MichaelAyles/kev-gpt` — README, LICENSE, `fabric/` engineering logs and `bench/` reference benchmarks are the primary sources; the author's blog headline is a secondary source and was graded as such.
+
+## Alternatives for better results
+
+- For ASIC-class throughput on a *useful* model today, the obtainable rungs remain: a current GPU seat with an offload serving recipe (`moe-expert-offloading`), then this FPGA pattern as a fixed-function prototype, then silicon — each rung keeping the model replaceable, which is the property both ends of this axis trade away in different degrees.
+- Judge any on-chip-residency product by the largest model it can hold, not the fastest token it has produced: the residency ceiling is the product; the tokens/s is arithmetic that follows from it.

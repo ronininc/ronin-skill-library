@@ -1,0 +1,22 @@
+name: paste_safe_command_delivery
+title: Paste-Safe Command Delivery
+description: Deliver terminal commands and seat orders the user pastes so they run first try, preflighted against the real machine, tool limits, seat and re-run state, and labeled for their exact destination seat.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: retired
+  evidence_handles:
+  - sirun_8476a9dbebd842dca07f0624a01f57ff
+  - assistant-msg-73c7d64f
+  - file:/home/hatch/workspace/custom-skills/local_exact_delivery/skill.yaml
+  - file:/home/hatch/workspace/custom-skills/paste_safe_command_delivery/skill.yaml
+  measurement:
+    proxy_metric_id: user_delivery_claim_correction_followups
+    success_criterion: Over 28 days, zero user messages correct a false claim that a document, MD or command is in the chat, and a skill search for delivery tasks surfaces local_exact_delivery without surfacing local_delivered_in_chat, local_verbatim_readback or paste_safe_command_delivery.
+    window_days: 28
+  needs_review: false
+  rationale: 'Run sirun_8476a9db (2026-12-03) published local_exact_delivery as the merge of local_delivered_in_chat, local_verbatim_readback and paste_safe_command_delivery, keeping each fragment as its own section, and its skill.yaml lists all three under supersedes. The inventory still lists all three as status active, so the merge never completed: at 21 active learned skills the same delivery act is discoverable three ways plus the merged skill. Retiring the three fragments completes that merge and removes the duplicate discovery entries. The Dec 3 21:31-21:34Z recurrence (assistant claimed the REBASELINE MD live before delivering it, user correction, full MD finally sent as assistant-msg-73c7d64f) is a follow-through failure already covered by the merged skill''s claim-only-from-the-sent-message section, not a gap in any fragment, so no fragment is kept and no new skill is added.'
+  review_after: 2027-01-01T16:10:09.729715+00:00
+  reviewed_at: 2026-12-04T16:10:09.729715+00:00
+  run_id: sirun_de90d61c1fa8441b8755145ccb50a07b

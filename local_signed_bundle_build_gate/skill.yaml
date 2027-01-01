@@ -1,0 +1,24 @@
+name: local_signed_bundle_build_gate
+title: Signed bundle build and launch gate
+description: Build a signed macOS app bundle in an order that cannot pin stale files or skip nested signing, and accept it only on a fresh double-click launch.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: retired
+  evidence_handles:
+  - file:/home/hatch/workspace/custom-skills/local_release_pipeline/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local_signed_bundle_build_gate/SKILL.md
+  - file:/home/hatch/workspace/custom-skills/local_signed_bundle_build_gate/skill.yaml
+  - inventory-revision:eb8c30cf862fdd95e3b144c14bb514c3c140df37d5eb70ed153396896fc02f4b
+  - inventory-revision:db06436664f6d88da72c5988d5d0f0691032479a5b8a41c85aacf8adbbb4caf7
+  - sirun_89f2441a0bab4e66977fd30697b0ca60
+  measurement:
+    proxy_metric_id: managed_skill_inventory_count
+    success_criterion: Active managed custom skills fall by two through this retirement batch, release pipeline runs in the window still produce disk preflight, signed bundle and served-artifact probe checks per release, and zero failures cite a retired skill's absence.
+    window_days: 14
+  needs_review: false
+  rationale: Consolidation is mandated at 18 active learned skills. The merged local_release_pipeline skill published in sirun_89f2441a0bab4e66977fd30697b0ca60 lists local_signed_bundle_build_gate under supersedes, and read this turn its signing, manifest and double-click launch sections carry this skill's complete method. Retiring this fragment completes that consolidation and removes duplicate discovery, following the exact_delivery and tool_vetting retirement precedents. The third superseded fragment local_disk_headroom_preflight is not retired in this batch because its full inventory revision was not carried in the final chunk; its retirement should follow once the revision is confirmed.
+  review_after: 2026-12-21T16:10:11.555742+00:00
+  reviewed_at: 2026-12-07T16:10:11.555742+00:00
+  run_id: sirun_a64793a1d2f543068996791e78eebd26

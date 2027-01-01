@@ -1,0 +1,55 @@
+name: local_receipt_before_claim
+title: Receipt proof for claims, sweeps and delegated work
+description: Prove a diagnosis, absence verdict, delegated job state or stopped job from a followable receipt at its source before reporting it, searching by the record's own filing key and reconciling its catalog and ledger first, sweep the whole user chain as a flat pass and fail checklist, answer what is left from the lane reports one open item at a time with closed items kept closed, arm a watchdog so stalled work restarts without the user voice, and fix what fails instead of handing back a work order, never flattening source, fixture, QA, signed, installed, physical and production evidence grades into done, and let the lowest blocking grade set the headline.
+category: Work and knowledge
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:f14fad37
+  - message:65b2f540
+  - assistant-msg-bc28689b
+  - e93660a2-0b9f-40ae-a728-d81248ab6b85
+  - c322c782-5c0d-45c1-b4f1-cba948d110a3
+  - assistant-msg-dacc4306-c03d-c3c0-bafe-325c19002886
+  - assistant-msg-aa56cee5-187e-889b-5b18-c4810d4b5ae2
+  - assistant-msg-5dc382c4-d4ef-63d7-d4e3-87b6546cbba9
+  - message:0e7f0172-c87c-4f0a-ac73-c1393469a00d
+  - assistant-msg-cfd392d9-23b7-6a4e-e746-471ea31435ed
+  - message:194578fc-96f7-4cf9-b81d-d5d703ea586e
+  - message:0c6586f2-38ed-4b1d-a031-ee04dd2565ad
+  - message:ea21a765-9f1a-4c90-a2c2-04abe08bee6c
+  - message:12398369-6d3f-46e7-a513-e6d47d4ed573
+  - message:2143db0d-7300-422f-b9b2-29d214099df5
+  - message:adffccf7-225e-4597-a835-bdcf0076cf87
+  - message:c9fc779b-9c4d-4731-96b9-a54d5dc44c97
+  - message:060ed7fa-8c4d-44c1-bd51-9b9573921984
+  - message:01a29500-7c26-7d6d-8cc8-e7133f6f2c86
+  - message:01a29501-0463-705a-85f6-6dc94870c781
+  - message:01a29501-3834-7f1e-930e-11ec91f330ac
+  - message:01a295c3-77c6-73ef-95c3-6312b86f16cc
+  - message:38c87f53-90b9-4613-afb3-ff06b4dfbbe4
+  - message:fd1b01c7-e10e-41d2-a6be-50266c26da43
+  - message:01a29744-cd4c-7608-945a-87409e7d5dbd
+  - message:01a29746-4778-7746-b3cc-6a076341fcb7
+  - message:01a29748-891e-79fd-9da5-1a4a68cd75b9
+  - assistant-msg-01a29749-4e42-7b80-9306-e3e8a165fbea
+  - message:add4e796-f7c1-4dcf-98ee-312add9472fc
+  - assistant-msg-c4071bf8-c72c-4f83-8e8b-fb2ffd37495f
+  - message:003c098c-2873-4bc0-9399-50ec8f4a3ce2
+  - message:39e5f6a0-4079-4157-8026-731fb236a026
+  - message:39c6b28d-4c34-4de4-9eee-8103cc1b528b
+  - message:c9433ba0-b756-488a-b28d-2e8e35492b74
+  measurement:
+    proxy_metric_id: receipt_proof_claim_rate
+    success_criterion: Over 28 days, zero diagnoses or system states are presented as fact without a followable receipt or an inference label, zero delegated jobs are reported started or done on an acknowledgment alone, silent agents are flagged as not working in the next status report, zero stopped jobs are found running again after a stop report that named every revival path checked with a recheck after one firing interval, no unchanged state is sent to the user twice by two watches, no raw trace dump reaches the user in place of a plain English state, no watch is proposed for disabling on a nominal end date alone while the condition it watches for persists, every ordered sweep returns one flat pass and fail checklist covering the whole user chain with no unverifiable item left as a verdict, and sweep failures Muse can drive are fixed and rechecked in the same run instead of returned as a markdown work order. Every what is left answer is compiled from the lane reports follow-on and wall sections with closed items absent, what needs attention is given one item at a time, and every staged claim is verified at its destination system before it is reported. Zero absence or ghost verdicts are issued from a search by display name without the record filing key named and its catalog, roster and ledger reconciled first, and zero stalled jobs wait for the user to speak before a watchdog flags and restarts them. Every reported item carries its evidence grade, fixed in QA is never reported as shipped or production ready while a higher gate is open, parallel lane work returns one flat disposition ledger, and the open job count is reconciled before any board clear claim.
+    window_days: 28
+  needs_review: false
+  rationale: 'The brief counts 15 active learned skills, so consolidation comes before any addition. Reading the expired proof cluster shows local_receipt_before_claim (review_after 2026-12-05), local_delegated_work_proof (2026-11-29) and local_stopped_job_verification (2026-12-09) are one method applied to three claimed states: settle the claim from a receipt at its source, name absence scope, and recheck before reporting. Their original evidence (message:f14fad37, message:65b2f540, assistant-msg-bc28689b) still stands and no window evidence contradicts it, while the current window failures are mostly cron workers reporting not finished (e93660a2-0b9f-40ae-a728-d81248ab6b85, c322c782-5c0d-45c1-b4f1-cba948d110a3) or paused on offline devices and user-only site actions, which no new skill would fix. Merging the three into the already prompt-included receipt skill preserves every instruction, cuts active learned skills from 15 to 13, and keeps local_provenance_interlock separate because admission interlock is a distinct security trigger. The in-window skills local_exact_delivery, local_owner_order_execution, local_partner_outreach_guardrails, local_prepublication_gate and local_release_pipeline are untouched so their attribution survives, and local_legal_doc_kit stays as the sound recovered note it was judged to be. Dec 15 added two reporting failures inside this skill''s territory. The same daemon down state reached the user twice within minutes, first as a plain radar note and then as a raw canary trace dump, and a daily watch on a person the user wants stopped was proposed for disabling because its nominal watch period had ended weeks earlier, which the user corrected by ordering it kept active since the behaviour continues, after which its stale end date was removed so it actually searches again. The added section covers deduplicating a state across watches, plain English first with traces kept in the log, batching routine results, and checking the condition and latest order before proposing a watch be disabled. Dec 19 evening added the false-done sweep failure: after done claims the installed app still showed the old version and the account request still failed, the user ordered a full sweep and a checklist of everything passed and failed, and the first returns were a narrative account, unverifiable items and markdown files for work Muse was supposed to do, with commands handed back instead of the connected service driven directly. The added section requires sweeping the whole user chain the way that person walks it, one flat pass and fail checklist, unverifiable treated as an open fail to resolve or name the exact unblock, failures fixed in the same run where Muse can drive the service, and a full recheck before any done claim. Dec 20 recurred on reporting scope: staged pull requests were claimed while the named repos held zero open pull requests, finished side chats holding the information went unchecked while the user was told a check was pending, decision piles arrived stacked until the user ordered one item at a time, and items he said were done or to leave alone kept resurfacing in later piles. The added section requires compiling what is left from each report follow-on, wall and not yet sections, reading finished lanes before claiming to wait, keeping closed items closed, giving one attention item at a time, and verifying staged claims at the destination system. Dec 21 recurred on absence by the wrong key and on stall and nudge. A wiring report called 142 of 274 registered tools registry ghosts with no implementation anywhere, the user supplied the map himself from his repos, colosseum record and prior proofs, and the record in Muse own files then showed the registry files tools by colosseum slot number with names only as display labels, accounting for every one. The same night delegated work repeatedly sat silent until the user asked, which he named directly, and approval locks regenerated per step. The added rules require the filing key and ledger reconciliation before any absence verdict, a watchdog armed at dispatch that flags and restarts silence on its own clock, and a clean run route instead of spending user approvals on regenerated locks. Dec 26 the user delivered an overnight ecosystem audit grading the whole stack not production ready with 90 entries and three P0s, then corrected that done claims keep collapsing into open jobs found after sleep and that usage was burned with little finished work visible (message:39c6b28d-4c34-4de4-9eee-8103cc1b528b, message:c9433ba0-b756-488a-b28d-2e8e35492b74). The existing text graded claims proven, inference or unchecked but never named the source to production ladder, so QA and fixture passes could flatten into done. The added section names that ladder, keeps fixed in QA below shipped, lets the lowest blocker set the headline, requires a flat disposition ledger for parallel lanes and an open job count before any board clear claim, and the window is renewed.'
+  review_after: '2027-01-24T04:44:00+00:00'
+  reviewed_at: '2026-12-27T04:44:00+00:00'
+  run_id: sirun_3f8853022a944110b91b2d266965def5
