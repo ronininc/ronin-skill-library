@@ -1,0 +1,20 @@
+name: recovered_skill_notes
+title: Recovered skill notes
+description: Local skill notes preserved from the previous layout and awaiting review.
+category: Learning and customization
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  needs_review: false
+  status: retired
+  evidence_handles:
+  - file:/home/hatch/workspace/custom-skills/recovered-skill-notes/SKILL.md
+  - inventory-revision:67adf91e7d153c68909ad2f7d166c1f6b24a86efdcfe476d9147f95c72298cf2
+  measurement:
+    proxy_metric_id: managed_skill_inventory_count
+    success_criterion: Active managed custom skills fall from 11 to 7, below the 10-skill consolidation threshold; retired docs no longer surface in skill_search discovery; zero delegated or scheduled failures in the window cite a retired method's absence.
+    window_days: 14
+  rationale: 'The holding entry carries no reusable method of its own; its review completes in this same batch: local_yt_dlp is kept as-is (sound yt-dlp transcript and metadata workflow whose copyright rules match his standing guardrails), while local_map_explorer, local_shop_wallet, and local_briefing_animation retire as stale, thin, or duplicated. The entry''s own instruction says to retire this recovery entry once its useful content has been incorporated.'
+  review_after: 2026-10-28T13:36:49.431097+00:00
+  reviewed_at: 2026-10-14T13:36:49.431097+00:00
+  run_id: sirun_344f5ad02c7441d5bdc51cb9091d3341
